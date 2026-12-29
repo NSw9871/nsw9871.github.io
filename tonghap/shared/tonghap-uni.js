@@ -159,7 +159,7 @@
 
   /* 한자 화면의 위 막대·아래 탭: 다른 과목의 학습 길과 같은 모양 */
   function hanjaTop(xp) {
-    return '<div class="thu-top"><button type="button" data-thu-sheet="1"><span style="background:#5B4BE0">漢</span><b>한자 · 전체 길</b><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="thu-xp">⭐ ' + xp + '</span></div>';
+    return '<div class="thu-top"><button type="button" data-thu-sheet="1"><span style="background:' + ((info('hanja') || {}).c || '#5B4BE0') + '">漢</span><b>한자 · 전체 길</b><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="thu-xp">⭐ ' + xp + '</span></div>';
   }
   function hanjaMe(x, y, w) {
     var l = x < w / 2 ? Math.min(x + 76, w - 110) : Math.max(x - 162, 20), h = '';
