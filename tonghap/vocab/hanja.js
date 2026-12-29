@@ -567,7 +567,7 @@
           '</div></div>';
       } else if (!p.skipped && !isOpenStage(prog, g, st)) {
         /* v1.101: 다른 과목처럼 앞 단계를 끝내야 다음 단계가 열림 (Nam) */
-        nodes += '<button type="button" class="kgh-node is-lock" data-kgh-act="seq-lock-msg" aria-label="' + esc(g.name + ' ' + labelTxt + ' 잠김') + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#E4E5EE;box-shadow:0 7px 0 #CFD1DD;color:#9EA2B3">' + st.order + '</button>';
+        nodes += '<button type="button" class="kgh-node is-lock" data-kgh-act="seq-lock-msg" aria-label="' + esc(g.name + ' ' + labelTxt + ' 잠김') + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#E4E5EE;box-shadow:0 7px 0 #CFD1DD;color:#9EA2B3">🔒</button>';
       } else if (chLock) {
         nodes += '<button type="button" class="kgh-node is-lock" data-kgh-act="chest-lock-msg" aria-label="' + esc(g.name + ' ' + labelTxt + ' 보물상자 개봉 후 열림') + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#E4E5EE;box-shadow:0 7px 0 #CFD1DD;color:#9EA2B3">🔒</button>';
       } else {
