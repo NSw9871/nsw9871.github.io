@@ -22,7 +22,7 @@
         if (n++ < 200) setTimeout(poll, 50);
       })();
     });
-    F[a].src = './' + a + '/index.html';
+    F[a].src = './' + a + '/index.html?v=' + (window.TONGHAP_VERSION || ''); /* v1.101: 새 버전을 올리면 바로 보이게 */
   }
   /* act는 화면을 보이기 전에 실행해서 옛 화면이 잠깐 비치지 않게 한다 */
   function show(a, act) {
