@@ -22,7 +22,7 @@
     var done = Math.max(0, Math.min(N, Math.floor(Number(completedRounds) || 0)));
     var size = 114, cx = 57, cy = 57, rx = 47.5, ry = 44.5, yOffset = 3.5;
     /* M118: 파스텔 톤 연두색 팔레트 (완료 / 현재 진행 / 잔여 구분) */
-    var COL_DONE = '#4FAE2E', COL_NOW = '#7CC43C', COL_TODO = '#C5E6A6'; /* v1.101: 더 짙은 연두 (Nam) */
+    var COL_DONE = '#3F9A1F', COL_NOW = '#62B02A', COL_TODO = '#9FD46E'; /* v1.101: 더 짙은 연두 (Nam) */
     var paths = '';
     if(N === 1){
       /* M117f/M118: 단일 단계(N=1)는 끊기지 않는 하나의 온전한 타원 테두리 (<ellipse>) */

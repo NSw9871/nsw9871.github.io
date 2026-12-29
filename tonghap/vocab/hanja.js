@@ -292,7 +292,7 @@
     var n = Math.max(1, total || 1), d = Math.max(0, Math.min(n, done || 0));
     var cx = 50, cy = 50, r = 43, out = '';
     if (n === 1) {
-      var sc = d >= 1 ? (col || '#7CC43C') : '#C5E6A6';
+      var sc = d >= 1 ? (col || '#62B02A') : '#9FD46E';
       out = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + sc + '" stroke-width="6.5"/>';
     } else {
       var gap = 12, step = 360 / n;
@@ -302,7 +302,7 @@
         var x0 = (cx + r * Math.cos(r0)).toFixed(2), y0 = (cy + r * Math.sin(r0)).toFixed(2);
         var x1 = (cx + r * Math.cos(r1)).toFixed(2), y1 = (cy + r * Math.sin(r1)).toFixed(2);
         var lg = (a1 - a0) > 180 ? 1 : 0;
-        var stroke = i < d ? (col || '#7CC43C') : '#C5E6A6';
+        var stroke = i < d ? (col || '#62B02A') : '#9FD46E';
         out += '<path d="M ' + x0 + ' ' + y0 + ' A ' + r + ' ' + r + ' 0 ' + lg + ' 1 ' + x1 + ' ' + y1 + '" fill="none" stroke="' + stroke + '" stroke-width="6.5" stroke-linecap="round"/>';
       }
     }
@@ -548,10 +548,10 @@
 
       if (isDone) {
         // 클리어 시 테두리(링)가 사라지지 않고 완료 색(#E0A100)으로 가득 채워 표시 (보카 기둥 포함 균일 간격 동일)
-        nodes += '<span class="kgh-ring-wrap is-done" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(1, 1, '#7CC43C') + '</span>';
+        nodes += '<span class="kgh-ring-wrap is-done" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(1, 1, '#62B02A') + '</span>';
         nodes += '<button type="button" class="kgh-node is-done" data-kgh-act="open-stage" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" aria-label="' + esc(g.name + ' ' + labelTxt + ' 완료') + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#FFC531;box-shadow:0 7px 0 #E0A100;color:#5C3D00">✓</button>';
       } else if (isCur) {
-        nodes += '<span class="kgh-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(1, 0, '#7CC43C') + '</span>';
+        nodes += '<span class="kgh-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(1, 0, '#62B02A') + '</span>';
         nodes += TONGHAP_UNI.hanjaMe(p.x, p.y, MW);
         nodes += '<span class="kgh-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningSVG() + '</span>';
         nodes += '<button type="button" class="kgh-node is-now" data-kgh-act="toggle-pop" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" data-sid="' + esc(st.id) + '" aria-label="' + esc(g.name + ' ' + labelTxt) + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#6B5BEF;box-shadow:0 7px 0 #4F3FD0">' + st.order + '</button>';
