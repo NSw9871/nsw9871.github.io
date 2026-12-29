@@ -522,7 +522,7 @@
   position: absolute !important;
   width: 108px !important;
   height: 108px !important;
-  transform: translate(-50%, -50%) !important;
+  transform: translate(-50%, -50%); /* v1.101: !important를 빼야 링이 오므라들었다 펼쳐지는 움직임이 보임 */
   pointer-events: none !important;
   z-index: 1 !important;
   animation: kgh-ring-breathe-deep 2.6s cubic-bezier(.42, 0, .58, 1) infinite !important;

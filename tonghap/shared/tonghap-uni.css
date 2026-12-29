@@ -61,3 +61,6 @@ html[data-theme="dark"] .thu-tabs .sk-tabs{background:#1B1D2A;border-color:#3437
 .kgh-ov .thu-me{position:absolute;pointer-events:none;z-index:3}
 #sk .sk-map-pop p:not(.sk-sub){font-size:18px!important}
 #sk .sk-map-pop .sk-sub{font-size:13.5px!important}
+/* v1.101: 길 맵 맨 위 과목 바꾸기 줄은 스크롤해도 위에 남음 (Nam) */
+#sk .sk-map-topbar{position:sticky!important;top:0!important;z-index:40!important;background:#F4F5F9;padding-bottom:8px!important}
+html[data-theme="dark"] #sk .sk-map-topbar,html[data-sk-theme="dark"] #sk .sk-map-topbar{background:#14151F}

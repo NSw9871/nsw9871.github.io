@@ -292,7 +292,7 @@
     var n = Math.max(1, total || 1), d = Math.max(0, Math.min(n, done || 0));
     var cx = 50, cy = 50, r = 43, out = '';
     if (n === 1) {
-      var sc = d >= 1 ? (col || '#86EFAC') : '#DCFCE7';
+      var sc = d >= 1 ? (col || '#7CC43C') : '#C5E6A6';
       out = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + sc + '" stroke-width="6.5"/>';
     } else {
       var gap = 12, step = 360 / n;
@@ -302,7 +302,7 @@
         var x0 = (cx + r * Math.cos(r0)).toFixed(2), y0 = (cy + r * Math.sin(r0)).toFixed(2);
         var x1 = (cx + r * Math.cos(r1)).toFixed(2), y1 = (cy + r * Math.sin(r1)).toFixed(2);
         var lg = (a1 - a0) > 180 ? 1 : 0;
-        var stroke = i < d ? (col || '#86EFAC') : '#DCFCE7';
+        var stroke = i < d ? (col || '#7CC43C') : '#C5E6A6';
         out += '<path d="M ' + x0 + ' ' + y0 + ' A ' + r + ' ' + r + ' 0 ' + lg + ' 1 ' + x1 + ' ' + y1 + '" fill="none" stroke="' + stroke + '" stroke-width="6.5" stroke-linecap="round"/>';
       }
     }
@@ -429,6 +429,21 @@
     return el;
   }
 
+  /* v1.101: 단계 잠금 — 끝낸 단계, 진단으로 건너뛴 급수, 아직 안 끝낸 첫 단계만 열림 */
+  function firstOpenId(prog) {
+    var first = null;
+    DATA.grades.forEach(function (g) {
+      if (first || prog.skippedGrades[g.id]) return;
+      stagesOfGrade(g).forEach(function (st) { if (!first && !prog.doneStages[st.id]) first = st.id; });
+    });
+    return first;
+  }
+  function isOpenStage(prog, g, st) {
+    if (prog.doneStages[st.id] || prog.skippedGrades[g.id]) return true;
+    var f = firstOpenId(prog);
+    return !f || st.id === f;
+  }
+
   function renderMap() {
     var prog = loadProg();
     var totalStages = 0, doneStages = 0;
@@ -482,15 +497,15 @@
         var x = Math.round(XS[pxi % XS.length] * KX); pxi++;
         var blockedByChest = !!(prevChestCid && !isChestClaimed(prevChestCid));
         pts.push({ x: x, y: y + 33, st: st, g: g, sidx: i, skipped: skipped, chestLockCid: blockedByChest ? prevChestCid : null });
-        y += 76;
+        y += 100; /* v1.101: 단추 사이 간격 2배 (Nam) */
         if ((i + 1) % 5 === 0 && i < sts.length - 1) {
           var nextX = Math.round(XS[pxi % XS.length] * KX);
           var cxChest = Math.round((x + nextX) / 2);
-          var cyChest = y + 27;
+          var cyChest = y + 38;
           var cid = 'hchest_g' + g.id + '_' + (i + 1);
           pts.push({ chest: true, cid: cid, prevId: st.id, x: cxChest, y: cyChest });
           prevChestCid = cid;
-          y += 53;
+          y += 76;
         }
       });
       y += 16;
@@ -533,10 +548,10 @@
 
       if (isDone) {
         // 클리어 시 테두리(링)가 사라지지 않고 완료 색(#E0A100)으로 가득 채워 표시 (보카 기둥 포함 균일 간격 동일)
-        nodes += '<span class="kgh-ring-wrap is-done" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(1, 1, '#86EFAC') + '</span>';
+        nodes += '<span class="kgh-ring-wrap is-done" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(1, 1, '#7CC43C') + '</span>';
         nodes += '<button type="button" class="kgh-node is-done" data-kgh-act="open-stage" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" aria-label="' + esc(g.name + ' ' + labelTxt + ' 완료') + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#FFC531;box-shadow:0 7px 0 #E0A100;color:#5C3D00">✓</button>';
       } else if (isCur) {
-        nodes += '<span class="kgh-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(1, 0, '#86EFAC') + '</span>';
+        nodes += '<span class="kgh-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(1, 0, '#7CC43C') + '</span>';
         nodes += TONGHAP_UNI.hanjaMe(p.x, p.y, MW);
         nodes += '<span class="kgh-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningSVG() + '</span>';
         nodes += '<button type="button" class="kgh-node is-now" data-kgh-act="toggle-pop" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" data-sid="' + esc(st.id) + '" aria-label="' + esc(g.name + ' ' + labelTxt) + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#6B5BEF;box-shadow:0 7px 0 #4F3FD0">' + st.order + '</button>';
@@ -550,6 +565,9 @@
           '<p class="kgh-pop-sub">' + st.items.length + '자 학습 · 훈음·한자·짝 맞추기</p></div>' +
           '<button type="button" class="kgh-pop-start" data-kgh-act="open-stage" data-gid="' + g.id + '" data-sidx="' + p.sidx + '">시작</button>' +
           '</div></div>';
+      } else if (!p.skipped && !isOpenStage(prog, g, st)) {
+        /* v1.101: 다른 과목처럼 앞 단계를 끝내야 다음 단계가 열림 (Nam) */
+        nodes += '<button type="button" class="kgh-node is-lock" data-kgh-act="seq-lock-msg" aria-label="' + esc(g.name + ' ' + labelTxt + ' 잠김') + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#E4E5EE;box-shadow:0 7px 0 #CFD1DD;color:#9EA2B3">' + st.order + '</button>';
       } else if (chLock) {
         nodes += '<button type="button" class="kgh-node is-lock" data-kgh-act="chest-lock-msg" aria-label="' + esc(g.name + ' ' + labelTxt + ' 보물상자 개봉 후 열림') + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#E4E5EE;box-shadow:0 7px 0 #CFD1DD;color:#9EA2B3">🔒</button>';
       } else {
@@ -810,6 +828,7 @@
     }
     if (act === 'chest-claimed') { toastMsg('이미 받은 보물 상자예요.'); return; }
     if (act === 'chest-locked') { toastMsg('앞 단계를 완료하면 열 수 있어요!'); return; }
+    if (act === 'seq-lock-msg') { toastMsg('앞 단계를 끝내면 열려요!'); return; }
     if (act === 'chest-lock-msg') { toastMsg('앞의 보물 상자를 열어야 다음 단계가 열려요!'); return; }
     if (act === 'next-stage') {
       startStage(btn.getAttribute('data-gid'), parseInt(btn.getAttribute('data-sidx'), 10) || 0);
@@ -820,6 +839,9 @@
       return;
     }
     if (act === 'open-stage') {
+      var og = gradeObj(btn.getAttribute('data-gid')), osi = parseInt(btn.getAttribute('data-sidx'), 10) || 0;
+      var ost = og ? stagesOfGrade(og)[osi] : null, opr = loadProg();
+      if (og && ost && !opr.skippedGrades[og.id] && !isOpenStage(opr, og, ost)) { toastMsg('앞 단계를 끝내면 열려요!'); return; }
       startStage(btn.getAttribute('data-gid'), parseInt(btn.getAttribute('data-sidx'), 10) || 0);
       return;
     }

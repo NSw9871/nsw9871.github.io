@@ -188,7 +188,7 @@ function splitRingSVG(total, doneCount, col){
   var n = Math.max(1, total || 1), d = Math.max(0, Math.min(n, doneCount || 0));
   var cx = 50, cy = 50, r = 43, out = '';
   if(n === 1){
-    var sc = d >= 1 ? (col || '#86EFAC') : '#DCFCE7';
+    var sc = d >= 1 ? (col || '#7CC43C') : '#C5E6A6';
     out = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + sc + '" stroke-width="6.5"/>';
   } else {
     var gap = 12, step = 360 / n;
@@ -198,7 +198,7 @@ function splitRingSVG(total, doneCount, col){
       var x0 = (cx + r * Math.cos(r0)).toFixed(2), y0 = (cy + r * Math.sin(r0)).toFixed(2);
       var x1 = (cx + r * Math.cos(r1)).toFixed(2), y1 = (cy + r * Math.sin(r1)).toFixed(2);
       var lg = (a1 - a0) > 180 ? 1 : 0;
-      var stroke = i < d ? (col || '#86EFAC') : '#DCFCE7';
+      var stroke = i < d ? (col || '#7CC43C') : '#C5E6A6';
       out += '<path d="M ' + x0 + ' ' + y0 + ' A ' + r + ' ' + r + ' 0 ' + lg + ' 1 ' + x1 + ' ' + y1 + '" fill="none" stroke="' + stroke + '" stroke-width="6.5" stroke-linecap="round"/>';
     }
   }
@@ -415,7 +415,7 @@ function mapView(){
       if(now){
         var rTotal = [1, 2, 3, 4, 5].filter(function(r){ return roundCount(s, r) > 0; }).length || 1;
         var rDone = Math.min(rTotal, tierOf(s.id));
-        nodes += '<span class="sk-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(rTotal, rDone, '#86EFAC') + '</span>';
+        nodes += '<span class="sk-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(rTotal, rDone, '#7CC43C') + '</span>';
         nodes += '<span class="sk-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningBoltSVG() + '</span>';
       }
       nodes += '<a' + (now ? ' class="sk-now-btn"' : '') + ' data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + s.order + '단계 ' + lbl + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:#6B5BEF;box-shadow:0 7px 0 #4F3FD0;display:flex;align-items:center;justify-content:center;cursor:pointer' + (now ? ';z-index:3' : '') + '">' + IC(50) + '</a>';

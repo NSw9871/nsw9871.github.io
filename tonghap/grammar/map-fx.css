@@ -1,7 +1,7 @@
 /* 학습 지도 비주얼·게임화 업그레이드 (M118: 파스텔 연두 링·호흡 복원·M109 번개 원복·팬더 대기 애니) */
 .kgm-ring-wrap{position:absolute;pointer-events:none;z-index:1;transform-origin:50% 50%;animation:kgm-breathe 2.6s cubic-bezier(.42,0,.22,1) infinite;will-change:transform,opacity}
-.kgm-ring-wrap svg{display:block;overflow:visible;filter:drop-shadow(0 0 3px rgba(134,239,172,.55))}
-body.dark .kgm-ring-wrap svg,html.kg-dark .kgm-ring-wrap svg,[data-theme="dark"] .kgm-ring-wrap svg{filter:drop-shadow(0 0 5px rgba(134,239,172,.65))}
+.kgm-ring-wrap svg{display:block;overflow:visible;filter:drop-shadow(0 0 3px rgba(124,196,60,.45))}
+body.dark .kgm-ring-wrap svg,html.kg-dark .kgm-ring-wrap svg,[data-theme="dark"] .kgm-ring-wrap svg{filter:drop-shadow(0 0 5px rgba(124,196,60,.55))}
 @keyframes kgm-breathe{
   0%,100%{transform:scale(.85);opacity:.55}
   38%,64%{transform:scale(1.09);opacity:1}
