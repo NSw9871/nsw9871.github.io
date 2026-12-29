@@ -14,6 +14,21 @@
     ['g7', '7학년 어휘', '7', '#CBE69A', '#A2C46B'], ['g8', '8학년 어휘', '8', '#AFBCF3', '#8292D6'], ['g9', '9학년 어휘', '9', '#E2B4EA', '#C287CC'], ['hanja', '한자', '漢', '#B9C6D8', '#8E9DB4']
   ].map(function (a, i) { return { id: a[0], name: a[1], icon: a[2], c: a[3], d: a[4], app: i < 9 ? 'grammar' : 'vocab' }; }); /* v1.101: 과목마다 다른 파스텔 색 (Nam) */
   var TOTAL = { g7: 45, g8: 45, g9: 43, hanja: 351 };
+  /* v1.101: 모든 길 맵이 같이 쓰는 '지금 단계' 테두리 — 단추 윗면과 같은 기울기로 겹쳐 두고,
+     단추 가장자리에서 밖으로 커졌다가 다시 가장자리로 돌아온다. 색은 과목 파스텔 색 (Nam) */
+  function ring(id, total, done, L, T, w, h, kind) {
+    var s = info(id), c = s ? s.c : '#9FD46E', d = s ? s.d : '#62B02A';
+    var n = Math.max(1, total || 1), k = Math.max(0, Math.min(n, done || 0)), out = '', cx = 50, cy = 50, r = 46;
+    if (n === 1) out = '<circle cx="50" cy="50" r="46" fill="none" stroke="' + c + '" stroke-width="7"/>';
+    else {
+      var gap = 14, step = 360 / n;
+      for (var i = 0; i < n; i++) {
+        var a0 = (-90 + i * step + gap / 2) * Math.PI / 180, a1 = (-90 + (i + 1) * step - gap / 2) * Math.PI / 180;
+        out += '<path d="M ' + (cx + r * Math.cos(a0)).toFixed(2) + ' ' + (cy + r * Math.sin(a0)).toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + ((step - gap) > 180 ? 1 : 0) + ' 1 ' + (cx + r * Math.cos(a1)).toFixed(2) + ' ' + (cy + r * Math.sin(a1)).toFixed(2) + '" fill="none" stroke="' + c + '" stroke-width="7" stroke-linecap="round"' + (i < k ? '' : ' opacity=".45"') + '/>';
+      }
+    }
+    return '<span class="thu-ring thu-ring-' + (kind || 'v') + '" aria-hidden="true" style="left:' + L + 'px;top:' + T + 'px;width:' + w + 'px;height:' + h + 'px;--thu-rd:' + d + '"><svg viewBox="0 0 100 100" preserveAspectRatio="none">' + out + '</svg></span>';
+  }
   /* v1.101: 길 맵에서 깬 단계 색 = 홈 과목 색 */
   function col(id) { var s = info(id); return s ? [s.c, s.d] : null; }
   function info(id) { for (var i = 0; i < SUBJ.length; i++) if (SUBJ[i].id === id) return SUBJ[i]; return null; }
@@ -163,7 +178,7 @@
   }
   if (APP === 'grammar') refundOldChars();
 
-  window.TONGHAP_UNI = { SUBJ: SUBJ, col: col, info: info, last: last, remember: remember, enter: enter, realTab: realTab, go: go, tab: tab, openSheet: openSheet, homeExtra: homeExtra, homeCont: homeCont, homeVersion: homeVersion, gamesExtra: gamesExtra, accRows: accRows, progRows: progRows, settingsReset: settingsReset, versionBlock: versionBlock, doneAll: doneAll, doneVocab: doneVocab, hanjaTop: hanjaTop, hanjaTabs: hanjaTabs, hanjaMe: hanjaMe, embedded: !!HOST, APP: APP };
+  window.TONGHAP_UNI = { SUBJ: SUBJ, col: col, ring: ring, info: info, last: last, remember: remember, enter: enter, realTab: realTab, go: go, tab: tab, openSheet: openSheet, homeExtra: homeExtra, homeCont: homeCont, homeVersion: homeVersion, gamesExtra: gamesExtra, accRows: accRows, progRows: progRows, settingsReset: settingsReset, versionBlock: versionBlock, doneAll: doneAll, doneVocab: doneVocab, hanjaTop: hanjaTop, hanjaTabs: hanjaTabs, hanjaMe: hanjaMe, embedded: !!HOST, APP: APP };
   /* 앱 밖에서 과목 화면 주소를 바로 열어도 통합 화면으로 모은다 */
   if (window.parent === window && !/[?&]solo=1/.test(location.search)) location.replace('../index.html' + location.search);
 })();

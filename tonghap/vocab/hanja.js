@@ -549,10 +549,10 @@
       var HDC = (window.TONGHAP_UNI && TONGHAP_UNI.col && TONGHAP_UNI.col('hanja')) || ['#FFC531', '#E0A100']; /* v1.101: 한자 과목 색 */
       if (isDone) {
         // 클리어 시 테두리(링)가 사라지지 않고 완료 색(#E0A100)으로 가득 채워 표시 (보카 기둥 포함 균일 간격 동일)
-        nodes += '<span class="kgh-ring-wrap is-done" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(1, 1, '#62B02A') + '</span>';
+        /* v1.101: 끝낸 단계의 고정 테두리는 다른 길에 없어서 뺌 (모든 길 같은 모양) */
         nodes += '<button type="button" class="kgh-node is-done" data-kgh-act="open-stage" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" aria-label="' + esc(g.name + ' ' + labelTxt + ' 완료') + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:' + HDC[0] + ';box-shadow:0 7px 0 ' + HDC[1] + ';color:#2B2E40">✓</button>';
       } else if (isCur) {
-        nodes += '<span class="kgh-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(1, 0, '#62B02A') + '</span>';
+        nodes += (window.TONGHAP_UNI && TONGHAP_UNI.ring) ? TONGHAP_UNI.ring('hanja', 1, 0, Lx, Tp, 72, 72, 'v') : '';
         nodes += TONGHAP_UNI.hanjaMe(p.x, p.y, MW);
         nodes += '<span class="kgh-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningSVG() + '</span>';
         nodes += '<button type="button" class="kgh-node is-now" data-kgh-act="toggle-pop" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" data-sid="' + esc(st.id) + '" aria-label="' + esc(g.name + ' ' + labelTxt) + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#6B5BEF;box-shadow:0 7px 0 #4F3FD0">' + st.order + '</button>';

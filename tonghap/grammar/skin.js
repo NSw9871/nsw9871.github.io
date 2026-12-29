@@ -282,7 +282,7 @@ function mapView(){
       if(now){
         var _rN = [1, 2, 3].filter(function(r){ return roundCount(s, r) > 0; }).length || 1;
         var _rDone = Math.min(_rN, tierOf(s.id));
-        if(window.KGMapFx){ nodes += KGMapFx.ringHTML(_rN, _rDone, p.x, p.y) + KGMapFx.lightningHTML(p.x, p.y); }
+        if(window.KGMapFx){ nodes += (window.TONGHAP_UNI && TONGHAP_UNI.ring ? TONGHAP_UNI.ring(s.topic, _rN, _rDone, Lx, Tp, 72, 66, 'g') : KGMapFx.ringHTML(_rN, _rDone, p.x, p.y)) + KGMapFx.lightningHTML(p.x, p.y); } /* v1.101: 모든 길 같은 테두리 */
         else { nodes += '<span style="position:absolute;left:' + (p.x - 48) + 'px;top:' + (p.y - 43) + 'px;width:96px;height:92px;border-radius:50%;background:rgba(107,91,239,.14);animation:sk-halo 2.4s infinite"></span>'; }
       }
       nodes += '<a class="sk-node-coin" ' + (now ? ('data-sk="pop-toggle" data-pop-btn="' + s.id + '" aria-expanded="' + (SK.popClosedId === s.id ? 'false' : 'true') + '"') : ('data-act="open-stage"')) + ' data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + s.order + '단계 ' + lbl + (now ? ' 설명 열기 또는 닫기' : '') + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:66px;border-radius:50%;background:#6B5BEF;box-shadow:0 7px 0 #4F3FD0;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3">' + IC(50) + '</a>';
