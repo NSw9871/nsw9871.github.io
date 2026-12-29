@@ -79,16 +79,17 @@ html[data-theme="dark"] #sk .sk-map-topbar,html[data-sk-theme="dark"] #sk .sk-ma
 .kgh-mapwrap .kgh-node:not(.is-lock)::before{content:"";position:absolute;inset:9% 11%;border-radius:50%;z-index:-1;pointer-events:none;
   background:linear-gradient(135deg,transparent 30%,rgba(255,255,255,.34) 30% 41%,transparent 41% 49%,rgba(255,255,255,.34) 49% 55%,transparent 55%)}
 /* 4) 말풍선 카드: 과목 색, 꼬리도 같은 색 */
-#sk .sk-map-pop{background:var(--thu-c,#fff)!important;border-color:var(--thu-c,#DCD6FF)!important;color:#2B2E40}
-#sk .sk-map-pop>span:first-child{background:var(--thu-c,#fff)!important;border-color:var(--thu-c,#DCD6FF)!important}
-#sk .sk-map-pop .sk-sub,#sk .sk-map-pop p{color:#2B2E40!important}
-#sk .sk-map-pop .sk-tag{background:rgba(255,255,255,.55)!important;color:#2B2E40!important}
-#sk .sk-map-pop .sk-pop-start{background:#fff!important;color:#2B2E40!important;border-color:#fff!important;box-shadow:0 5px 0 var(--thu-d,#4F3FD0)!important}
-.kgh-pop{background:var(--thu-c,#fff)!important;border-color:var(--thu-c,#E4E0FF)!important;color:#2B2E40!important}
-.kgh-pop-arrow{background:var(--thu-c,#fff)!important;border-color:var(--thu-c,#E4E0FF)!important}
-.kgh-pop .kgh-pop-tag{background:rgba(255,255,255,.55)!important;color:#2B2E40!important}
-.kgh-pop .kgh-pop-sub,.kgh-pop .kgh-pop-title{color:#2B2E40!important}
-.kgh-pop .kgh-pop-start{background:#fff!important;color:#2B2E40!important;box-shadow:0 5px 0 var(--thu-d,#4F3FD0)!important;border:0!important}
+html #sk .sk-map-pop{background:var(--thu-c,#fff)!important;border-color:var(--thu-c,#DCD6FF)!important;color:#2B2E40}
+html #sk .sk-map-pop>span:first-child{background:var(--thu-c,#fff)!important;border-color:var(--thu-c,#DCD6FF)!important}
+html #sk .sk-map-pop .sk-sub,html #sk .sk-map-pop p{color:#2B2E40!important}
+html #sk .sk-map-pop .sk-tag{background:rgba(255,255,255,.55)!important;color:#2B2E40!important}
+html #sk .sk-map-pop .sk-pop-start{background:#fff!important;color:#2B2E40!important;border-color:#fff!important;box-shadow:0 5px 0 var(--thu-d,#4F3FD0)!important}
+html #sk .sk-map-pop .sk-pop-start:active{box-shadow:0 2px 0 var(--thu-d,#4F3FD0)!important}
+html .kgh-pop{background:var(--thu-c,#fff)!important;border-color:var(--thu-c,#E4E0FF)!important;color:#2B2E40!important}
+html .kgh-pop-arrow{background:var(--thu-c,#fff)!important;border-color:var(--thu-c,#E4E0FF)!important}
+html .kgh-pop .kgh-pop-tag{background:rgba(255,255,255,.55)!important;color:#2B2E40!important}
+html .kgh-pop .kgh-pop-sub,html .kgh-pop .kgh-pop-title{color:#2B2E40!important}
+html .kgh-pop .kgh-pop-start{background:#fff!important;color:#2B2E40!important;box-shadow:0 5px 0 var(--thu-d,#4F3FD0)!important;border:0!important}
 /* v1.110: 지금 단계 고리 — 단추 전체를 가운데에 두고 간격을 둔 채 커졌다 작아짐 (모든 길 같은 움직임) */
 .thu-ring{position:absolute;pointer-events:none;z-index:1;display:block;will-change:transform;transform-origin:50% 50%;animation:thu-ring 2.4s cubic-bezier(.45,0,.55,1) infinite}
 .thu-ring svg{display:block;width:100%;height:100%;overflow:visible}
