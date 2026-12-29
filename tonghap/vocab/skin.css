@@ -1102,14 +1102,14 @@ html[data-rd] #quizScreen .vp-form .btn.primary,
 #skMap a[data-act="open-stage"]:not(.sk-pop-start):not(.sk-btn),
 #skMap a[data-sk="lvl-lock"]:not(.sk-pop-start):not(.sk-btn),
 #skMap a[data-sk="chest-lock"]:not(.sk-pop-start):not(.sk-btn) {
-  transform: perspective(260px) rotateX(27deg) !important;
+  transform: perspective(260px) rotateX(40deg) !important;
   transform-origin: center center !important;
   transition: transform 110ms ease, box-shadow 110ms ease !important;
 }
 #skMap a[data-act="open-stage"]:not(.sk-pop-start):not(.sk-btn):active,
 #skMap a[data-sk="lvl-lock"]:not(.sk-pop-start):not(.sk-btn):active,
 #skMap a[data-sk="chest-lock"]:not(.sk-pop-start):not(.sk-btn):active {
-  transform: perspective(260px) rotateX(27deg) translateY(5px) !important;
+  transform: perspective(260px) rotateX(40deg) translateY(5px) !important;
 }
 
 /* === polish9-20261229: 올바른 뜻 해설 확대 + 마무리 맞아요(파란 O) / 틀려요(빨간 X) === */

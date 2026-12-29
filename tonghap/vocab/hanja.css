@@ -476,14 +476,14 @@
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  transform: perspective(260px) rotateX(27deg) !important;
+  transform: perspective(260px) rotateX(40deg) !important;
   transform-origin: center center !important;
   transition: transform 110ms ease, box-shadow 110ms ease !important;
   z-index: 3 !important;
   cursor: pointer;
 }
 .kgh-mapwrap .kgh-node:active {
-  transform: perspective(260px) rotateX(27deg) translateY(5px) !important;
+  transform: perspective(260px) rotateX(40deg) translateY(5px) !important;
 }
 .kgh-mapwrap .kgh-node.is-done {
   z-index: 3 !important;
