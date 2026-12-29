@@ -348,14 +348,14 @@ function mapView(){
     seg.list.forEach(function(s, i){
       var x = Math.round(XS[pxi % XS.length] * KX); pxi++;
       pts.push({ x: x, y: y + 33, s: s });
-      y += 76;
+      y += 100; /* v1.110: 단추 간격 넓힘 (Nam) */
       if((i + 1) % 5 === 0 && i < seg.list.length - 1){
         var _nextX = Math.round(XS[pxi % XS.length] * KX);
         var cxChest = Math.round((x + _nextX) / 2);
         /* 3D 기울임 버튼(시각 높이 75.93px, 엣지 간격 0.07px)과 상·하 여백 동일화 */
-        var _cyChest = y + 27;
+        var _cyChest = y + 38;
         pts.push({ chest: true, cid: 'chest_' + c + '_lv' + seg.lv + '_' + (i + 1), prevId: s.id, x: cxChest, y: _cyChest });
-        y += 53;
+        y += 76;
       }
       (spots[i] || []).forEach(function(g){ pts.push({ g: g, y: y + 29, at: i, lv: seg.lv, llist: seg.list }); y += 90; });
     });

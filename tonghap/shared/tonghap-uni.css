@@ -66,14 +66,33 @@ html[data-theme="dark"] .thu-tabs .sk-tabs{background:#1B1D2A;border-color:#3437
 html[data-theme="dark"] #sk .sk-map-topbar,html[data-sk-theme="dark"] #sk .sk-map-topbar{background:#14151F}
 /* v1.101: 과목 색이 파스텔이라 아이콘 글자는 짙은 색으로 */
 #sk .sk-topic-ic,.thu-subj span,#sk .sk-map-topic-ic,.thu-top button>span,#sk .sk-tb-topic>span:first-child{color:#2B2E40!important}
-/* v1.101: 모든 길 맵의 '지금 단계' 테두리 — 단추 윗면에 겹쳐 두고 가장자리에서 밖으로 커졌다 돌아옴 (과목 파스텔 색) */
-.thu-ring{position:absolute;pointer-events:none;z-index:1;display:block;will-change:transform}
-.thu-ring svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 1.5px var(--thu-rd))}
-.thu-ring-g{transform-origin:50% 60%;animation:thu-ring-g 2.4s cubic-bezier(.45,0,.55,1) infinite}
-.thu-ring-v{transform-origin:50% 50%;animation:thu-ring-v 2.4s cubic-bezier(.45,0,.55,1) infinite}
-@keyframes thu-ring-g{0%,100%{transform:perspective(360px) rotateX(27deg) scale(1)}50%{transform:perspective(360px) rotateX(27deg) scale(1.38)}}
-@keyframes thu-ring-v{0%,100%{transform:perspective(260px) rotateX(40deg) scale(1)}50%{transform:perspective(260px) rotateX(40deg) scale(1.38)}}
+/* v1.110: 모든 길 맵 단추를 한 모양으로 (Nam이 보낸 화면의 구조·움직임 기준, 그림은 우리 것) */
+/* 1) 기울기: 문법·어휘·한자 모두 같은 기울기 */
+#sk .sk-mapwrap .sk-node-coin{transform:perspective(260px) rotateX(40deg)!important;transform-origin:50% 50%!important}
+#sk .sk-mapwrap .sk-node-coin:active{transform:perspective(260px) rotateX(40deg) translateY(5px) scale(.97)!important}
+/* 2) 지금 단계 단추는 조금 크게 */
+#sk .sk-mapwrap .sk-node-coin[data-sk="pop-toggle"],#skMap a.sk-now-btn,.kgh-mapwrap .kgh-node.is-now{transform:perspective(260px) rotateX(40deg) scale(1.1)!important}
+#sk .sk-mapwrap .sk-node-coin[data-sk="pop-toggle"]:active,#skMap a.sk-now-btn:active,.kgh-mapwrap .kgh-node.is-now:active{transform:perspective(260px) rotateX(40deg) scale(1.04) translateY(5px)!important}
+/* 3) 윗면 광택 두 줄 (잠긴 단추 제외) */
+#sk .sk-mapwrap .sk-node-coin:not([aria-label*="잠김"]):not([aria-label*="준비 중"])::before,
+#skMap a[data-act="open-stage"]:not(.sk-pop-start):not(.sk-btn):not([aria-label*="잠김"])::before,
+.kgh-mapwrap .kgh-node:not(.is-lock)::before{content:"";position:absolute;inset:9% 11%;border-radius:50%;z-index:-1;pointer-events:none;
+  background:linear-gradient(135deg,transparent 30%,rgba(255,255,255,.34) 30% 41%,transparent 41% 49%,rgba(255,255,255,.34) 49% 55%,transparent 55%)}
+/* 4) 말풍선 카드: 과목 색, 꼬리도 같은 색 */
+#sk .sk-map-pop{background:var(--thu-c,#fff)!important;border-color:var(--thu-c,#DCD6FF)!important;color:#2B2E40}
+#sk .sk-map-pop>span:first-child{background:var(--thu-c,#fff)!important;border-color:var(--thu-c,#DCD6FF)!important}
+#sk .sk-map-pop .sk-sub,#sk .sk-map-pop p{color:#2B2E40!important}
+#sk .sk-map-pop .sk-tag{background:rgba(255,255,255,.55)!important;color:#2B2E40!important}
+#sk .sk-map-pop .sk-pop-start{background:#fff!important;color:#2B2E40!important;border-color:#fff!important;box-shadow:0 5px 0 var(--thu-d,#4F3FD0)!important}
+.kgh-pop{background:var(--thu-c,#fff)!important;border-color:var(--thu-c,#E4E0FF)!important;color:#2B2E40!important}
+.kgh-pop-arrow{background:var(--thu-c,#fff)!important;border-color:var(--thu-c,#E4E0FF)!important}
+.kgh-pop .kgh-pop-tag{background:rgba(255,255,255,.55)!important;color:#2B2E40!important}
+.kgh-pop .kgh-pop-sub,.kgh-pop .kgh-pop-title{color:#2B2E40!important}
+.kgh-pop .kgh-pop-start{background:#fff!important;color:#2B2E40!important;box-shadow:0 5px 0 var(--thu-d,#4F3FD0)!important;border:0!important}
+/* v1.110: 지금 단계 고리 — 단추 전체를 가운데에 두고 간격을 둔 채 커졌다 작아짐 (모든 길 같은 움직임) */
+.thu-ring{position:absolute;pointer-events:none;z-index:1;display:block;will-change:transform;transform-origin:50% 50%;animation:thu-ring 2.4s cubic-bezier(.45,0,.55,1) infinite}
+.thu-ring svg{display:block;width:100%;height:100%;overflow:visible}
+@keyframes thu-ring{0%,100%{transform:perspective(260px) rotateX(40deg) scale(1.12)}50%{transform:perspective(260px) rotateX(40deg) scale(1.36)}}
 #sk .sk-mapwrap .sk-node-coin,#skMap a.sk-now-btn{z-index:3}
-@media (prefers-reduced-motion: reduce){.thu-ring-g{animation:none;transform:perspective(360px) rotateX(27deg) scale(1.22)}.thu-ring-v{animation:none;transform:perspective(260px) rotateX(40deg) scale(1.22)}}
-html[data-calm] .thu-ring-g{animation:none;transform:perspective(360px) rotateX(27deg) scale(1.22)}
-html[data-calm] .thu-ring-v{animation:none;transform:perspective(260px) rotateX(40deg) scale(1.22)}
+@media (prefers-reduced-motion: reduce){.thu-ring{animation:none;transform:perspective(260px) rotateX(40deg) scale(1.24)}}
+html[data-calm] .thu-ring{animation:none;transform:perspective(260px) rotateX(40deg) scale(1.24)}

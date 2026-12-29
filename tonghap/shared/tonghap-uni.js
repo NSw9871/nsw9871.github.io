@@ -17,18 +17,22 @@
   /* v1.101: 모든 길 맵이 같이 쓰는 '지금 단계' 테두리 — 단추 윗면과 같은 기울기로 겹쳐 두고,
      단추 가장자리에서 밖으로 커졌다가 다시 가장자리로 돌아온다. 색은 과목 파스텔 색 (Nam) */
   function ring(id, total, done, L, T, w, h, kind) {
+    /* v1.110: 단추 전체(윗면+옆면)를 가운데에 두고 일정한 간격으로 둘러싼 고리. 끝낸 회차는 과목 색, 남은 회차는 연한 회색.
+       고리는 단추와 같은 기울기로 겹쳐 두고 1.12배~1.36배 사이에서 커졌다 작아진다 (Nam) */
     var s = info(id), c = s ? s.c : '#9FD46E', d = s ? s.d : '#62B02A';
     var n = Math.max(1, total || 1), k = Math.max(0, Math.min(n, done || 0)), out = '', cx = 50, cy = 50, r = 46;
     if (n === 1) out = '<circle cx="50" cy="50" r="46" fill="none" stroke="' + c + '" stroke-width="7"/>';
     else {
-      var gap = 14, step = 360 / n;
+      var gap = 16, step = 360 / n;
       for (var i = 0; i < n; i++) {
         var a0 = (-90 + i * step + gap / 2) * Math.PI / 180, a1 = (-90 + (i + 1) * step - gap / 2) * Math.PI / 180;
-        out += '<path d="M ' + (cx + r * Math.cos(a0)).toFixed(2) + ' ' + (cy + r * Math.sin(a0)).toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + ((step - gap) > 180 ? 1 : 0) + ' 1 ' + (cx + r * Math.cos(a1)).toFixed(2) + ' ' + (cy + r * Math.sin(a1)).toFixed(2) + '" fill="none" stroke="' + c + '" stroke-width="7" stroke-linecap="round"' + (i < k ? '' : ' opacity=".6"') + '/>';
+        out += '<path d="M ' + (cx + r * Math.cos(a0)).toFixed(2) + ' ' + (cy + r * Math.sin(a0)).toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + ((step - gap) > 180 ? 1 : 0) + ' 1 ' + (cx + r * Math.cos(a1)).toFixed(2) + ' ' + (cy + r * Math.sin(a1)).toFixed(2) + '" fill="none" stroke="' + (i < k ? c : '#E1E3EA') + '" stroke-width="7" stroke-linecap="round"/>';
       }
     }
-    return '<span class="thu-ring thu-ring-' + (kind || 'v') + '" aria-hidden="true" style="left:' + L + 'px;top:' + T + 'px;width:' + w + 'px;height:' + h + 'px;--thu-rd:' + d + '"><svg viewBox="0 0 100 100" preserveAspectRatio="none">' + out + '</svg></span>';
+    return '<span class="thu-ring" aria-hidden="true" style="left:' + L + 'px;top:' + (T + 4) + 'px;width:' + w + 'px;height:' + h + 'px;--thu-rd:' + d + '"><svg viewBox="0 0 100 100" preserveAspectRatio="none">' + out + '</svg></span>';
   }
+  /* v1.110: 지금 과목의 색을 화면 전체 변수로 (말풍선 카드 등) */
+  function paint(id) { var s = info(id); if (!s) return; try { var r = document.documentElement.style; r.setProperty('--thu-c', s.c); r.setProperty('--thu-d', s.d); } catch (e) {} }
   /* v1.101: 길 맵에서 깬 단계 색 = 홈 과목 색 */
   function col(id) { var s = info(id); return s ? [s.c, s.d] : null; }
   function info(id) { for (var i = 0; i < SUBJ.length; i++) if (SUBJ[i].id === id) return SUBJ[i]; return null; }
@@ -36,7 +40,7 @@
   function set(k, v) { try { localStorage.setItem(NS + k, v); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function last() { var s = get('last.subject', 'pos'); return info(s) ? s : 'pos'; }
-  function remember(id) { if (info(id) && last() !== id) set('last.subject', id); }
+  function remember(id) { if (info(id) && last() !== id) set('last.subject', id); paint(id); }
 
   /* 어휘 학년·한자의 끝낸 단계 수 */
   function done(id) {
@@ -159,6 +163,7 @@
 
   /* 한자 화면의 위 막대·아래 탭: 다른 과목의 학습 길과 같은 모양 */
   function hanjaTop(xp) {
+    paint('hanja');
     return '<div class="thu-top"><button type="button" data-thu-sheet="1"><span style="background:' + ((info('hanja') || {}).c || '#5B4BE0') + '">漢</span><b>한자 · 전체 길</b><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="thu-xp">⭐ ' + xp + '</span></div>';
   }
   function hanjaMe(x, y, w) {
@@ -178,7 +183,8 @@
   }
   if (APP === 'grammar') refundOldChars();
 
-  window.TONGHAP_UNI = { SUBJ: SUBJ, col: col, ring: ring, info: info, last: last, remember: remember, enter: enter, realTab: realTab, go: go, tab: tab, openSheet: openSheet, homeExtra: homeExtra, homeCont: homeCont, homeVersion: homeVersion, gamesExtra: gamesExtra, accRows: accRows, progRows: progRows, settingsReset: settingsReset, versionBlock: versionBlock, doneAll: doneAll, doneVocab: doneVocab, hanjaTop: hanjaTop, hanjaTabs: hanjaTabs, hanjaMe: hanjaMe, embedded: !!HOST, APP: APP };
+  window.TONGHAP_UNI = { SUBJ: SUBJ, col: col, ring: ring, paint: paint, info: info, last: last, remember: remember, enter: enter, realTab: realTab, go: go, tab: tab, openSheet: openSheet, homeExtra: homeExtra, homeCont: homeCont, homeVersion: homeVersion, gamesExtra: gamesExtra, accRows: accRows, progRows: progRows, settingsReset: settingsReset, versionBlock: versionBlock, doneAll: doneAll, doneVocab: doneVocab, hanjaTop: hanjaTop, hanjaTabs: hanjaTabs, hanjaMe: hanjaMe, embedded: !!HOST, APP: APP };
+  try { paint(last()); } catch (e) {}
   /* 앱 밖에서 과목 화면 주소를 바로 열어도 통합 화면으로 모은다 */
   if (window.parent === window && !/[?&]solo=1/.test(location.search)) location.replace('../index.html' + location.search);
 })();
