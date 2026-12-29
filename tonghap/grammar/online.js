@@ -132,7 +132,7 @@ function unpack(d){
 }
 var NUMV = /^-?\d+(\.\d+)?$/;
 function xpNow(){ var x = 0; try{ x = xp(); }catch(e){} try{ x += (kqRead(Date.now()).extra || 0); }catch(e){} return x | 0; }
-function doneNow(){ var n = 0; try{ (MF.stages || []).forEach(function(s){ if(tierOf(s.id) >= 1) n++; }); }catch(e){} return n; }
+function doneNow(){ if(window.TONGHAP_UNI) return TONGHAP_UNI.doneAll(); var n = 0; try{ (MF.stages || []).forEach(function(s){ if(tierOf(s.id) >= 1) n++; }); }catch(e){} return n; }
 function streakNow(){ try{ return streakDays() | 0; }catch(e){ return 0; } }
 
 function syncDown(uid){
@@ -422,6 +422,7 @@ function accountBody(){
     '<input id="kgo-nick" type="text" autocomplete="username" maxlength="10" placeholder="닉네임 (한글·영문·숫자 2~10자)" class="kgo-in">' +
     '<input id="kgo-pw" type="password" autocomplete="' + (su ? 'new-password' : 'current-password') + '" placeholder="비밀번호' + (su ? ' (6자 이상)' : '') + '" class="kgo-in">' +
     (su ? '<input id="kgo-pw2" type="password" autocomplete="new-password" placeholder="비밀번호 한 번 더" class="kgo-in">' : '') +
+    (su ? TONGHAP_CONSENT_HTML('signup') : '') +
     btn(su ? '가입하기' : '로그인', 'data-kgo="' + (su ? 'signup' : 'login') + '"', 'kgo-btn pri') + '</div>';
   h += msgBox();
   h += '<div class="kgo-card kgo-note"><b>가입하면 좋은 점</b><ul class="kgo-list"><li>하트를 10개까지 모을 수 있어요.</li><li>한 번 로그인하면 이 기기에서 저절로 로그인돼요.</li><li>문제를 풀 때마다 순위표에 저절로 기록돼요.</li><li>게시판에 글을 쓸 수 있어요.</li></ul>' +
@@ -436,7 +437,7 @@ function rankBody(){
     var g = lg(A.gname, '');
     h += '<div class="kgo-card">' + (g && S.user && S.user.isAnonymous ?
       '<p class="kgo-sub">\'' + esc(g) + '\' 이름으로 올라가 있어요. 이 기기에서 문제를 풀면 기록이 저절로 바뀌어요.</p><div class="kgo-row"><input id="kgo-gname" type="text" maxlength="10" value="' + esc(g) + '" class="kgo-in" aria-label="순위표 이름">' + btn('이름 바꾸기', 'data-kgo="guest"') + '</div>' + btn('순위표에서 내리기', 'data-kgo="guest-off"', 'kgo-btn ghost') :
-      '<p class="kgo-sub">로그인하지 않아도 이름을 적어 순위표에 올릴 수 있어요. 이름 옆에 \'손님\'이 붙어요.</p><div class="kgo-row"><input id="kgo-gname" type="text" maxlength="10" placeholder="이름 (2~10자)" class="kgo-in" aria-label="순위표 이름">' + btn('올리기', 'data-kgo="guest"', 'kgo-btn pri') + '</div>' +
+      '<p class="kgo-sub">로그인하지 않아도 이름을 적어 순위표에 올릴 수 있어요. 이름 옆에 \'손님\'이 붙어요.</p><div class="kgo-row"><input id="kgo-gname" type="text" maxlength="10" placeholder="이름 (2~10자)" class="kgo-in" aria-label="순위표 이름">' + btn('올리기', 'data-kgo="guest"', 'kgo-btn pri') + '</div>' + TONGHAP_CONSENT_HTML('guest') +
       '<p class="kgo-sub kgo-small">실명 대신 별명을 써 주세요. <a data-kgo="open" data-v="account" role="button" tabindex="0" class="kgo-link">가입·로그인</a>하면 저절로 기록되고 하트도 10개가 돼요.</p>') + '</div>';
   }
   h += msgBox();
@@ -530,6 +531,9 @@ function inject(){
 if(window.MutationObserver){ new MutationObserver(function(){ inject(); }).observe(document.body, { childList: true, subtree: true }); }
 setInterval(inject, 1500);
 
+window.KGOnlineSync = function(){ if(S.member) syncSoon(1500); if(S.member || (S.user && S.user.isAnonymous && lg(A.gname, ''))) setTimeout(pushRank, 2000); };
+/* 어휘·한자 화면에서 점수가 오르면 이 화면이 대신 저장하고 순위표를 고친다 */
+var _xt = null; window.addEventListener('storage', function(e){ if(e && e.key === 'kg_all_v1.v1.xp'){ clearTimeout(_xt); _xt = setTimeout(window.KGOnlineSync, 3000); } });
 window.KGOnline = { member: isMember, open: openPage, close: closePage,
   /* 다른 모듈(대결 등)이 쓰는 연결점 */
   addPage: function(id, title, fn){ PAGES[id] = [title, fn]; },

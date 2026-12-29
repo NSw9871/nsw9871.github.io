@@ -104,9 +104,11 @@ function homeView(){
   var nm = nick();
   var h = '<div class="sk-ph sk-scr">';
   var avHead = ''; try{ if(window.V2Avatar && V2Avatar.hasSaved && V2Avatar.hasSaved() && V2Avatar.thumbHTML) avHead = '<span class="sk-avhome">' + V2Avatar.thumbHTML(52, 'joy') + '</span>'; }catch(e){}
-  h += '<div style="display:flex;align-items:center;gap:12px;padding:18px 18px 0">' + (avHead || face(P(meWho()), 46)) + '<div style="flex:1"><p style="font-size:19px;font-weight:900">' + (nm ? '안녕, ' + E(nm) + '!' : '안녕하세요!') + '</p><p class="sk-sub">오늘도 문법 한 걸음</p></div></div>';
+  h += '<div style="display:flex;align-items:center;gap:12px;padding:18px 18px 0">' + (avHead || face(P(meWho()), 46)) + '<div style="flex:1"><p style="font-size:19px;font-weight:900">' + (nm ? '안녕, ' + E(nm) + '!' : '안녕하세요!') + '</p><p class="sk-sub">오늘도 한 걸음</p></div></div>';
   h += '<div style="display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px 0">' + chip(IC(33), totalXP().toLocaleString('ko-KR') + ' XP') + chip(IC(42), streakDays() + '일 연속') + chip(IC(24), heartsNow()) + diaChip() + '</div>';
-  if(cont){
+  var _uc = TONGHAP_UNI.homeCont(IC(43));
+  if(_uc) h += _uc;
+  else if(cont){
     var reg = stagesOf(lv, c).filter(function(m){ return m.status === 'ready'; });
     var dn = reg.filter(function(m){ return isDone(m.id); }).length;
     var round = Math.min(3, tierOf(cont.id) + 1);
@@ -116,16 +118,17 @@ function homeView(){
       '<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span style="flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden"><i style="display:block;width:' + (reg.length ? Math.round(dn * 100 / reg.length) : 0) + '%;height:100%;background:#FFC531;border-radius:99px;min-width:6px"></i></span><span style="font-size:13px;font-weight:700">' + dn + '/' + reg.length + '단계</span></div>' +
       '<span style="position:absolute;right:18px;top:22px;width:52px;height:52px;border-radius:50%;background:#FFC531;color:#3B2DB8;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #E0A100">' + IC(43) + '</span></a>';
   }
-  h += '<div style="margin:18px 18px 0">' + lvSeg(lv, 'lv') + '</div>';
+  h += '<p class="sk-lbl thu-sec">국어 문법</p><div style="margin:8px 18px 0">' + lvSeg(lv, 'lv') + '</div>';
   try{ if(lv < 4 && !levelUnlocked(lv + 1)) h += '<p class="sk-sub" style="padding:8px 22px 0;font-size:12.5px;line-height:1.5">다음 수준은 ' + E(levelInfo(lv).name) + '의 핵심 단계를 80% 이상 끝내면 열려요.</p>'; }catch(e){}
-  h += '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 18px 0">' + COURSES.map(function(t){
+  h += '<div class="sk-topic-grid">' + COURSES.map(function(t){
     var l = stagesOf(lv, t.id).filter(function(s){ return s.status === 'ready'; }), d = l.filter(function(s){ return isDone(s.id); }).length;
     var ok = l.length > 0;
-    return '<a data-sk="topic" data-c="' + t.id + '" role="button" tabindex="0" class="sk-card" style="height:86px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-decoration:none;color:#1E2030;cursor:pointer' + (ok ? '' : ';opacity:.55') + (t.id === c ? ';box-shadow:0 0 0 2px #6B5BEF' : '') + '"><span style="width:38px;height:38px;border-radius:13px;background:' + t.c + ';color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)">' + E(t.icon) + '</span><span style="font-size:13.5px;font-weight:700">' + E(cName(t.id)) + '</span><span style="font-size:11.5px;color:#686C7E;margin-top:-3px">' + (ok ? d + '/' + l.length + '단계' : '준비 중') + '</span></a>';
+    return '<a data-sk="topic" data-c="' + t.id + '" role="button" tabindex="0" class="sk-card sk-topic-card' + (ok ? '' : ' is-off') + (t.id === c ? ' is-on' : '') + '"><span class="sk-topic-ic" style="background:' + t.c + '">' + E(t.icon) + '</span><span class="sk-topic-nm">' + E(cName(t.id)) + '</span><span class="sk-topic-ct">' + (ok ? d + '/' + l.length + '단계' : '준비 중') + '</span></a>';
   }).join('') + '</div>';
-  try{ var allS = (MF.stages || []).filter(function(x){ return x.status === 'ready'; }), allD = allS.filter(function(x){ return isDone(x.id); }).length, nItems = MF.counts && MF.counts.items; h += '<p class="sk-sub" style="padding:10px 22px 0;font-size:12.5px">전체 ' + allS.length + '단계 중 ' + allD + '단계 완료' + (nItems ? ' · 문항 ' + Number(nItems).toLocaleString('ko-KR') + '개' : '') + '</p>'; }catch(e){}
+  h += TONGHAP_UNI.homeExtra();
   var qd = questDone();
   h += '<a data-act="winter-quest-open" role="button" tabindex="0" class="sk-card" style="margin:12px 18px 0;height:62px;border-radius:20px;display:flex;align-items:center;gap:12px;padding:0 16px;text-decoration:none;color:#1E2030;cursor:pointer"><span style="width:38px;height:38px;border-radius:12px;background:#FFF4D6;color:#C98A00;display:flex;align-items:center;justify-content:center">' + IC(44) + '</span><span style="flex:1"><b style="font-size:15px">오늘의 퀘스트</b><span class="sk-sub" style="display:block">' + (qd === 3 ? '3개 모두 끝!' : qd + '개 끝, ' + (3 - qd) + '개 남았어요') + '</span></span>' + IC(45) + '</a>';
+  h += TONGHAP_UNI.homeVersion();
   h += tabs(0) + '</div>';
   return h;
 }
@@ -163,7 +166,7 @@ function mapView(){
   var need = 0, lockNext = 0;
   try{ for(var Ln = 2; Ln <= 4; Ln++){ if(!levelUnlocked(Ln)){ lockNext = Ln; break; } } if(lockNext){ var core = levelStages(lockNext - 1).filter(function(s){ return CORE3[s.topic]; }); need = Math.max(0, Math.ceil(core.length * 0.8) - levelCoreDone(lockNext - 1)); } }catch(e){}
   var h = '<div class="sk-ph sk-scr" style="overflow:hidden">';
-  h += '<div style="position:relative;display:flex;align-items:center;gap:8px;padding:14px 16px 0;z-index:3"><button type="button" data-sk="topic-sheet" class="sk-card" style="flex:1;min-width:0;height:48px;border:0;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:16px;font-weight:700;color:#1E2030"><span style="width:26px;height:26px;border-radius:9px;background:' + t.c + ';color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none">' + E(t.icon) + '</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + E(cName(c)) + ' · 전체 길' + '</span>' + IC(48) + '</button><span class="sk-card" style="height:48px;padding:0 12px;border-radius:16px;display:flex;align-items:center;gap:5px;font-weight:700;font-size:14px">' + IC(33) + totalXP().toLocaleString('ko-KR') + '</span><a data-act="winter-quest-open" role="button" tabindex="0" class="sk-card sk-ib" aria-label="오늘의 퀘스트" style="width:48px;height:48px;border-radius:16px;color:#C98A00;cursor:pointer">' + IC(44) + '</a></div>';
+  h += '<div class="sk-map-topbar"><button type="button" data-sk="topic-sheet" class="sk-card sk-map-topic"><span class="sk-map-topic-ic" style="background:' + t.c + '">' + E(t.icon) + '</span><span class="sk-map-topic-tx">' + E(cName(c)) + ' · 전체 길' + '</span>' + IC(48) + '</button><span class="sk-card sk-map-xp">' + IC(33) + totalXP().toLocaleString('ko-KR') + '</span><a data-act="winter-quest-open" role="button" tabindex="0" class="sk-card sk-ib sk-map-quest" aria-label="오늘의 퀘스트">' + IC(44) + '</a></div>';
   h += '<p style="position:relative;text-align:center;margin-top:10px;z-index:3" class="sk-lbl">기본~최고급 ' + reg.length + '단계 중 ' + dn + '단계 완료' + (need ? ' · ' + E(levelInfo(lockNext).name) + '까지 ' + need + '단계' : '') + '</p>';
   if(!list.length){
     h += '<div style="padding:40px 22px;text-align:center"><p class="sk-sub" style="font-size:15px;line-height:1.6">' + E(cName(c)) + ' 단계는 아직 준비 중이에요.</p><button type="button" data-sk="topic-sheet" class="sk-btn sk-b-gho" style="margin:18px auto 0">다른 과목·수준 고르기</button></div>' + tabs(1) + '</div>';
@@ -768,6 +771,7 @@ function gamesView(){
     if(!mgSpotOpen(x[0], c.level, c.topic)) return '<a data-sk="mg-lock" role="button" tabindex="0" aria-label="' + x[3] + ' 잠김 · 길에서 앞의 버튼 3개를 깨면 열려요" style="' + (wide ? 'grid-column:1 / -1;flex-direction:row;align-items:center;min-height:104px;' : 'flex-direction:column;justify-content:space-between;min-height:168px;') + 'border-radius:24px;background:#EEEFF4;border:2px dashed #C9CCD8;padding:14px;text-decoration:none;color:#5B5F73;display:flex;gap:8px;cursor:pointer"><span style="display:flex;filter:grayscale(1);opacity:.62">' + mgIc(x[0], wide ? 72 : 64, x[2]) + '</span><span><b style="font-size:16px;display:block;color:#5F6375">' + x[3] + '</b><span style="font-size:12.5px;font-weight:700">' + IC(52).replace('<svg', '<svg width="14" height="14" style="vertical-align:-2px"') + ' 길에서 버튼 3개를 깨면 열려요</span></span></a>';
     return '<a data-sk="mg" data-g="' + x[0] + '" role="button" tabindex="0" aria-label="' + x[3] + ' · 난이도 ' + t + '/5 클리어" style="' + (wide ? 'grid-column:1 / -1;flex-direction:row;align-items:center;min-height:104px;' : 'flex-direction:column;justify-content:space-between;min-height:168px;') + 'border-radius:24px;background:' + x[1] + ';padding:16px;text-decoration:none;color:#1E2030;display:flex;gap:8px;cursor:pointer"><span style="display:flex">' + mgIc(x[0], wide ? 72 : 64, x[2]) + '</span><span><b style="font-size:16px;display:block">' + x[3] + '</b><span style="font-size:12.5px;color:' + x[4] + ';font-weight:700">' + x[5] + '</span><span style="display:flex;align-items:center;gap:6px;margin-top:4px">' + mgStars(t) + '<span style="font-size:11.5px;color:#686C7E">XP ' + gUsed(x[0]) + '/3</span></span></span></a>';
   }).join('') + '</div>';
+  h += TONGHAP_UNI.gamesExtra();
   h += tabs(2) + '</div>';
   return h;
 }
@@ -782,6 +786,7 @@ function recordView(){
   var Lg = null; try{ Lg = window.KGLook ? KGLook.log() : null; }catch(e){}
   var stages = (window.MF && MF.stages) || [], doneN = 0;
   stages.forEach(function(s){ try{ if(tierOf(s.id) >= 1) doneN++; }catch(e){} });
+  doneN += TONGHAP_UNI.doneVocab();
   var days = 0; try{ days = streakDays(); }catch(e){}
   var bestS = 0; try{ bestS = num(K.bestStreak); }catch(e){}
   var h = '<div class="sk-ph sk-scr"><div style="padding:18px 20px 0;display:flex;align-items:center;justify-content:space-between"><span style="display:flex;align-items:center;gap:10px">' + (window.V2Avatar && V2Avatar.hasSaved() ? '<span class="sk-recme">' + V2Avatar.thumbHTML(42, 'joy') + '</span>' : '') + '<h1 style="font-size:24px;font-weight:900">학습 기록</h1></span><a data-x="rank" role="button" tabindex="0" class="sk-tag" style="text-decoration:none;cursor:pointer">' + IC(9) + '순위표</a></div>';
@@ -797,11 +802,14 @@ function recordView(){
     '<div class="sk-card" style="padding:14px;display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:12px;background:#E4F1FB;color:#1E6FA8;display:flex;align-items:center;justify-content:center;flex:none">' + IC(69) + '</span><span><span class="sk-sub" style="font-size:12px">이번 주 학습</span><b style="display:block;font-size:18px">' + (hh ? hh + '시간 ' : '') + mm + '분</b></span></div>' +
     '<div class="sk-card" style="padding:14px;display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:12px;background:#EEEBFF;color:#4B3BC9;display:flex;align-items:center;justify-content:center;flex:none">' + IC(70) + '</span><span><span class="sk-sub" style="font-size:12px">이번 주 푼 문제</span><b style="display:block;font-size:18px">' + tq + '개</b></span></div></div>';
   if(Lg){
-    h += '<div class="sk-card" style="margin:12px 18px 0;padding:16px 16px 12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">요일별 푼 문제</b><span style="display:flex;gap:10px;font-size:12px;color:#5F6375"><span style="display:flex;align-items:center;gap:4px"><i style="width:8px;height:8px;border-radius:50%;background:#6B5BEF;display:block"></i>일반형</span><span style="display:flex;align-items:center;gap:4px"><i style="width:8px;height:8px;border-radius:50%;background:#FFC531;display:block"></i>스페셜</span></span></div><div style="display:flex;margin-top:12px">' + wk.map(function(d){
-      return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="height:110px;display:flex;flex-direction:column;justify-content:flex-end;width:16px;gap:3px">' + (d.s ? '<i style="display:block;height:' + Math.max(6, Math.round(d.s * 104 / mx)) + 'px;border-radius:99px;background:#FFC531"></i>' : '') + (d.g ? '<i style="display:block;height:' + Math.max(6, Math.round(d.g * 104 / mx)) + 'px;border-radius:99px;background:#6B5BEF"></i>' : '') + (!d.g && !d.s ? '<i style="display:block;height:4px;border-radius:99px;background:#ECEDF3"></i>' : '') + '</div><span style="font-size:12px;' + (d.n === '오늘' ? 'font-weight:900;color:#1E2030' : 'color:#686C7E') + '">' + d.n + '</span></div>';
+    /* M119: 스페셜형/일반형 분류 제거 — 합산 총 문항 수를 단일 막대 하나로 표시 (기존 저장값 g+s 보존) */
+    h += '<div class="sk-card" style="margin:12px 18px 0;padding:16px 16px 12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">요일별 푼 문제</b></div><div style="display:flex;margin-top:12px">' + wk.map(function(d){
+      var tot = (d.g || 0) + (d.s || 0);
+      return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="height:110px;display:flex;flex-direction:column;justify-content:flex-end;width:16px">' + (tot ? '<i style="display:block;height:' + Math.max(6, Math.round(tot * 104 / mx)) + 'px;border-radius:99px;background:#6B5BEF"></i>' : '<i style="display:block;height:4px;border-radius:99px;background:#ECEDF3"></i>') + '</div><span style="font-size:12px;' + (d.n === '오늘' ? 'font-weight:900;color:#1E2030' : 'color:#686C7E') + '">' + d.n + '</span></div>';
     }).join('') + '</div></div>';
     var rows = '';
     COURSES.forEach(function(c){ var a = Lg.topics[c.id]; if(!a || !a[1]) return; var pc = Math.round(a[0] * 100 / a[1]); rows += '<div style="display:flex;align-items:center;gap:10px"><span style="width:70px;font-size:13.5px;font-weight:700">' + E(cName(c.id)) + '</span><span style="flex:1;height:10px;border-radius:99px;background:#ECEDF3;overflow:hidden"><i style="display:block;height:100%;width:' + pc + '%;border-radius:99px;background:' + c.c + '"></i></span><span style="width:38px;text-align:right;font-size:13.5px;font-weight:900">' + pc + '%</span></div>'; });
+    rows += TONGHAP_UNI.accRows(Lg.topics);
     h += '<div class="sk-card" style="margin:12px 18px 0;padding:16px"><b style="font-size:15px">과목별 정답률</b>' + (rows ? '<div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">' + rows + '</div>' : '<p class="sk-sub" style="margin-top:8px">문제를 풀면 과목마다 정답률이 쌓여요.</p>') + '</div>';
     var heatBody = (KGLook.heatHTML ? KGLook.heatHTML(Lg, days) : '');
     h += '<div class="sk-card" style="margin:12px 18px 0;padding:16px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">공부한 날</b><span class="sk-sub" style="font-size:12px">최근 18주 · ' + days + '일 연속</span></div>' + heatBody + '<p class="sk-sub" style="font-size:12px;margin-top:8px">날짜별 기록은 ' + E(String(Lg.since).replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$2월 $3일')) + '부터 모으고 있어요.</p></div>';
@@ -815,7 +823,8 @@ function recordView(){
     if(!list.length) return;
     var dn = list.filter(function(s){ return isDone(s.id); }).length;
     crow += '<div style="display:flex;align-items:center;gap:10px"><span style="width:70px;font-size:13.5px;font-weight:700">' + E(cName(c.id)) + '</span><span style="flex:1;height:10px;border-radius:99px;background:#ECEDF3;overflow:hidden"><i style="display:block;height:100%;width:' + Math.round(dn * 100 / list.length) + '%;border-radius:99px;background:' + c.c + '"></i></span><span style="width:52px;text-align:right;font-size:13px;font-weight:700">' + dn + '/' + list.length + '</span></div>';
-  });
+  });  crow += TONGHAP_UNI.progRows();
+
   h += '<div class="sk-card" style="margin:12px 18px 0;padding:16px"><b style="font-size:15px">과목별로 끝낸 단계</b><div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">' + crow + '</div></div>';
   h += tabs(3) + '</div>';
   return h;
@@ -855,16 +864,9 @@ function settingsView(){
   h += sgroup('소리와 진동', [srow('효과음', '정답·오답, 연속 정답, 판 끝, 새 단계가 열릴 때 소리가 나요', tog('sound', sound, '효과음')), srow('소리 크기', '1단계 아래로 줄이면 진동만, 한 번 더 줄이면 소리와 진동이 모두 꺼져요', sseg), srow('진동', '맞히거나 틀릴 때, 카드를 놓거나 버튼을 누를 때 짧게 울려요 (안드로이드)', tog('vib', rdGet('vib', '1') === '1', '진동')), srow('진동 길이', '짧게↔길게, 고르면 한 번 울려요', vseg)]);
   h += sgroup('화면', [srow('글자 크기', '', seg), srow('움직임 줄이기', '날아가기·튀어 오르기 효과를 꺼요', tog('calm', rdGet('calm', '0') === '1', '움직임 줄이기')), (window.KGShop ? srow('테마', '상점에서 고르고 살 수 있어요', link('열기', 'data-sk="shop-theme"')) : '')]);
   h += xsec(false);
-    var _lvResetBtns = [1, 2, 3, 4].map(function(lv){
-    var nm = ''; try{ nm = levelInfo(lv).name; }catch(e){ nm = lv + '급'; }
-    return '<button type="button" data-sk="reset-lv" data-lv="' + lv + '" style="flex:1 1 auto;min-width:64px;height:36px;padding:0 10px;border:1.5px solid #E5E7F0;border-radius:10px;background:#fff;color:#4B3BC9;font:inherit;font-size:13px;font-weight:700;cursor:pointer">' + E(nm) + '</button>';
-  }).join('');
-  var _rstAllBtn = '<button type="button" data-sk="reset-all" style="height:34px;padding:0 12px;border:0;border-radius:10px;background:#FEE2E2;color:#B91C1C;font:inherit;font-size:13px;font-weight:800;cursor:pointer">전체 초기화</button>';
-  h += sgroup('학습 기록 초기화', [
-    srow('급수별 개별 초기화', '원하는 급수의 완료·최고 점수만 지워요', '<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:190px">' + _lvResetBtns + '</div>'),
-    srow('전체 기록 초기화', '이 앱의 모든 학습 기록·XP·다이아·꾸미기·설정을 지워요', _rstAllBtn)
-  ]);
+  if(SK.back !== 'quiz') h += TONGHAP_UNI.settingsReset();
   h += sgroup('기타', [(window.KGOnline ? '' : srow('순위표', '', link('열기', 'data-x="rank"'))), srow('의견 보내기', '', link('열기', 'data-x="fb"'))]);
+  h += TONGHAP_UNI.versionBlock();
   h += '<p class="sk-sub" style="text-align:center;padding:18px 20px 0;font-size:12px">로그인하면 기록이 계정에도 저장돼요</p>';
   h += (SK.back === 'quiz' ? '' : tabs(5)) + '</div>';
   return h;
@@ -1213,6 +1215,7 @@ function skAct(a, el){
           if(_k && _k.indexOf(_pfx) === 0) _rmKeys.push(_k);
         }
         _rmKeys.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+        try{ window.TONGHAP_CORE && TONGHAP_CORE.markMigrated(); }catch(e){}
         SK.popClosedId = null;
         sktoast('전체 기록을 초기화했어요. 새로고침합니다');
         setTimeout(function(){ location.reload(); }, 350);
@@ -1323,7 +1326,8 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 window.addEventListener('load', function(){ if(!window.render.__sk || !window.render.__rd){ install(true); try{ window.render(); }catch(e){} } });
 /* 오늘의 퀘스트 남은 시간·하트 표시를 1분마다 새로 그림(퀘스트 화면) */
 SK.questTimer = setInterval(function(){ if(!document.hidden && root.hasAttribute('data-sk') && !SK.page && state.view === 'quest'){ try{ realDraw(); }catch(e){} } }, 60000);
-window.KGSkin = { SK: SK, draw: skDraw, on: ON, pathOf: pathOf, mgSpotOpen: mgSpotOpen };
+function goTab(to){ if(SK.sheet) SK.sheet = null; if(document.querySelector('dialog.kgav-dialog[open]')){ var _x = document.querySelector('[data-av-act="avatar-close"],[data-act="avatar-close"]'); if(_x) _x.click(); } if(to === 'me'){ SK.page = null; if(state.view !== 'home'){ state.view = 'home'; window.render(); } } var a = document.createElement('a'); a.setAttribute('data-to', to); skAct('tab', a); try{ if(to !== 'map') window.scrollTo(0, 0); }catch(e){} }
+window.KGSkin = { goTab: goTab, topicGo: topicGo, tabsHTML: tabs, meImg: function(){ return P(meWho(), 'talk', 'full'); }, SK: SK, draw: skDraw, on: ON, pathOf: pathOf, mgSpotOpen: mgSpotOpen };
 })();
 
 /* ---------- 새 화면 움직임 (12-25): 2차 베타의 fx.js·motion.js 움직임을 새 화면(#sk)에 다시 붙인다 ---------- */

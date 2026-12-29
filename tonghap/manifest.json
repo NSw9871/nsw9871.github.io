@@ -1,13 +1,13 @@
 {
   "name": "통합앱",
   "short_name": "통합앱",
-  "description": "국어 문법(1~4급) · 어휘(7·8·9학년) · 한자 통합 학습 앱",
+  "description": "국어 문법 9과목, 7·8·9학년 어휘, 한자를 한 앱에서 공부해요",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f4f7fb",
-  "theme_color": "#22c55e",
+  "background_color": "#F4F5F9",
+  "theme_color": "#6B5BEF",
   "lang": "ko",
   "icons": [
     {

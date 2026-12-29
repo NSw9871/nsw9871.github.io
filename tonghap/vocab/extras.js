@@ -75,7 +75,7 @@ function stats(){
   var x = 0, done = 0, best = 0;
   try{ x = typeof xp === "function" ? xp() : 0; }catch(e){}
   try{ done = (window.KGV2_MANIFEST.stages || []).filter(function(s){ return tierOf(s.id) >= 1; }).length; }catch(e){}
-  try{ best = parseInt(localStorage.getItem("kg_all_v1.w.bestStreak") || "0", 10) || 0; }catch(e){}
+  try{ best = parseInt(localStorage.getItem("kg_all_v1.v1.bestStreak") || "0", 10) || 0; }catch(e){}
   return { xp: x, doneCount: Math.min(done, SERVER_DONE_MAX), doneReal: done, streak: Math.min(best, 200) };
 }
 function sig(st){ return st.xp + ":" + st.doneCount + ":" + st.streak; }

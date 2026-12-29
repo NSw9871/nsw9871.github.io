@@ -56,6 +56,7 @@
     if(handled){ exitAt = 0; arm(); needTouch = true; return; }
     var now = Date.now();
     if(exitAt && now - exitAt < 2500){ try{ history.back(); }catch(e){} return; } /* 홈: 두 번째 밀기는 닫힘 */
+    if(window.TONGHAP_UNI && TONGHAP_UNI.embedded && TONGHAP_UNI.APP === 'vocab'){ TONGHAP_UNI.tab('home'); arm(); needTouch = true; return; }
     exitAt = now; toast('한 번 더 밀면 앱이 닫혀요'); arm(); needTouch = true;
   });
   ['pointerdown', 'keydown', 'touchstart'].forEach(function(t){

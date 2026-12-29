@@ -25,9 +25,9 @@ function ARR(d){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' 
 var FLAG = '<svg viewBox="0 0 30 32" aria-hidden="true"><path d="M5 2v28" stroke="#5b6b78" stroke-width="3" stroke-linecap="round"/><path d="M6 3h20l-5 6 5 6H6z" fill="#ff5a4e"/></svg>';
 
 /* ---------- 동물 친구 (Nam 12-25: 1차 다람쥐 · 2차 강아지 · 3차 고양이 · 4차 쿼카 · 5차 판다) ----------
-   사진이 오면 img/mg/<id>.png · <id>_happy.png 로 넣으면 그림 대신 사진이 나온다(투명 PNG, 512px).
-   남학생 달리기 선수는 img/mg/boy_run.png · boy_happy.png. 사진이 없으면 지금 있는 하준 얼굴 그림을 쓴다.
-   동물 다섯은 Nam이 고른 카드 그림(img/mg/<id>.webp)을 쓴다. 아래 SVG는 예비용. */
+   사진이 오면 ../grammar/img/mg/<id>.png · <id>_happy.png 로 넣으면 그림 대신 사진이 나온다(투명 PNG, 512px).
+   남학생 달리기 선수는 ../grammar/img/mg/boy_run.png · boy_happy.png. 사진이 없으면 지금 있는 하준 얼굴 그림을 쓴다.
+   동물 다섯은 Nam이 고른 카드 그림(../grammar/img/mg/<id>.webp)을 쓴다. 아래 SVG는 예비용. */
 function FACE(o, mood){
   var ec = o.ec || "#2b1a10", sc = o.sc || "#fff";
   var eyes = mood === "happy" ? '<path d="M33 52q5-6 10 0M57 52q5-6 10 0" stroke="' + ec + '" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
@@ -60,23 +60,23 @@ var RELAY_STEPS = [4, 6, 8, 10, 12];
 function animalOf(d){ return ANIMALS[Math.max(1, Math.min(5, d || 1)) - 1]; }
 var MG_VER = "?v=1227rel5"; /* 그림 캐시 번호 하나로 맞춤 */
 var IMG_OK = {};
-/* 4차 베타: 없는 png(<id>_happy·boy_run)를 미리 찔러 404가 콘솔에 쌓이던 것을 없앴다. 그림은 모두 webp(img/mg/<id>.webp)로 바로 쓴다. */
-/* 동물 그림: Nam이 고른 카드 그림(img/mg/<id>.webp, 12-25). 기쁜 얼굴 그림(<id>_happy.png)이 따로 오면 그것을 쓴다 */
+/* 4차 베타: 없는 png(<id>_happy·boy_run)를 미리 찔러 404가 콘솔에 쌓이던 것을 없앴다. 그림은 모두 webp(../grammar/img/mg/<id>.webp)로 바로 쓴다. */
+/* 동물 그림: Nam이 고른 카드 그림(../grammar/img/mg/<id>.webp, 12-25). 기쁜 얼굴 그림(<id>_happy.png)이 따로 오면 그것을 쓴다 */
 function petPic(a, mood){
   var k = a.id + (mood === "happy" ? "_happy" : "");
-  return '<span class="m2-pw' + (mood === "happy" ? " m2-joy" : "") + '"><img class="m2-pic m2-ani" src="img/mg/' + (IMG_OK[k] ? k + ".png" : a.id + ".webp") + MG_VER + '" alt="" onerror="this.parentNode.classList.add(\'m2-noimg\')">' + a.art(mood) + '</span>';
+  return '<span class="m2-pw' + (mood === "happy" ? " m2-joy" : "") + '"><img class="m2-pic m2-ani" src="../grammar/img/mg/' + (IMG_OK[k] ? k + ".png" : a.id + ".webp") + MG_VER + '" alt="" onerror="this.parentNode.classList.add(\'m2-noimg\')">' + a.art(mood) + '</span>';
 }
-/* 행운 쿠키에서 주는 먹이: 동물마다 다른 그림(img/mg/food_<id>.webp). 그림이 없거나 못 불러오면 도토리 */
+/* 행운 쿠키에서 주는 먹이: 동물마다 다른 그림(../grammar/img/mg/food_<id>.webp). 그림이 없거나 못 불러오면 도토리 */
 var FOODS = { squirrel: 1, dog: 1, cat: 1, quokka: 1, panda: 1 };
-function foodPic(a){ return a && FOODS[a.id] ? '<img src="img/mg/food_' + a.id + '.webp' + MG_VER + '" alt="" onerror="this.parentNode.classList.add(\'m2-noimg\')">' : ''; }
+function foodPic(a){ return a && FOODS[a.id] ? '<img src="../grammar/img/mg/food_' + a.id + '.webp' + MG_VER + '" alt="" onerror="this.parentNode.classList.add(\'m2-noimg\')">' : ''; }
 function food(a, cls){ var im = foodPic(a); return '<span class="m2-food' + (im ? '' : ' m2-noimg') + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + im + ACORN() + '</span>'; }
-/* 달리기 상대: 오른쪽으로 달리는 그림(img/mg/<id>_run.webp). 못 불러오면 앉은 그림, 그것도 안 되면 위의 SVG */
+/* 달리기 상대: 오른쪽으로 달리는 그림(../grammar/img/mg/<id>_run.webp). 못 불러오면 앉은 그림, 그것도 안 되면 위의 SVG */
 function runPic(a, mood){
-  return '<span class="m2-pw m2-run' + (mood === "happy" ? " m2-joy" : "") + '"><img class="m2-pic m2-ani" src="img/mg/' + a.id + '_run.webp' + MG_VER + '" alt="" onerror="var b=\'img/mg/' + a.id + '.webp' + MG_VER + '\';if(this.getAttribute(\'src\')!==b){this.src=b;}else{this.parentNode.classList.add(\'m2-noimg\');}">' + a.art(mood) + '</span>';
+  return '<span class="m2-pw m2-run' + (mood === "happy" ? " m2-joy" : "") + '"><img class="m2-pic m2-ani" src="../grammar/img/mg/' + a.id + '_run.webp' + MG_VER + '" alt="" onerror="var b=\'../grammar/img/mg/' + a.id + '.webp' + MG_VER + '\';if(this.getAttribute(\'src\')!==b){this.src=b;}else{this.parentNode.classList.add(\'m2-noimg\');}">' + a.art(mood) + '</span>';
 }
 function boyPic(mood){
   var k = mood === "happy" ? "boy_happy" : "boy_run";
-  if(IMG_OK[k] || IMG_OK.boy_run) return '<img class="m2-pic" src="img/mg/' + (IMG_OK[k] ? k : "boy_run") + '.png' + MG_VER + '" alt="">';
+  if(IMG_OK[k] || IMG_OK.boy_run) return '<img class="m2-pic" src="../grammar/img/mg/' + (IMG_OK[k] ? k : "boy_run") + '.png' + MG_VER + '" alt="">';
   return '<img class="m2-pic m2-face" src="img/poses/hajun_' + (mood === "happy" ? "joy" : "talk") + '_face.webp" alt="">';
 }
 var CLAW = '<svg class="m2-c" viewBox="0 0 54 42" aria-hidden="true"><rect x="17" y="0" width="20" height="12" rx="4" fill="#6d6d7a"/><path d="M20 10L8 26l6 14" stroke="#6d6d7a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 10l12 16-6 14" stroke="#6d6d7a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -86,7 +86,7 @@ function DOLL(k, c){
   return '<svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="28" r="18" fill="' + c + '"/><path d="M22 8q3-6 6 0" stroke="' + c + '" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="19" cy="25" r="2.6" fill="#2b1a10"/><circle cx="31" cy="25" r="2.6" fill="#2b1a10"/><path d="M21 31l4 4 4-4Z" fill="#ff9a1f"/><path d="M7 30q-5 2-2 7M43 30q5 2 2 7" stroke="' + c + '" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
 }
 /* 행운 쿠키: Nam이 12-26에 보낸 그림(깨기 전 통 쿠키, 깬 뒤 쪽지 쿠키)을 쓰고, 그림을 못 불러오면 예전 SVG */
-function COOKIE(open){ return '<span class="m2-ckw"><img src="img/mg/cookie_' + (open ? "open" : "whole") + ".webp" + MG_VER + '" alt="" onerror="this.parentNode.classList.add(\'m2-noimg\')">' + COOKIE_SVG(open) + "</span>"; }
+function COOKIE(open){ return '<span class="m2-ckw"><img src="../grammar/img/mg/cookie_' + (open ? "open" : "whole") + ".webp" + MG_VER + '" alt="" onerror="this.parentNode.classList.add(\'m2-noimg\')">' + COOKIE_SVG(open) + "</span>"; }
 function COOKIE_SVG(open){ return open
   ? '<svg viewBox="0 0 220 170" aria-hidden="true"><path d="M20 110q10-70 80-60l-6 30-10 10 8 12-6 20q-50 8-66-12Z" fill="#f5c26b" stroke="#d99a37" stroke-width="4"/><path d="M200 110q-10-70-80-60l6 30 10 10-8 12 6 20q50 8 66-12Z" fill="#f5c26b" stroke="#d99a37" stroke-width="4"/><path d="M78 48h64v18H78z" fill="#fff" stroke="#ff9ab2" stroke-width="2"/></svg>'
   : '<svg viewBox="0 0 220 170" aria-hidden="true"><path d="M20 112q20-90 90-80t90 80q-35 30-90 10-55 20-90-10Z" fill="#f5c26b" stroke="#d99a37" stroke-width="4"/><path d="M110 34q-8 40 0 88" stroke="#d99a37" stroke-width="4" fill="none"/><path d="M60 70q10-14 24-16" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5"/></svg>'; }
@@ -154,7 +154,7 @@ var GAMES = [
 /* 게임 아이콘 — 받은 그림(두더지·동물 카드·하준 얼굴)으로 만든다(Nam 12-26). 지도·게임 탭·로비·시작 창이 같이 쓴다.
    sz: 숫자(px) 또는 "100%"(감싼 상자에 맞춤) */
 function mgIcon(id, sz){
-  var v = MG_VER, I = function(src, cls){ return '<img class="' + cls + '" src="img/' + src + v + '" alt="" draggable="false" onerror="this.style.display=\'none\';try{var q=this.parentNode;while(q&&!q.classList.contains(\'m2ico\'))q=q.parentNode;if(q)q.classList.add(\'m2icon-fb\');}catch(e){}">'; };
+  var v = MG_VER, I = function(src, cls){ return '<img class="' + cls + '" src="../grammar/img/' + src + v + '" alt="" draggable="false" onerror="this.style.display=\'none\';try{var q=this.parentNode;while(q&&!q.classList.contains(\'m2ico\'))q=q.parentNode;if(q)q.classList.add(\'m2icon-fb\');}catch(e){}">'; };
   var body = {
     mole: '<i class="h"></i>' + I("mg/mole_up.webp", "a"),
     mem: '<i class="c c1">' + I("mg/cat.webp", "") + '</i><i class="c c2">' + I("mg/dog.webp", "") + '</i>',
@@ -312,7 +312,7 @@ function finish(id, score, stars, title, miss, cleared){
 /* ---------- ① 두더지 ---------- */
 /* 두더지 구멍 수: 1차 6 · 2차 9 · 3차 12 · 4차 15 · 5차 18 (Nam 12-26) */
 var MOLE_HOLES = [6, 9, 12, 15, 18];
-/* 제미나이가 그린 정원 배경(img/mg/mole_bgN.webp, 원본 864×1152에서 위 400px을 잘라 864×752)과
+/* 제미나이가 그린 정원 배경(../grammar/img/mg/mole_bgN.webp, 원본 864×1152에서 위 400px을 잘라 864×752)과
    그 그림 속 구멍 안쪽(어두운 곳)의 자리 [왼, 위, 오른, 아래] — 원본 좌표. 두더지는 구멍 안쪽 아래 가장자리에서 솟아오른다. */
 var MOLE_BG_W = 864, MOLE_BG_H = 752;
 var MOLE_SPOTS = {"6":[[82,154,278,214],[336,162,530,216],[590,156,782,218],[84,506,278,562],[336,506,528,562],[590,500,786,558]],"9":[[82,154,278,214],[338,162,530,216],[590,156,782,218],[82,332,276,392],[336,338,530,392],[592,332,782,394],[84,506,278,562],[338,506,528,562],[590,500,786,558]],"12":[[82,144,276,184],[338,148,530,186],[590,144,782,186],[82,260,278,302],[336,266,530,302],[592,262,782,304],[82,372,276,418],[336,374,528,420],[592,372,782,420],[84,506,278,562],[336,506,528,562],[590,500,786,558]],"15":[[82,128,278,170],[336,134,530,170],[590,130,782,172],[82,228,278,270],[336,234,530,270],[590,230,782,272],[82,330,276,370],[336,334,530,370],[590,332,782,372],[84,434,278,474],[338,434,528,474],[590,432,786,472],[84,534,278,574],[336,534,528,572],[590,532,786,570]],"18":[[82,140,276,174],[336,144,530,174],[592,140,782,174],[82,224,276,258],[338,228,530,258],[592,224,782,258],[82,308,276,342],[336,312,530,342],[590,308,782,344],[82,392,276,426],[336,396,530,426],[590,392,782,428],[84,482,278,508],[336,482,528,508],[590,478,784,506],[84,556,278,586],[336,556,528,584],[590,552,784,584]]};
@@ -336,9 +336,9 @@ function moleHTML(){
   var m = S.g;
   var hud = '<span class="m2-pill">' + BOLT + '<span id="m2msc">' + m.score + '</span></span>';
   var N = m.holes.length, pic = !!MOLE_SPOTS[N];
-  var holes = m.holes.map(function(h, i){ return '<button class="m2-hole" id="m2h' + i + '" data-m2="hit" data-i="' + i + '" aria-label="구멍 ' + (i + 1) + '"' + (pic ? ' style="' + moleSpotCss(N, i) + '"' : '') + '><span class="m2-mole" id="m2m' + i + '">' + (pic ? '<img class="m2-mimg" src="img/mg/mole_up.webp' + MG_VER + '" alt="" onerror="this.parentNode.classList.add(\'m2-fb\')"><img class="m2-mhit" src="img/mg/mole_hit.webp' + MG_VER + '" alt="" onerror="this.parentNode.classList.add(\'m2-fb\')"><span class="m2-mfb">' + MOLE + '</span>' : MOLE) + '<span class="m2-sign" id="m2s' + i + '"></span></span><span class="m2-front"></span></button>'; }).join("");
+  var holes = m.holes.map(function(h, i){ return '<button class="m2-hole" id="m2h' + i + '" data-m2="hit" data-i="' + i + '" aria-label="구멍 ' + (i + 1) + '"' + (pic ? ' style="' + moleSpotCss(N, i) + '"' : '') + '><span class="m2-mole" id="m2m' + i + '">' + (pic ? '<img class="m2-mimg" src="../grammar/img/mg/mole_up.webp' + MG_VER + '" alt="" onerror="this.parentNode.classList.add(\'m2-fb\')"><img class="m2-mhit" src="../grammar/img/mg/mole_hit.webp' + MG_VER + '" alt="" onerror="this.parentNode.classList.add(\'m2-fb\')"><span class="m2-mfb">' + MOLE + '</span>' : MOLE) + '<span class="m2-sign" id="m2s' + i + '"></span></span><span class="m2-front"></span></button>'; }).join("");
   return shell("mole", hud, '<div class="m2-mission m2-disp">‘<em>' + e(m.mission) + '</em>’ 두더지만 콩!</div>' +
-    '<div class="m2-hud"><span class="m2-pill">' + FIRE + '콤보 <span id="m2mcb">0</span></span></div><div class="m2-field m2-n' + N + (pic ? ' m2-garden" style="background-image:url(img/mg/mole_bg' + N + '.webp' + MG_VER + ')' : '') + '">' + holes + '</div>');
+    '<div class="m2-hud"><span class="m2-pill">' + FIRE + '콤보 <span id="m2mcb">0</span></span></div><div class="m2-field m2-n' + N + (pic ? ' m2-garden" style="background-image:url(../grammar/img/mg/mole_bg' + N + '.webp' + MG_VER + ')' : '') + '">' + holes + '</div>');
 }
 function moleStart(){
   var m = S.g; m.end = Date.now() + m.dur; m.next = Date.now() + 400; m.down = [];
@@ -537,7 +537,7 @@ function relayNext(turn){
 /* 쿠키 그림 두 장을 미리 받아 풀어 둔다: 깨는 순간에 처음 불러와 화면이 비지 않게 */
 var ckReady = null;
 function cookieReady(){
-  if(!ckReady) ckReady = Promise.all(["whole", "open"].map(function(n){ var im = new Image(); im.src = "img/mg/cookie_" + n + ".webp" + MG_VER; return im.decode ? im.decode().catch(function(){}) : null; }));
+  if(!ckReady) ckReady = Promise.all(["whole", "open"].map(function(n){ var im = new Image(); im.src = "../grammar/img/mg/cookie_" + n + ".webp" + MG_VER; return im.decode ? im.decode().catch(function(){}) : null; }));
   return ckReady;
 }
 /* 통 쿠키와 깬 쿠키를 한자리에 겹쳐 두고 보이는 쪽만 바꾼다 */

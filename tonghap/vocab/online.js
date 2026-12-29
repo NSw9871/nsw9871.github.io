@@ -8,8 +8,8 @@
 var CFG = window.KG_FIREBASE_CONFIG || null;
 /* NS: 순위표·게시판·기록 칸 이름(firebase-config.js의 KG_NS). 계정은 배포판과 같이 씀 */
 var NS = window.KG_NS || '';
-var C = { ranks: 'ranks' + NS, gnames: 'gnames' + NS, posts: 'posts' + NS, prog: 'progress' + NS };
-var AP = 'kgacct' + NS + '.';
+var C = { ranks: 'ranks_rel1', gnames: 'gnames_rel1', posts: 'posts_rel1', prog: 'progress_rel1' };
+var AP = 'kgacct_rel1.';
 var A = { member: AP + 'member', owner: AP + 'owner', nick: AP + 'nick', gname: AP + 'gname', upHash: AP + 'upHash', reported: AP + 'reported', guestTip: AP + 'guestTip', rankHint: AP + 'rankHint' };
 var PFX = (window.K && typeof K.xp === 'string') ? K.xp.replace(/xp$/, '') : 'kgapp.v1.';
 var EXCL = /\.(rd\.[^]*|hearts|heartTs|freeUntil|sound)$/;
@@ -132,10 +132,10 @@ function unpack(d){
 }
 var NUMV = /^-?\d+(\.\d+)?$/;
 function xpNow(){ var x = 0; try{ x = xp(); }catch(e){} try{ x += (kqRead(Date.now()).extra || 0); }catch(e){} return x | 0; }
-function doneNow(){ var n = 0; try{ (MF.stages || []).forEach(function(s){ if(tierOf(s.id) >= 1) n++; }); }catch(e){} return n; }
+function doneNow(){ if(window.TONGHAP_UNI) return TONGHAP_UNI.doneAll(); var n = 0; try{ (MF.stages || []).forEach(function(s){ if(tierOf(s.id) >= 1) n++; }); }catch(e){} return n; }
 function streakNow(){ try{ return streakDays() | 0; }catch(e){ return 0; } }
 
-function syncDown(uid){
+function syncDown(uid){ return Promise.resolve();
   var ref = db.doc('users/' + uid + '/data/' + C.prog);
   return ref.get().then(function(snap){
     if(!snap.exists){ ls(A.owner, uid); return syncUp(true); }
@@ -161,7 +161,7 @@ function syncDown(uid){
   }).catch(function(e){ try{ console.warn('syncDown', e); }catch(x){} });
 }
 var upTimer = null, upBusy = false;
-function syncUp(force){
+function syncUp(force){ return Promise.resolve();
   if(!S.member || !db || !S.uid) return Promise.resolve();
   var obj = snapshot(), str = JSON.stringify(obj), h = hashOf(str);
   if(!force && h === lg(A.upHash, '')) return Promise.resolve();
@@ -181,7 +181,7 @@ setInterval(function(){ if(!document.hidden) syncUp(false); }, 90000);
 /* ---------- 순위표 ---------- */
 var rankSig = '', rankTimer = null;
 function rankData(name, guest){ return { name: name, xp: Math.min(xpNow(), 2000000), done: Math.min(doneNow(), 5000), streak: Math.min(streakNow(), 3660), guest: !!guest, updatedAt: FV.serverTimestamp() }; }
-function pushRank(){
+function pushRank(){ return;
   if(!db || !S.user) return;
   var guest = S.user.isAnonymous, name = guest ? lg(A.gname, '') : S.nick;
   if(!name || (S.member && S.banned)) return;

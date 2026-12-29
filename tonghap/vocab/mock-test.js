@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var STORAGE_PREFIX = 'kg_all_v1.v1.';
+  var STORAGE_PREFIX = 'kg_all_v1.w.';
   var MOCK_COUNT = 10;
 
   function esc(str) {

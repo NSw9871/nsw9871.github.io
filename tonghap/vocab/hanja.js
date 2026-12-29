@@ -1,4 +1,4 @@
-/* === 퀴즈로보카 한국어문회 8급~1급(3,500자) 이어진 학습 길 + 20문항 급수 진단 === */
+/* === 퀴즈로보카 한국어문회 8급~1급(3,500자) 이어진 학습 길 + 40문항 급수 진단 === */
 /* 네임스페이스: kg_all_v1.hanja.* 단독 격리 */
 (function () {
   'use strict';
@@ -220,7 +220,7 @@
   }
   function chestImgHTML(mode) {
     var m = mode || 'locked';
-    var src = (m === 'claimed') ? 'img/treasure_chest_open.webp?v=1229mega12' : 'img/treasure_chest.webp?v=1229mega12';
+    var src = (m === 'claimed') ? 'img/treasure_chest_open.webp?v=1.100' : 'img/treasure_chest.webp?v=1.100';
     return '<img class="kgh-chest-img is-' + m + '" src="' + src + '" width="56" height="56" alt="" draggable="false" decoding="async">';
   }
   function toastMsg(msg) {
@@ -276,12 +276,14 @@
     return pool;
   }
   function pickDistractors(target, pool, count) {
+    /* 같은 글자뿐 아니라 훈음이 같은 글자도 한 문항에 함께 나오지 않게 한다 */
     var seen = {};
     seen[target.ch] = true;
+    seen[target.hun + '|' + target.eum] = true;
     var cands = shuffle(pool).filter(function (x) {
-      if (!x || seen[x.ch]) return false;
-      if (x.hun === target.hun && x.eum === target.eum) return false;
+      if (!x || seen[x.ch] || seen[x.hun + '|' + x.eum]) return false;
       seen[x.ch] = true;
+      seen[x.hun + '|' + x.eum] = true;
       return true;
     });
     return cands.slice(0, count);
@@ -340,8 +342,8 @@
       var targets = items.slice(Math.max(0, items.length - 6), Math.max(3, items.length - 3)).slice(0, 3);
       if (targets.length < 3) targets = items.slice(0, 3);
       var seen = {};
-      targets.forEach(function (t) { seen[t.ch] = true; });
-      var d3 = shuffle(pool).filter(function (x) { if (!x || seen[x.ch]) return false; seen[x.ch] = true; return true; }).slice(0, 3);
+      targets.forEach(function (t) { seen[t.ch] = true; seen[t.hun + '|' + t.eum] = true; });
+      var d3 = shuffle(pool).filter(function (x) { if (!x || seen[x.ch] || seen[x.hun + '|' + x.eum]) return false; seen[x.ch] = true; seen[x.hun + '|' + x.eum] = true; return true; }).slice(0, 3);
       if (d3.length === 3) {
         steps.push({
           kind: 'grid6',
@@ -446,11 +448,7 @@
     var totChars = (DATA.manifest && DATA.manifest.totalChars) || 3500;
     var placedText = prog.placedGrade ? (' · 최근 진단: ' + prog.placedGrade + '급 (' + (prog.lastScore || 0) + '/40)') : '';
 
-    var h = '<div class="kgh-hdr">' +
-      '<button type="button" class="kgh-back" data-kgh-act="close" aria-label="닫기">←</button>' +
-      '<div class="kgh-hdr-title">한자 학습 길 · ' + totChars.toLocaleString('ko-KR') + '자</div>' +
-      '<span class="kgh-hdr-pill">★ ' + sharedTotalXP().toLocaleString('ko-KR') + ' XP</span>' +
-      '</div>';
+    var h = TONGHAP_UNI.hanjaTop(sharedTotalXP().toLocaleString('ko-KR'));
 
     h += '<div class="kgh-body" id="kgh-map-body"><div class="kgh-wrap">';
     h += '<div class="kgh-diag-card">' +
@@ -484,15 +482,15 @@
         var x = Math.round(XS[pxi % XS.length] * KX); pxi++;
         var blockedByChest = !!(prevChestCid && !isChestClaimed(prevChestCid));
         pts.push({ x: x, y: y + 33, st: st, g: g, sidx: i, skipped: skipped, chestLockCid: blockedByChest ? prevChestCid : null });
-        y += 152;
+        y += 76;
         if ((i + 1) % 5 === 0 && i < sts.length - 1) {
           var nextX = Math.round(XS[pxi % XS.length] * KX);
           var cxChest = Math.round((x + nextX) / 2);
-          var cyChest = y + 54;
+          var cyChest = y + 27;
           var cid = 'hchest_g' + g.id + '_' + (i + 1);
           pts.push({ chest: true, cid: cid, prevId: st.id, x: cxChest, y: cyChest });
           prevChestCid = cid;
-          y += 106;
+          y += 53;
         }
       });
       y += 16;
@@ -512,7 +510,7 @@
     var nodes = '<svg width="' + MW + '" height="' + H + '" viewBox="0 0 ' + MW + ' ' + H + '" aria-hidden="true" style="position:absolute;left:0;top:0"><path d="' + d + '" fill="none" stroke="#E6E3FA" stroke-width="22" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 14"/></svg>';
 
     var signs = marks.map(function (mk) {
-      return '<div class="kgh-lvsign" id="kgh-sec-' + mk.gid + '" style="top:' + mk.y + 'px;background:' + mk.color + '"><i aria-hidden="true"></i><b>' + esc(mk.name) + (mk.skipped ? ' · 진단 완료' : '') + '</b><span class="kgh-lvs-prog">' + mk.gDone + '/' + mk.total + '</span></div>';
+      return '<div class="kgh-lvsign" id="kgh-sec-' + mk.gid + '" style="top:' + mk.y + 'px;background:#6B5BEF"><i aria-hidden="true"></i><b>' + esc(mk.name) + (mk.skipped ? ' · 진단 완료' : '') + '</b><span class="kgh-lvs-prog">' + mk.gDone + '/' + mk.total + '</span></div>';
     }).join('');
 
     pts.forEach(function (p) {
@@ -539,8 +537,9 @@
         nodes += '<button type="button" class="kgh-node is-done" data-kgh-act="open-stage" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" aria-label="' + esc(g.name + ' ' + labelTxt + ' 완료') + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#FFC531;box-shadow:0 7px 0 #E0A100;color:#5C3D00">✓</button>';
       } else if (isCur) {
         nodes += '<span class="kgh-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(1, 0, '#86EFAC') + '</span>';
+        nodes += TONGHAP_UNI.hanjaMe(p.x, p.y, MW);
         nodes += '<span class="kgh-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningSVG() + '</span>';
-        nodes += '<button type="button" class="kgh-node is-now" data-kgh-act="toggle-pop" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" data-sid="' + esc(st.id) + '" aria-label="' + esc(g.name + ' ' + labelTxt) + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:' + g.color + ';box-shadow:0 7px 0 ' + g.dark + '">' + st.order + '</button>';
+        nodes += '<button type="button" class="kgh-node is-now" data-kgh-act="toggle-pop" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" data-sid="' + esc(st.id) + '" aria-label="' + esc(g.name + ' ' + labelTxt) + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#6B5BEF;box-shadow:0 7px 0 #4F3FD0">' + st.order + '</button>';
         var popClosed = (S.popClosedId === String(st.id));
         var arrowLeft = Math.max(20, Math.min(MW - 84, p.x - 34));
         nodes += '<div class="kgh-pop-pos" style="left:24px;right:24px;top:' + (p.y + 72) + 'px;display:' + (popClosed ? 'none' : 'block') + '">' +
@@ -554,12 +553,12 @@
       } else if (chLock) {
         nodes += '<button type="button" class="kgh-node is-lock" data-kgh-act="chest-lock-msg" aria-label="' + esc(g.name + ' ' + labelTxt + ' 보물상자 개봉 후 열림') + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#E4E5EE;box-shadow:0 7px 0 #CFD1DD;color:#9EA2B3">🔒</button>';
       } else {
-        nodes += '<button type="button" class="kgh-node' + (p.skipped ? ' is-skip' : '') + '" data-kgh-act="open-stage" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" aria-label="' + esc(g.name + ' ' + labelTxt) + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:' + (p.skipped ? '#C7D2FE' : g.color) + ';box-shadow:0 7px 0 ' + (p.skipped ? '#93A3F8' : g.dark) + (p.skipped ? ';color:#312E81' : '') + '">' + st.order + '</button>';
+        nodes += '<button type="button" class="kgh-node' + (p.skipped ? ' is-skip' : '') + '" data-kgh-act="open-stage" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" aria-label="' + esc(g.name + ' ' + labelTxt) + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:' + (p.skipped ? '#C7D2FE' : '#6B5BEF') + ';box-shadow:0 7px 0 ' + (p.skipped ? '#93A3F8' : '#4F3FD0') + (p.skipped ? ';color:#312E81' : '') + '">' + st.order + '</button>';
       }
     });
 
     h += '<div class="kgh-mapwrap" style="width:' + MW + 'px;height:' + H + 'px">' + signs + nodes + '</div>';
-    h += '</div></div>';
+    h += '</div></div>' + TONGHAP_UNI.hanjaTabs();
     return h;
   }
 
@@ -683,7 +682,7 @@
       '</div>';
     h += '<div class="kgh-body"><div class="kgh-res-wrap">' +
       '<div class="kgh-rhero' + (pct >= 70 ? ' is-win' : '') + '">' +
-        '<img class="kgh-res-mascot" src="img/mg/panda.webp" alt="판다 마스코트" onerror="this.style.display=\'none\'"/>' +
+        '<img class="kgh-res-mascot" src="../grammar/img/mg/panda.webp" alt="판다 마스코트" onerror="this.style.display=\'none\'"/>' +
         '<span class="kgh-res-score">' + pct + '점</span>' +
       '</div>' +
       '<div class="kgh-rstars" role="img" aria-label="별 ' + stars + '개">' + starRow + '</div>' +
@@ -717,7 +716,7 @@
       '</div>';
     h += '<div class="kgh-body"><div class="kgh-wrap"><div class="kgh-qcard">' +
       '<span class="kgh-tag">40문제 레벨 테스트 결과</span>' +
-      '<p class="kgh-qtitle" style="font-size:28px;margin:10px 0">' + sc + ' / 20</p>' +
+      '<p class="kgh-qtitle" style="font-size:28px;margin:10px 0">' + sc + ' / 40</p>' +
       '<p class="kgh-qtitle" style="color:#4E3CC9">추천 시작 급수: <b>' + esc(rec) + '급</b></p>' +
       '<p class="kgh-qsub">시작 버튼을 누르면 이전 급수는 "진단 완료"로 표시되고 언제든 직접 선택해 학습할 수 있습니다.</p>' +
       '<button type="button" class="kgh-cta" style="margin-top:16px" data-kgh-act="apply-placement" data-gid="' + esc(rec) + '">' + esc(rec) + '급부터 시작하기</button>' +
@@ -868,6 +867,14 @@
     if (act === 'match-r') {
       var rch = btn.getAttribute('data-ch');
       if (!S.matchLeft) return;
+      /* 훈음이 같은 두 글자는 어느 쪽을 골라도 맞게 한다 */
+      if (S.matchLeft !== rch) {
+        var mst = S.steps[S.idx], ri = -1, li = -1;
+        mst.right.forEach(function (x, k) { if (x.ch === rch) ri = k; if (x.ch === S.matchLeft) li = k; });
+        if (ri >= 0 && li >= 0 && !S.matchDone[rch] && mst.right[ri].hun === mst.right[li].hun && mst.right[ri].eum === mst.right[li].eum) {
+          var tmp = mst.right[ri]; mst.right[ri] = mst.right[li]; mst.right[li] = tmp; rch = S.matchLeft;
+        }
+      }
       if (S.matchLeft === rch) {
         S.matchDone[rch] = true;
         S.matchLeft = null;

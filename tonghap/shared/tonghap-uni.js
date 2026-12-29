@@ -1,0 +1,167 @@
+/* 통합앱 공통 화면 조각 — 13과목 고르기 창, 홈의 어휘·한자 칸, 기록·초기화·버전 안내, 화면 사이 이동
+   두 학습 엔진(grammar·vocab)이 함께 쓰고, 화면 전환은 바깥 틀(index.html의 TONGHAP_HOST)이 맡는다. */
+(function () {
+  'use strict';
+  var NS = 'kg_all_v1.', C = window.TONGHAP_CORE;
+  var m = document.querySelector('meta[name="tonghap-app"]'), APP = m ? m.getAttribute('content') : '';
+  var HOST = null;
+  try { if (window.parent !== window && window.parent.TONGHAP_HOST) HOST = window.parent.TONGHAP_HOST; } catch (e) {}
+
+  var SUBJ = [
+    ['pos', '품사', '품', '#E5484D'], ['morph', '형태소', '형', '#F08A24'], ['syn', '문장성분', '문', '#1CA7EC'],
+    ['phon', '음운', '음', '#9B5DE5'], ['word', '단어', '단', '#2BB673'], ['sent', '문장 구조', '구', '#0EA5A4'],
+    ['expr', '문장 표현', '표', '#E11D48'], ['mk', '중세 국어', '옛', '#8B5E3C'], ['norm', '맞춤법', '맞', '#D97706'],
+    ['g7', '7학년 어휘', '7', '#2BB673'], ['g8', '8학년 어휘', '8', '#1CA7EC'], ['g9', '9학년 어휘', '9', '#9B5DE5'], ['hanja', '한자', '漢', '#5B4BE0']
+  ].map(function (a, i) { return { id: a[0], name: a[1], icon: a[2], c: a[3], app: i < 9 ? 'grammar' : 'vocab' }; });
+  var TOTAL = { g7: 45, g8: 45, g9: 43, hanja: 351 };
+  function info(id) { for (var i = 0; i < SUBJ.length; i++) if (SUBJ[i].id === id) return SUBJ[i]; return null; }
+  function get(k, d) { try { var v = localStorage.getItem(NS + k); return v === null ? d : v; } catch (e) { return d; } }
+  function set(k, v) { try { localStorage.setItem(NS + k, v); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function last() { var s = get('last.subject', 'pos'); return info(s) ? s : 'pos'; }
+  function remember(id) { if (info(id) && last() !== id) set('last.subject', id); }
+
+  /* 어휘 학년·한자의 끝낸 단계 수 */
+  function done(id) {
+    var n = 0;
+    if (id === 'hanja') { try { return Object.keys((C.getProgressSummary().hanja || {}).doneStages || {}).length || C.getProgressSummary().hanja.cleared || 0; } catch (e) { return 0; } }
+    var g = +String(id).slice(1);
+    for (var k = 1; k <= (TOTAL[id] || 0); k++) if (parseInt(get('w.stage.' + (g * 1000 + k) + '.tier', '0'), 10) >= 1) n++;
+    return n;
+  }
+  function doneVocab() { return done('g7') + done('g8') + done('g9') + done('hanja'); }
+  function doneGrammar() { try { var p = C.getProgressSummary().grammar; return p[1] + p[2] + p[3] + p[4]; } catch (e) { return 0; } }
+  function doneAll() { return doneGrammar() + doneVocab(); }
+
+  /* ---------- 과목 고르기 창(모든 과목 공통) ---------- */
+  var box = null;
+  function closeBox() { if (box) { box.remove(); box = null; } }
+  function openBox(html, label) {
+    closeBox();
+    box = document.createElement('div');
+    box.className = 'skx-ov thu-ov';
+    box.__skxClose = closeBox; /* 휴대폰의 뒤로 가기로도 닫힌다(back.js) */
+    box.innerHTML = '<div class="thu-bg" data-thu="close"></div><section class="thu-sheet" role="dialog" aria-modal="true" aria-label="' + esc(label) + '"><i class="thu-grip"></i>' + html + '</section>';
+    document.body.appendChild(box);
+    var f = box.querySelector('[aria-current="true"]') || box.querySelector('button'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function btn(s, cur) { return '<button type="button" class="thu-subj" data-thu-go="' + s.id + '"' + (s.id === cur ? ' aria-current="true"' : '') + '><span style="background:' + s.c + '">' + esc(s.icon) + '</span><b>' + esc(s.name) + '</b></button>'; }
+  function openSheet() {
+    var cur = last();
+    function part(t, f) { return '<h2>' + t + '</h2><div class="thu-grid">' + SUBJ.filter(f).map(function (s) { return btn(s, cur); }).join('') + '</div>'; }
+    openBox('<h1>과목 고르기</h1>' + part('국어 문법', function (s) { return s.app === 'grammar'; }) + part('어휘·한자', function (s) { return s.app === 'vocab'; }).replace('thu-grid"', 'thu-grid two"'), '과목 고르기');
+  }
+
+  /* ---------- 홈 ---------- */
+  function card(s, on) {
+    return '<a data-thu-go="' + s.id + '" role="button" tabindex="0" class="sk-card sk-topic-card' + (on ? ' is-on' : '') + '"><span class="sk-topic-ic" style="background:' + s.c + '">' + esc(s.icon) + '</span><span class="sk-topic-nm">' + esc(s.name) + '</span><span class="sk-topic-ct">' + done(s.id) + '/' + TOTAL[s.id] + '단계</span></a>';
+  }
+  function homeExtra() {
+    var cur = last();
+    return '<p class="sk-lbl thu-sec">어휘·한자</p><div class="sk-topic-grid thu-two">' + SUBJ.filter(function (s) { return s.app === 'vocab'; }).map(function (s) { return card(s, s.id === cur); }).join('') + '</div>';
+  }
+  /* 마지막에 공부한 과목이 어휘·한자이면 홈 맨 위 카드도 그 과목을 이어 준다 */
+  function homeCont(play) {
+    var s = info(last()); if (!s || s.app !== 'vocab') return '';
+    var d = done(s.id), t = TOTAL[s.id], n = Math.min(t, d + 1);
+    return '<a data-thu-go="' + s.id + '" role="button" tabindex="0" class="thu-cont"><i></i><span class="thu-cont-tag">' + (d ? '이어서 하기' : '여기서 시작') + '</span><p class="a">' + (s.id === 'hanja' ? '8급~1급 · 10자씩 한 단계' : '교재 회차 순서') + '</p><p class="b">' + esc(s.name) + (d >= t ? ' 모두 끝!' : ' ' + n + (s.id === 'hanja' ? '단계' : '회차')) + '</p><div><span><em style="width:' + Math.round(d * 100 / t) + '%"></em></span><b>' + d + '/' + t + '단계</b></div><u>' + (play || '▶') + '</u></a>';
+  }
+  function gamesExtra() { return '<div class="sk-card thu-duel"><span><b>어휘로 겨루기</b><small>7·8·9학년 어휘로 친구와 대결해요</small></span><button type="button" data-thu="vocab-games">열기</button></div>'; }
+
+  /* ---------- 기록 ---------- */
+  function bar(name, pct, right, color, w) { return '<div style="display:flex;align-items:center;gap:10px"><span style="width:76px;font-size:13.5px;font-weight:700">' + esc(name) + '</span><span style="flex:1;height:10px;border-radius:99px;background:#ECEDF3;overflow:hidden"><i style="display:block;height:100%;width:' + pct + '%;border-radius:99px;background:' + color + '"></i></span><span style="width:' + w + 'px;text-align:right;font-size:13px;font-weight:700">' + right + '</span></div>'; }
+  function accRows(topics) { return SUBJ.filter(function (s) { return s.app === 'vocab'; }).map(function (s) { var a = topics && topics[s.id]; if (!a || !a[1]) return ''; var p = Math.round(a[0] * 100 / a[1]); return bar(s.name, p, p + '%', s.c, 38); }).join(''); }
+  function progRows() { return SUBJ.filter(function (s) { return s.app === 'vocab'; }).map(function (s) { var d = done(s.id); return bar(s.name, Math.round(d * 100 / TOTAL[s.id]), d + '/' + TOTAL[s.id], s.c, 58); }).join(''); }
+
+  /* ---------- 초기화·버전 ---------- */
+  var RESETS = [['g1', '문법 기본'], ['g2', '문법 중급'], ['g3', '문법 고급'], ['g4', '문법 최고급'], ['w7', '7학년 어휘'], ['w8', '8학년 어휘'], ['w9', '9학년 어휘'], ['hj', '한자']];
+  function settingsReset() {
+    return '<p class="sk-lbl" style="padding:14px 22px 5px">학습 기록 초기화</p><div class="sk-card" style="margin:0 18px;border-radius:20px;padding:14px 16px"><p class="sk-sub" style="font-size:12.5px;line-height:1.5">고른 과목의 끝낸 단계와 점수만 지워요. XP·다이아·꾸미기와 다른 과목은 그대로 남아요.</p><div class="thu-resets">' + RESETS.map(function (r) { return '<button type="button" data-thu-reset="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div><button type="button" class="thu-all" data-thu-reset="all">전체 초기화</button></div>';
+  }
+  function versionBlock() {
+    return '<p class="sk-lbl" style="padding:14px 22px 5px">앱 정보</p><div class="sk-card" style="margin:0 18px;border-radius:20px;padding:4px 0">' +
+      row('버전 ' + esc(window.TONGHAP_VERSION), '무엇이 바뀌었는지 볼 수 있어요', 'news', '업데이트 소식') +
+      row('개인정보와 보호자 동의', '만 14세 미만 학생의 가입 방법', 'privacy', '보기') +
+      row('작품과 자료 출처', '문제에 나오는 작품의 출처', 'credits', '보기') + '</div>';
+  }
+  function row(t, s, act, lab) { return '<div class="thu-row"><span><b>' + t + '</b><small>' + s + '</small></span><button type="button" data-thu="' + act + '">' + lab + '</button></div>'; }
+  function homeVersion() { return '<button type="button" class="thu-ver" data-thu="news">통합앱 버전 ' + esc(window.TONGHAP_VERSION) + '</button>'; }
+  function openNews() { openBox('<h1>업데이트 소식</h1>' + (window.TONGHAP_CHANGELOG || []).map(function (x) { return '<div class="thu-news"><b>' + esc(x.v) + ' · ' + esc(x.t) + '</b><small>' + esc(x.d) + '</small><ul>' + x.items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul></div>'; }).join(''), '업데이트 소식'); }
+  function openDoc(title, file) {
+    openBox('<h1>' + title + '</h1><div class="thu-doc">불러오는 중…</div>', title);
+    var b = box; fetch('../shared/' + file + '?v=' + window.TONGHAP_VERSION).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { if (b === box) b.querySelector('.thu-doc').innerHTML = t; }).catch(function () { if (b === box) b.querySelector('.thu-doc').textContent = '내용을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; });
+  }
+  function askReset(k, sure) {
+    var all = k === 'all', nm = all ? '전체 기록' : (RESETS.filter(function (r) { return r[0] === k; })[0] || [])[1];
+    openBox('<h1>' + (sure ? '정말 모두 지울까요?' : esc(nm) + '을(를) 지울까요?'.replace('을(를)', all || /[가-힣]/.test(nm) && (nm.charCodeAt(nm.length - 1) - 0xAC00) % 28 ? '을' : '를')) + '</h1><p class="thu-p">' + (all ? 'XP·다이아·꾸미기·리그와 모든 과목의 기록이 지워져요. 되돌릴 수 없어요.' : '끝낸 단계와 점수가 지워져요. 되돌릴 수 없어요.') + '</p><div class="thu-two-btn"><button type="button" data-thu="close">취소</button><button type="button" class="red" data-thu-reset-ok="' + (all && !sure ? 'all1' : k) + '">' + (all && !sure ? '다음' : '지우기') + '</button></div>', '기록 지우기');
+  }
+  function doReset(k) {
+    if (k === 'all1') return askReset('all', true);
+    if (k === 'all') C.resetAll(); else if (k === 'hj') C.resetHanja(); else if (k.charAt(0) === 'g') C.resetGrammarLevel(+k.slice(1)); else C.resetVocabGrade(+k.slice(1));
+    closeBox();
+    if (HOST) HOST.reload('기록을 지웠어요'); else location.reload();
+  }
+
+  /* ---------- 화면 이동 ---------- */
+  function realTab(to) { if (window.KGSkin && KGSkin.goTab) KGSkin.goTab(to); }
+  function enter(id) {
+    var s = info(id); if (!s) return; remember(id); closeBox();
+    if (id === 'hanja') { if (window.KGHanja) { try { set('w.course', get('w.course', 'g7')); } catch (e) {} KGHanja.open(); } return; }
+    if (window.KGHanja) KGHanja.close();
+    if (window.KGSkin && KGSkin.topicGo) KGSkin.topicGo(id);
+  }
+  function go(id) { remember(id); closeBox(); if (HOST) HOST.go({ subject: id }); else enter(id); }
+  function tab(to) { closeBox(); if (HOST) HOST.go({ tab: to }); else realTab(to); }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    var g = t.closest('[data-thu-go]'), a = t.closest('[data-thu]'), r = t.closest('[data-thu-reset]'), ok = t.closest('[data-thu-reset-ok]');
+    function stop() { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (g) { stop(); return go(g.getAttribute('data-thu-go')); }
+    if (ok) { stop(); return doReset(ok.getAttribute('data-thu-reset-ok')); }
+    if (r) { stop(); return askReset(r.getAttribute('data-thu-reset')); }
+    if (a) {
+      stop(); a = a.getAttribute('data-thu');
+      if (a === 'close') closeBox(); else if (a === 'news') openNews(); else if (a === 'privacy') openDoc('개인정보와 보호자 동의', 'privacy.html'); else if (a === 'credits') openDoc('작품과 자료 출처', 'credits.html');
+      else if (a === 'vocab-games') { if (HOST) HOST.go({ vocabGames: true }); }
+      return;
+    }
+    if (t.closest('#sk [data-sk="topic-sheet"],.kgh-ov [data-thu-sheet]')) { stop(); return openSheet(); }
+    var tb = t.closest('[data-sk="tab"]');
+    if (tb && HOST) {
+      var to = tb.getAttribute('data-to');
+      if (APP === 'vocab' || to === 'map') { stop(); return tab(to); }
+    }
+    var tp = t.closest('#sk [data-sk="topic"]'); if (tp) remember(tp.getAttribute('data-c'));
+    var st = t.closest('#sk [data-sk="stage"]'); if (st && APP === 'grammar') { try { remember(courseNow()); } catch (x) {} }
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (box && e.key === 'Escape') { e.stopImmediatePropagation(); return closeBox(); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('a[data-thu-go],a[data-sk="tab"]')) { e.preventDefault(); e.target.click(); }
+  }, true);
+
+  /* 한자 화면의 위 막대·아래 탭: 다른 과목의 학습 길과 같은 모양 */
+  function hanjaTop(xp) {
+    return '<div class="thu-top"><button type="button" data-thu-sheet="1"><span style="background:#5B4BE0">漢</span><b>한자 · 전체 길</b><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="thu-xp">⭐ ' + xp + '</span></div>';
+  }
+  function hanjaMe(x, y, w) {
+    var l = x < w / 2 ? Math.min(x + 76, w - 110) : Math.max(x - 162, 20), h = '';
+    try { if (window.V2Avatar && V2Avatar.hasSaved()) h = V2Avatar.thumbHTML(78, 'glad', null, 98); else if (window.KGSkin && KGSkin.meImg) h = '<img src="' + KGSkin.meImg() + '" alt="" style="width:86px;height:auto;display:block">'; } catch (e) {}
+    return h ? '<span class="thu-me" style="left:' + l + 'px;top:' + (y - 34) + 'px">' + h + '</span>' : '';
+  }
+  function hanjaTabs() { return window.KGSkin && KGSkin.tabsHTML ? '<div class="thu-tabs">' + KGSkin.tabsHTML(1) + '</div>' : ''; }
+
+  /* 통합 상점에 없는 옛 동물 캐릭터를 산 기록은 낸 다이아를 돌려준다 */
+  function refundOldChars() {
+    try {
+      var k = NS + 'v1.shop.v1', s = JSON.parse(localStorage.getItem(k) || 'null'); if (!s || !s.paid) return;
+      var n = 0; ['rabbit', 'mole', 'cat', 'squirrel', 'fox', 'panda'].forEach(function (c) { var q = 'char:' + c; if (q in s.paid) { n += +s.paid[q] || 0; delete s.paid[q]; } if (Array.isArray(s.owned)) s.owned = s.owned.filter(function (o) { return o !== q; }); });
+      if (n) { s.dia = (+s.dia || 0) + n; localStorage.setItem(k, JSON.stringify(s)); }
+    } catch (e) {}
+  }
+  if (APP === 'grammar') refundOldChars();
+
+  window.TONGHAP_UNI = { SUBJ: SUBJ, info: info, last: last, remember: remember, enter: enter, realTab: realTab, go: go, tab: tab, openSheet: openSheet, homeExtra: homeExtra, homeCont: homeCont, homeVersion: homeVersion, gamesExtra: gamesExtra, accRows: accRows, progRows: progRows, settingsReset: settingsReset, versionBlock: versionBlock, doneAll: doneAll, doneVocab: doneVocab, hanjaTop: hanjaTop, hanjaTabs: hanjaTabs, hanjaMe: hanjaMe, embedded: !!HOST, APP: APP };
+  /* 앱 밖에서 과목 화면 주소를 바로 열어도 통합 화면으로 모은다 */
+  if (window.parent === window && !/[?&]solo=1/.test(location.search)) location.replace('../index.html' + location.search);
+})();

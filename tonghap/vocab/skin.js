@@ -75,10 +75,10 @@ function nick(){ try{ var o = JSON.parse(localStorage.getItem('kg_all_v1.rank.v1
 function bestOf(id){ var b = 0; for(var r = 1; r <= 3; r++) b = Math.max(b, num(K.best(id, r))); return b; }
 
 /* ---------- 공통 조각 ---------- */
-var TAB_ICON = [6, 53, 8, -1, 9, 41, -2];
+var TAB_ICON = [6, 53, 8, 9, -1, 41, -2];
 function tabs(on){
   /* 7개 탭: 홈 · 학습 · 게임 · 리그 · 기록 · 나 · 설정 */
-  var names = ['홈', '학습', '게임', '리그', '기록', '나', '설정'], to = ['home', 'map', 'games', 'league', 'record', 'me', 'settings'];
+  var names = ['홈', '학습', '게임', '기록', '리그', '나', '설정'], to = ['home', 'map', 'games', 'record', 'league', 'me', 'settings'];
   return '<nav class="sk-tabs sk-tabs-7" aria-label="아래 탭">' + names.map(function(n, i){
     var ic = TAB_ICON[i] === -1 ? TROPHY : TAB_ICON[i] === -2 ? GEAR : IC(TAB_ICON[i]);
     return '<a data-sk="tab" data-to="' + to[i] + '" role="button" tabindex="0"' + (i === on ? ' class="sk-on" aria-current="page"' : '') + (i === 6 ? ' data-kgo-tab' : '') + '>' + ic + '<span>' + n + '</span></a>';
@@ -97,6 +97,7 @@ function lvSeg(cur, actName){
 
 /* ---------- 홈 (시안 01) ---------- */
 function homeView(){
+  if(window.TONGHAP_UNI && TONGHAP_UNI.embedded){ state.view = 'map'; setTimeout(function(){ TONGHAP_UNI.tab('home'); }, 0); return mapView(); }
   var lv = state.level, c = course();
   var list = pathOf(lv, c), cont = nowOf(list) || list.filter(function(m){ return m.status === 'ready'; })[0] || null;
   var nm = nick();
@@ -107,7 +108,7 @@ function homeView(){
   if(cont){
     var reg = stagesOf(lv, c).filter(function(m){ return m.status === 'ready'; });
     var dn = reg.filter(function(m){ return isDone(m.id); }).length;
-    var round = Math.min(3, tierOf(cont.id) + 1);
+    var round = Math.min(roundsOfStage(cont).length || 1, tierOf(cont.id) + 1);
     h += '<a data-sk="stage" data-id="' + cont.id + '" role="button" tabindex="0" style="margin:14px 18px 0;border-radius:26px;background:#6B5BEF;color:#fff;padding:18px 20px;text-decoration:none;position:relative;overflow:hidden;box-shadow:0 6px 0 #4F3FD0;display:block;cursor:pointer"><span style="position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08)"></span>' +
       '<span style="display:inline-flex;height:26px;align-items:center;padding:0 10px;border-radius:99px;background:rgba(255,255,255,.18);font-size:12.5px;font-weight:700">' + (dn ? '이어서 하기' : '여기서 시작') + '</span>' +
       '<p style="font-size:13px;opacity:.9;margin-top:10px">' + E(cName(c)) + ' · ' + E(stLabel(cont)) + ' · ' + round + '회차</p><p style="font-size:21px;font-weight:900;margin-top:2px;padding-right:64px">' + E(stTitle(cont)) + '</p>' +
@@ -215,7 +216,7 @@ function lightningBoltSVG(){
 }
 function chestSVG(mode){
   var m = mode || 'locked';
-  var src = (m === 'claimed') ? 'img/treasure_chest_open.webp?v=1229polish7' : 'img/treasure_chest.webp?v=1229polish7';
+  var src = (m === 'claimed') ? 'img/treasure_chest_open.webp?v=1.100' : 'img/treasure_chest.webp?v=1.100';
   return '<img class="sk-chest-img is-' + m + '" src="' + src + '" width="56" height="56" alt="" draggable="false" decoding="async">';
 }
 function _skReducedMotion(){
@@ -277,7 +278,7 @@ function openChestFX(cid, opts){
 }
 function mgMascotSlot(unlocked, fallbackHtml, gameId){
   var state = unlocked ? 'awake' : 'sleep';
-  var baseFallback = 'img/mg/panda.webp';
+  var baseFallback = '../grammar/img/mg/panda.webp';
   var src = gameId ? ('img/' + gameId + '_' + state + '.webp') : baseFallback;
   var alt = (gameId ? gameId + ' ' : '') + (unlocked ? '깨어난 캐릭터' : '잠든 캐릭터');
   var onerr = "if(!this.dataset.fb){this.dataset.fb='1';this.src='" + baseFallback + "';}else{this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';}";
@@ -325,7 +326,7 @@ function mapView(){
   var need = 0, lockNext = 0;
   try{ for(var Ln = 2; Ln <= 4; Ln++){ if(!levelUnlocked(Ln)){ lockNext = Ln; break; } } if(lockNext){ var core = levelStages(lockNext - 1).filter(function(s){ return CORE3[s.topic]; }); need = Math.max(0, Math.ceil(core.length * 0.8) - levelCoreDone(lockNext - 1)); } }catch(e){}
   var h = '<div class="sk-ph sk-scr">';
-  h += '<div style="position:relative;display:flex;align-items:center;gap:8px;padding:14px 16px 0;z-index:3"><button type="button" data-sk="topic-sheet" class="sk-card" style="flex:1;min-width:0;height:48px;border:0;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:16px;font-weight:700;color:#1E2030"><span style="width:26px;height:26px;border-radius:9px;background:' + t.c + ';color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none">' + E(t.icon) + '</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + E(cName(c)) + ' · 길' + '</span>' + IC(48) + '</button><button type="button" class="kgh-top-tab" data-kgh-open="1" aria-label="한자 퀴즈 열기"><span class="kgh-tab-han" aria-hidden="true">漢</span><span>한자</span></button><span class="sk-card" style="height:48px;padding:0 9px;border-radius:16px;display:flex;align-items:center;gap:4px;font-weight:700;font-size:13px;flex:none">' + IC(33) + totalXP().toLocaleString('ko-KR') + '</span><a data-act="winter-quest-open" role="button" tabindex="0" class="sk-card sk-ib" aria-label="오늘의 퀘스트" style="width:44px;height:48px;border-radius:16px;color:#C98A00;cursor:pointer;flex:none">' + IC(44) + '</a></div>';
+  h += '<div class="sk-map-topbar" style="position:relative;display:flex;align-items:center;gap:6px;padding:12px 12px 0;z-index:3"><button type="button" data-sk="topic-sheet" class="sk-card sk-tb-topic" style="flex:1 1 auto;min-width:0;height:44px;padding:0 10px;border:0;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:14.5px;font-weight:800;color:#1E2030;white-space:nowrap"><span style="width:24px;height:24px;border-radius:8px;background:' + t.c + ';color:#fff;font-size:12.5px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none">' + E(t.icon) + '</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + E(cName(c)) + ' 어휘 · 전체 길' + '</span>' + IC(48) + '</button><span class="sk-card" style="flex:0 0 auto;height:44px;padding:0 8px;border-radius:14px;display:flex;align-items:center;gap:3px;font-weight:700;font-size:12.5px;white-space:nowrap">' + IC(33) + totalXP().toLocaleString('ko-KR') + '</span><a data-act="winter-quest-open" role="button" tabindex="0" class="sk-card sk-ib" aria-label="오늘의 퀘스트" style="flex:0 0 auto;width:40px;height:44px;border-radius:14px;color:#C98A00;cursor:pointer">' + IC(44) + '</a></div>';
   h += '<p style="position:relative;text-align:center;margin-top:10px;z-index:3" class="sk-lbl">전체 ' + reg.length + '단계 중 ' + dn + '단계 완료' + (need ? ' · ' + E(levelInfo(lockNext).name) + '까지 ' + need + '단계' : '') + '</p>';
   if(!list.length){
     h += '<div style="padding:40px 22px;text-align:center"><p class="sk-sub" style="font-size:15px;line-height:1.6">' + E(cName(c)) + ' 단계는 아직 준비 중이에요.</p><button type="button" data-sk="topic-sheet" class="sk-btn sk-b-gho" style="margin:18px auto 0">다른 과목·수준 고르기</button></div>' + tabs(1) + '</div>';
@@ -460,6 +461,8 @@ function buildAutoConcept(st){
   if(st.items) pools = pools.concat(st.items);
   if(st.silver) pools = pools.concat(st.silver);
   if(st.gold) pools = pools.concat(st.gold);
+  if(st.round4) pools = pools.concat(st.round4);
+  if(st.round5) pools = pools.concat(st.round5);
   if(window.STAGE_FULL && STAGE_FULL[st.id]){
     var sf = STAGE_FULL[st.id];
     if(sf.items) pools = pools.concat(sf.items);
@@ -504,7 +507,7 @@ function conceptOf(st){
     { b: '회차', p: '회차가 올라갈수록 어려운 낱말이 나오고, 15개 중 10개씩 무작위로 나와요. 80점 이상이면 다음 회차가 열려요.' }] };
   return c;
 }
-var ROUND_SUB = ['', '기본 문제', '응용·함정', '고난도'];
+var ROUND_SUB = ['', '기본 문제', '응용·함정', '고난도', '심화', '마무리'];
 function roundsOfStage(st){
   var maxR = (window.MF && Array.isArray(MF.rounds) && MF.rounds.length) ? MF.rounds.length : 5;
   var out = [];
@@ -1056,7 +1059,7 @@ function resultView(){
   var h = '<div class="sk-ph sk-scr sk-result" style="align-items:center;padding-bottom:40px">' + (!stopped && pct >= 70 ? conf.map(function(q, i){ return '<i aria-hidden="true" style="position:absolute;left:' + (q[0] / 390 * 100) + '%;top:' + q[1] + 'px;width:' + q[2] + 'px;height:' + q[2] + 'px;border-radius:3px;background:' + q[3] + ';transform:rotate(25deg);animation:sk-pop .5s ' + (i * 0.06).toFixed(2) + 's both"></i>'; }).join('') : '');
   var _maxStreak = 0, _curS = 0; (run.hits || []).forEach(function(v){ if(v === true){ _curS++; if(_curS > _maxStreak) _maxStreak = _curS; } else if(v === false){ _curS = 0; } }); if(typeof run.maxStreak === 'number' && run.maxStreak > _maxStreak) _maxStreak = run.maxStreak; if(typeof run.streak === 'number' && run.streak > _maxStreak) _maxStreak = run.streak;
   var _mascotHero = (!stopped && pct >= 70)
-    ? '<img class="sk-res-mascot" src="img/mg/panda.webp" alt="축하하는 판다 마스코트" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\'"/><span style="display:none">' + (avHTML || face(P(who, mood, 'full'), 146, 'object-position:50% 8%')) + '</span>'
+    ? '<img class="sk-res-mascot" src="../grammar/img/mg/panda.webp" alt="축하하는 판다 마스코트" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\'"/><span style="display:none">' + (avHTML || face(P(who, mood, 'full'), 146, 'object-position:50% 8%')) + '</span>'
     : (avHTML ? '<div class="sk-av" style="width:146px;height:146px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 3px #fff;display:flex;align-items:flex-end;justify-content:center">' + avHTML + '</div>' : face(P(who, mood, 'full'), 146, 'object-position:50% 8%'));
   h += '<div class="sk-rhero' + (!stopped && pct >= 70 ? ' sk-rhero-win' : '') + '" data-anim-slot="lesson-complete" data-anim-spec="lottie-json-or-transparent-webm-280x280" style="position:relative;margin-top:60px;width:170px;height:170px;border-radius:50%;background:#EEEBFF;display:flex;align-items:center;justify-content:center;animation:sk-pop .45s">' + _mascotHero + '<span style="position:absolute;right:-6px;bottom:6px;background:#FFC531;color:#5A3A00;font-weight:900;border-radius:14px;padding:6px 10px;font-size:15px;box-shadow:0 3px 0 #E0A100">' + pct + '점</span></div>';
   h += '<div' + (!stopped && pct === 100 ? ' class="sk-stars3"' : '') + ' role="img" style="display:flex;gap:6px;margin-top:20px" aria-label="별 ' + stars + '개">' + [0, 1, 2].map(function(i){ var s = IC(i === 1 ? 73 : 72); if(i >= stars) s = IC(74).replace(i === 1 ? 'width="40" height="40"' : 'x', i === 1 ? 'width="46" height="46"' : 'x'); return '<span style="animation:sk-pop .4s ' + (0.3 + i * 0.15) + 's both">' + s + '</span>'; }).join('') + '</div>';
@@ -1154,7 +1157,8 @@ function recordView(){
     '<div class="sk-card" style="padding:14px;display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:12px;background:#EEEBFF;color:#4B3BC9;display:flex;align-items:center;justify-content:center;flex:none">' + IC(70) + '</span><span><span class="sk-sub" style="font-size:12px">이번 주 푼 문제</span><b style="display:block;font-size:18px">' + tq + '개</b></span></div></div>';
   if(Lg){
     h += '<div class="sk-card" style="margin:12px 18px 0;padding:16px 16px 12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">요일별 푼 문제</b></div><div style="display:flex;margin-top:12px">' + wk.map(function(d){
-      return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="height:110px;display:flex;flex-direction:column;justify-content:flex-end;width:16px;gap:3px">' + (d.s ? '<i style="display:block;height:' + Math.max(6, Math.round(d.s * 104 / mx)) + 'px;border-radius:99px;background:#FFC531"></i>' : '') + (d.g ? '<i style="display:block;height:' + Math.max(6, Math.round(d.g * 104 / mx)) + 'px;border-radius:99px;background:#6B5BEF"></i>' : '') + (!d.g && !d.s ? '<i style="display:block;height:4px;border-radius:99px;background:#ECEDF3"></i>' : '') + '</div><span style="font-size:12px;' + (d.n === '오늘' ? 'font-weight:900;color:#1E2030' : 'color:#686C7E') + '">' + d.n + '</span></div>';
+      var tot = (d.g || 0) + (d.s || 0);
+      return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="height:110px;display:flex;flex-direction:column;justify-content:flex-end;width:16px">' + (tot ? '<i style="display:block;height:' + Math.max(6, Math.round(tot * 104 / mx)) + 'px;border-radius:99px;background:#6B5BEF" title="' + tot + '문제"></i>' : '<i style="display:block;height:4px;border-radius:99px;background:#ECEDF3"></i>') + '</div><span style="font-size:12px;' + (d.n === '오늘' ? 'font-weight:900;color:#1E2030' : 'color:#686C7E') + '">' + d.n + '</span></div>';
     }).join('') + '</div></div>';
     var rows = '';
     COURSES.forEach(function(c){ var a = Lg.topics[c.id]; if(!a || !a[1]) return; var pc = Math.round(a[0] * 100 / a[1]); rows += '<div style="display:flex;align-items:center;gap:10px"><span style="width:70px;font-size:13.5px;font-weight:700">' + E(cName(c.id)) + '</span><span style="flex:1;height:10px;border-radius:99px;background:#ECEDF3;overflow:hidden"><i style="display:block;height:100%;width:' + pc + '%;border-radius:99px;background:' + c.c + '"></i></span><span style="width:38px;text-align:right;font-size:13.5px;font-weight:900">' + pc + '%</span></div>'; });
@@ -1247,7 +1251,7 @@ function settingsView(){
     srow('8학년 초기화', '8학년 단계 완료·점수 기록만 지워요', rbtn('초기화', 'reset-g8', false)),
     srow('9학년 초기화', '9학년 단계 완료·점수 기록만 지워요', rbtn('초기화', 'reset-g9', false)),
     srow('한자 초기화', '한자 급수·단계·보물상자·진단 기록만 지워요', rbtn('초기화', 'reset-hanja', false)),
-    srow('전체 초기화', '퀴즈로보카·한자 모든 학습 기록(kg_all_v1.*)을 지워요', rbtn('전체 초기화', 'reset-all', true))
+    srow('전체 초기화', '문법·어휘·한자의 모든 학습 기록을 지워요', rbtn('전체 초기화', 'reset-all', true))
   ]);
   h += sgroup('기타', [(window.KGOnline ? '' : srow('순위표', '', link('열기', 'data-x="rank"'))), srow('의견 보내기', '', link('열기', 'data-x="fb"'))]);
   h += '<p class="sk-sub" style="text-align:center;padding:18px 20px 0;font-size:12px">로그인하면 기록이 계정에도 저장돼요</p>';
@@ -1467,7 +1471,7 @@ function skAct(a, el){
       if(confirm('한자 학습 기록(급수·단계·진단·보물상자)을 초기화할까요?')){ if(window.KGReset) KGReset.resetHanja(); sktoast('한자 기록을 초기화했어요'); skDraw(); }
       return;
     case 'reset-all':
-      if(confirm('퀴즈로보카와 한자의 모든 기록(kg_all_v1.*)을 초기화할까요?') && confirm('정말 모든 학습 기록과 XP·설정을 지우고 처음부터 시작할까요?')){
+      if(confirm('문법·어휘·한자의 모든 기록을 초기화할까요?') && confirm('정말 모든 학습 기록과 XP·설정을 지우고 처음부터 시작할까요?')){
         if(window.KGReset) KGReset.resetAll();
         sktoast('전체 기록을 초기화했어요');
         setTimeout(function(){ try{ location.reload(); }catch(e){ skDraw(); } }, 250);
@@ -1652,7 +1656,8 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 window.addEventListener('load', function(){ if(!window.render.__sk || !window.render.__rd){ install(true); try{ window.render(); }catch(e){} } });
 /* 오늘의 퀘스트 남은 시간·하트 표시를 1분마다 새로 그림(퀘스트 화면) */
 SK.questTimer = setInterval(function(){ if(!document.hidden && root.hasAttribute('data-sk') && !SK.page && state.view === 'quest'){ try{ realDraw(); }catch(e){} } }, 60000);
-window.KGSkin = { SK: SK, draw: skDraw, on: ON, pathOf: pathOf, mgSpotOpen: mgSpotOpen, itemKey: itemKey };
+function goTab(to){ if(SK.sheet) SK.sheet = null; if(document.querySelector('dialog.kgav-dialog[open]')){ var _x = document.querySelector('[data-av-act="avatar-close"],[data-act="avatar-close"]'); if(_x) _x.click(); } if(to === 'me'){ SK.page = null; if(state.view !== 'home'){ state.view = 'home'; window.render(); } } var a = document.createElement('a'); a.setAttribute('data-to', to); skAct('tab', a); try{ if(to !== 'map') window.scrollTo(0, 0); }catch(e){} }
+window.KGSkin = { goTab: goTab, topicGo: topicGo, tabsHTML: tabs, meImg: function(){ return P(meWho(), 'talk', 'full'); }, SK: SK, draw: skDraw, on: ON, pathOf: pathOf, mgSpotOpen: mgSpotOpen, itemKey: itemKey };
 })();
 
 /* ---------- 새 화면 움직임 (12-25): 2차 베타의 fx.js·motion.js 움직임을 새 화면(#sk)에 다시 붙인다 ---------- */
@@ -2686,8 +2691,18 @@ if(__skDrawOrigFX2){
           }
         }catch(e){}
       });
+      // ssot1: 실제 진행 기록(단계 별·회차 최고 점수·모의테스트·문항 이력)도 지운다
+      var rm = [];
+      for(var ri = 0; ri < localStorage.length; ri++){
+        var rk = localStorage.key(ri) || '';
+        if(rk.indexOf('kg_all_v1.w.item.' + topic + '_') === 0){ rm.push(rk); continue; }
+        ['kg_all_v1.w.stage.', 'kg_all_v1.w.mock.', 'kg_all_v1.w.quizOrder.'].forEach(function(pf){
+          if(rk.indexOf(pf) === 0 && ids[rk.slice(pf.length).split('.')[0]]) rm.push(rk);
+        });
+      }
+      rm.forEach(function(k){ localStorage.removeItem(k); });
       // Clear chests for this topic
-      var ck = 'kg_all_v1.w.chests';
+      var ck = 'kg_all_v1.w.claimedChests';
       var craw = localStorage.getItem(ck);
       if(craw){
         try{
@@ -2723,6 +2738,7 @@ if(__skDrawOrigFX2){
         if(k && k.indexOf('kg_all_v1.') === 0) toDel.push(k);
       }
       toDel.forEach(function(k){ localStorage.removeItem(k); });
+      try{ window.TONGHAP_CORE && TONGHAP_CORE.markMigrated(); }catch(e){}
     }catch(e){}
     return true;
   }
@@ -2783,7 +2799,7 @@ if(__skDrawOrigFX2){
     var bg = findOpt('bg', lk.bg);
     var ov = findOpt('hat', lk.hat).svg + findOpt('glasses', lk.glasses).svg + findOpt('scarf', lk.scarf).svg + findOpt('prop', lk.prop).svg;
     return '<div class="sk-panda-stage" style="width:' + sz + 'px;height:' + sz + 'px;background:' + bg.css + '">' +
-      '<img class="sk-panda-base" src="img/mg/panda.webp" alt="팬더 캐릭터" draggable="false"/>' +
+      '<img class="sk-panda-base" src="../grammar/img/mg/panda.webp" alt="팬더 캐릭터" draggable="false"/>' +
       '<svg class="sk-panda-ov" viewBox="0 0 200 200" aria-hidden="true">' + ov + '</svg>' +
     '</div>';
   }

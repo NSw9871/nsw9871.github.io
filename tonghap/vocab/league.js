@@ -1,572 +1,561 @@
-/* KGLeague — 공통 주간 리그 모듈 (네임스페이스 주입형)
- * 설정 주입: window.KGLeagueConfig = { storageKey, namespace, appName, accent, onLearn }
- * 현재 앱:   { storageKey: 'kg_all_v1.league.v1', namespace: '_vkq1', appName: '퀴즈로보카' }
+/* 주간 리그 시스템 v2 (공통 모듈, window.KGLeagueConfig 주입형)
+ * - 10단계 방패형 엠블럼 가로 스와이프 캐러셀 (인라인 SVG)
+ * - 월요일 00:00 KST 마감 실시간 카운트다운
+ * - 1~3위 금·은·동 트로피(숫자 각인 SVG), 4위+ 굵은 숫자, PT + 활동 표시
+ * - PROMO_TOP=10 / DEMOTE_FROM=26 비율 상수, 브론즈 강등존 없음, 마스터 승급존 없음
+ * - Firestore 미게시/오프라인 안전 폴백 및 esc() XSS 방지
  */
-(function (root) {
+(function(global){
   'use strict';
 
-  var CFG = Object.assign({
-    storageKey: 'kg_all_v1.league.v1',
-    namespace: '_vkq1',
-    appName: '퀴즈로보카',
-    accent: '#6B5BEF',
-    onLearn: null
-  }, root.KGLeagueConfig || {});
+  var CFG = global.KGLeagueConfig || {};
+  var NS = String(CFG.ns || '_default');
+  var STORAGE_KEY = String(CFG.storageKey || 'league.v1');
+  var RANK_KEY = String(CFG.rankKey || 'rank.v1');
 
-  /* XSS 안전 이스케이프 */
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-    });
-  }
-
-  /* 승급·강등 기준 상수 (30인 기준: 1~10위 승급, 11~25위 유지, 26~30위 강등) */
+  /* 승급·강등 기준 상수 (30인 기준 예시, 소규모 인원 시 비율 자동 조정) */
   var PROMO_TOP = 10;
   var DEMOTE_FROM = 26;
+  var BASE_BOARD_SIZE = 30;
+  var PROMO_RATIO = 1 / 3;       /* 상위 약 33% (30명 -> 10명) */
+  var DEMOTE_RATIO = 1 / 6;      /* 하위 약 17% (30명 -> 5명, 26~30위) */
 
-  function zoneBounds(tierIdx, total) {
-    var n = Math.max(0, total || 0);
-    if (n <= 1) return { promoEnd: 0, demoteStart: 0 };
-    var promoEnd = 0;
-    var demoteStart = 0;
-    if (n >= 30) {
-      promoEnd = PROMO_TOP;
-      demoteStart = DEMOTE_FROM;
-    } else {
-      promoEnd = Math.max(1, Math.round(n * (PROMO_TOP / 30)));
-      var demoteCount = Math.max(1, Math.round(n * ((30 - DEMOTE_FROM + 1) / 30)));
-      demoteStart = Math.max(promoEnd + 2, n - demoteCount + 1);
-      if (demoteStart > n) demoteStart = 0;
-    }
-    if (tierIdx <= 0) demoteStart = 0;                 // 브론즈: 강등존 없음
-    if (tierIdx >= TIERS.length - 1) promoEnd = 0;      // 마스터: 승급존 없음
-    return { promoEnd: promoEnd, demoteStart: demoteStart };
-  }
-
-  /* 1~3위 금·은·동 트로피 인라인 SVG */
-  function trophySVG(rank) {
-    var pal = rank === 1
-      ? { body: '#FFC93C', shade: '#E5A317', rim: '#FFE484', num: '#8A5A00' }
-      : rank === 2
-      ? { body: '#C8D3E0', shade: '#95A4B8', rim: '#E7EEF7', num: '#475569' }
-      : { body: '#E89B63', shade: '#C06B34', rim: '#F8C49B', num: '#6E3610' };
-    return '<svg class="kgl-trophy" width="26" height="26" viewBox="0 0 28 28" aria-label="' + rank + '위">' +
-      '<path d="M8 5h12v6c0 4-2.7 7-6 7s-6-3-6-7V5z" fill="' + pal.body + '" stroke="' + pal.shade + '" stroke-width="1.2"/>' +
-      '<path d="M8 7H5c0 3 1.3 5 3.5 5.4M20 7h3c0 3-1.3 5-3.5 5.4" fill="none" stroke="' + pal.shade + '" stroke-width="1.6" stroke-linecap="round"/>' +
-      '<rect x="12" y="17.5" width="4" height="3.5" fill="' + pal.shade + '"/>' +
-      '<rect x="9" y="21" width="10" height="3" rx="1.2" fill="' + pal.body + '" stroke="' + pal.shade + '" stroke-width="1"/>' +
-      '<ellipse cx="14" cy="5.5" rx="6" ry="1.4" fill="' + pal.rim + '"/>' +
-      '<text x="14" y="13.8" text-anchor="middle" font-size="8.6" font-weight="900" fill="' + pal.num + '">' + rank + '</text>' +
-    '</svg>';
-  }
-
-
-  /* 10단계 리그 티어 (참고 이미지 4장 색상·단계별 화려화 반영) */
   var TIERS = [
-    { id: 'bronze',     name: '브론즈',     main: '#C87E4A', dark: '#9B5627', light: '#E6A778', gem: '#8A481E', style: 'gem',   promoteTop: 3, demoteBottom: 0 },
-    { id: 'silver',     name: '실버',       main: '#86B3CD', dark: '#5A87A3', light: '#B3D3E6', gem: '#4B7894', style: 'gem',   promoteTop: 3, demoteBottom: 2 },
-    { id: 'gold',       name: '골드',       main: '#FFC126', dark: '#D99400', light: '#FFE07A', gem: '#E08B00', style: 'gem',   promoteTop: 3, demoteBottom: 2 },
-    { id: 'sapphire',   name: '사파이어',   main: '#2CB3FF', dark: '#0B85D6', light: '#7CD3FF', gem: '#0068B8', style: 'gem',   promoteTop: 3, demoteBottom: 2 },
-    { id: 'ruby',       name: '루비',       main: '#FF5447', dark: '#D4281D', light: '#FF9085', gem: '#B71C1C', style: 'gem',   promoteTop: 3, demoteBottom: 2 },
-    { id: 'emerald',    name: '에메랄드',   main: '#16C79A', dark: '#099672', light: '#6DE8C8', gem: '#057559', style: 'gem',   promoteTop: 3, demoteBottom: 2 },
-    { id: 'rosestar',   name: '로즈스타',   main: '#FF5FD8', dark: '#CC26A8', light: '#FFA3EC', gem: '#B31990', style: 'wing',  promoteTop: 3, demoteBottom: 2 },
-    { id: 'platinum',   name: '플래티넘',   main: '#8EA6A8', dark: '#5E787B', light: '#C0D4D6', gem: '#4A6264', style: 'wing',  promoteTop: 3, demoteBottom: 2 },
-    { id: 'aquamarine', name: '아쿠아마린', main: '#1BD7E4', dark: '#00A3B5', light: '#7AEFF7', gem: '#008294', style: 'sword', promoteTop: 3, demoteBottom: 2 },
-    { id: 'master',     name: '마스터',     main: '#7E93F1', dark: '#4B5FCC', light: '#BCC7FF', gem: '#1BE4BE', style: 'crown', promoteTop: 0, demoteBottom: 2 }
+    { id: 'bronze',     name: '브론즈',     c1: '#D5935A', c2: '#8E5327', gem: '#F4BE8C', wings: 0, stars: 0, laurel: 0, sword: 0 },
+    { id: 'silver',     name: '실버',       c1: '#D7DCE6', c2: '#8A93A8', gem: '#F5F7FC', wings: 0, stars: 0, laurel: 0, sword: 0 },
+    { id: 'gold',       name: '골드',       c1: '#FFD45A', c2: '#C28208', gem: '#FFF0A8', wings: 0, stars: 1, laurel: 0, sword: 0 },
+    { id: 'sapphire',   name: '사파이어',   c1: '#59A8FF', c2: '#1D56B8', gem: '#B7DCFF', wings: 0, stars: 1, laurel: 0, sword: 0 },
+    { id: 'ruby',       name: '루비',       c1: '#FF6B7B', c2: '#AD1C32', gem: '#FFC2C9', wings: 0, stars: 1, laurel: 0, sword: 0 },
+    { id: 'emerald',    name: '에메랄드',   c1: '#42D49A', c2: '#107D54', gem: '#BDF5DC', wings: 0, stars: 1, laurel: 0, sword: 0 },
+    { id: 'rosestar',   name: '로즈스타',   c1: '#FF86B9', c2: '#B83372', gem: '#FFE0EC', wings: 1, stars: 2, laurel: 0, sword: 0 },
+    { id: 'platinum',   name: '플래티넘',   c1: '#C7D3E3', c2: '#5B6C87', gem: '#F4F8FF', wings: 1, stars: 2, laurel: 0, sword: 0 },
+    { id: 'aquamarine', name: '아쿠아마린', c1: '#3CE0DC', c2: '#0B7E84', gem: '#C9FFFD', wings: 1, stars: 3, laurel: 0, sword: 1 },
+    { id: 'master',     name: '마스터',     c1: '#9B7BFF', c2: '#4325A6', gem: '#FFD86B', wings: 1, stars: 3, laurel: 1, sword: 1 }
   ];
 
-  /* 인라인 고해상도 방패형 SVG 엠블럼 */
-  function shieldSVG(tier) {
-    var m = tier.main, d = tier.dark, l = tier.light, g = tier.gem;
-    var extras = '';
-    if (tier.style === 'wing' || tier.style === 'sword' || tier.style === 'crown') {
-      extras +=
-        '<path d="M22 44 C10 40, 8 28, 16 22 C13 31, 18 35, 24 37 Z" fill="' + l + '"/>' +
-        '<path d="M18 56 C7 53, 6 43, 14 38 C12 45, 17 48, 22 50 Z" fill="' + m + '"/>' +
-        '<path d="M20 68 C11 66, 10 58, 17 53 C16 59, 20 62, 25 63 Z" fill="' + d + '"/>' +
-        '<path d="M78 44 C90 40, 92 28, 84 22 C87 31, 82 35, 76 37 Z" fill="' + l + '"/>' +
-        '<path d="M82 56 C93 53, 94 43, 86 38 C88 45, 83 48, 78 50 Z" fill="' + m + '"/>' +
-        '<path d="M80 68 C89 66, 90 58, 83 53 C84 59, 80 62, 75 63 Z" fill="' + d + '"/>';
-    }
-    if (tier.style === 'sword' || tier.style === 'crown') {
-      extras +=
-        '<path d="M26 84 L74 18 L77 20 L29 86 Z" fill="' + d + '"/>' +
-        '<path d="M74 84 L26 18 L23 20 L71 86 Z" fill="' + d + '"/>' +
-        '<polygon points="50,10 56,18 50,24 44,18" fill="' + l + '" stroke="' + d + '" stroke-width="1.5"/>';
-    }
-    if (tier.style === 'crown') {
-      extras +=
-        '<path d="M24 26 L32 14 L42 22 L50 10 L58 22 L68 14 L76 26 Z" fill="#FFC126" stroke="#D99400" stroke-width="2" stroke-linejoin="round"/>';
-    }
+  var AV_COLORS = ['#6B5BEF', '#18B47B', '#F08A24', '#2D9CDB', '#E85D75', '#8E6CEF', '#0FA3B1'];
 
-    var centerIcon = '';
-    if (tier.style === 'gem' || tier.style === 'crown') {
-      centerIcon =
-        '<polygon points="50,31 67,50 50,69 33,50" fill="' + g + '"/>' +
-        '<polygon points="50,31 67,50 50,50" fill="' + l + '" opacity=".55"/>' +
-        '<polygon points="50,31 33,50 50,50" fill="#fff" opacity=".32"/>' +
-        '<polygon points="50,69 67,50 50,50" fill="#000" opacity=".16"/>';
-    } else {
-      centerIcon =
-        '<polygon points="50,32 55.2,44.2 68.5,45.3 58.3,53.9 61.5,67 50,59.8 38.5,67 41.7,53.9 31.5,45.3 44.8,44.2" fill="' + l + '" stroke="' + d + '" stroke-width="1.2" stroke-linejoin="round"/>' +
-        '<polygon points="50,32 55.2,44.2 50,50 44.8,44.2" fill="#fff" opacity=".45"/>' +
-        '<polygon points="50,50 61.5,67 50,59.8 38.5,67" fill="' + d + '" opacity=".28"/>';
-    }
+  var ui = {
+    open: false,
+    selectedTier: 0,
+    offlineNote: '온라인 순위표 연결 대기 중 · 내 주간 XP 기록 중',
+    timer: null,
+    lastBoard: null
+  };
 
-    return (
-      '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-        extras +
-        '<path d="M50 18 L77 28 C78 55 68 74 50 84 C32 74 22 55 23 28 Z" fill="' + d + '"/>' +
-        '<path d="M50 22 L73 30.5 C74 54 65 71 50 80 C35 71 26 54 27 30.5 Z" fill="' + m + '"/>' +
-        '<path d="M50 27 L67.5 33.8 C68.3 52 61 66 50 74 C39 66 31.7 52 32.5 33.8 Z" fill="' + l + '" opacity=".45"/>' +
-        '<path d="M50 29 L66 35 C66.6 51.5 60 64.5 50 72 C40 64.5 33.4 51.5 34 35 Z" fill="' + m + '"/>' +
-        centerIcon +
-      '</svg>'
-    );
+  /* XSS 방지 */
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
-  /* 미참여 상태 파스텔 성(castle) SVG 일러스트 */
-  function castleSVG() {
-    return (
-      '<svg class="kgl-castle" viewBox="0 0 180 156" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-        '<rect x="88" y="8" width="4" height="36" rx="2" fill="#D5CDD6"/>' +
-        '<path d="M92 10 L118 10 L110 20 L118 30 L92 30 Z" fill="#DDD4DC"/>' +
-        '<text x="99" y="25" font-size="13" font-weight="900" fill="#F8F6F8" font-family="system-ui,sans-serif">L</text>' +
-        '<rect x="54" y="46" width="72" height="98" rx="4" fill="#ECEAEF"/>' +
-        '<path d="M50 42 H64 V50 H76 V42 H88 V50 H96 V42 H108 V50 H118 V42 H130 V58 H50 Z" fill="#E3E0E7"/>' +
-        '<rect x="18" y="74" width="38" height="70" rx="2" fill="#DFD8E0"/>' +
-        '<path d="M14 68 H26 V76 H34 V68 H44 V76 H56 V84 H14 Z" fill="#ECEAEF"/>' +
-        '<rect x="124" y="74" width="38" height="70" rx="2" fill="#DFD8E0"/>' +
-        '<path d="M124 68 H136 V76 H146 V68 H154 V76 H166 V84 H124 Z" fill="#ECEAEF"/>' +
-        '<path d="M74 144 V120 C74 111 81 104 90 104 C99 104 106 111 106 120 V144 Z" fill="#DDD5DE"/>' +
-        '<path d="M80 144 V122 C80 116 84.5 112 90 112 C95.5 112 100 116 100 122 V144 Z" fill="#F5F3F7"/>' +
-        '<path d="M80 86 V74 C80 68.5 84.5 64 90 64 C95.5 64 100 68.5 100 74 V86 Z" fill="#DDD5DE"/>' +
-        '<path d="M85 84 V75 C85 72 87.2 70 90 70 C92.8 70 95 72 95 75 V84 Z" fill="#F5F3F7"/>' +
-        '<path d="M29 116 V106 C29 101.5 32.5 98 37 98 C41.5 98 45 101.5 45 106 V116 Z" fill="#CFC6D1"/>' +
-        '<path d="M33 114 V107 C33 104.8 34.8 103 37 103 C39.2 103 41 104.8 41 107 V114 Z" fill="#F2EFF3"/>' +
-        '<path d="M135 116 V106 C135 101.5 138.5 98 143 98 C147.5 98 151 101.5 151 106 V116 Z" fill="#CFC6D1"/>' +
-        '<path d="M139 114 V107 C139 104.8 140.8 103 143 103 C145.2 103 147 104.8 147 107 V114 Z" fill="#F2EFF3"/>' +
-        '<rect x="64" y="96" width="5" height="9" rx="1.5" fill="#E3DCE4"/>' +
-        '<rect x="114" y="106" width="5" height="8" rx="1.5" fill="#E3DCE4"/>' +
-        '<rect x="110" y="124" width="6" height="8" rx="1.5" fill="#E3DCE4"/>' +
-      '</svg>'
-    );
-  }
-
-  /* KST 주간 키 계산 (매주 월요일 00:00 KST 시작 기준 YYYY-Www) */
-  function kstWeekKey(nowMs) {
-    var ms = (typeof nowMs === 'number' ? nowMs : Date.now()) + 9 * 3600 * 1000;
-    var d = new Date(ms);
-    var utc = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-    var dayNum = utc.getUTCDay() || 7;
-    utc.setUTCDate(utc.getUTCDate() + 4 - dayNum);
-    var yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
-    var weekNo = Math.ceil((((utc - yearStart) / 86400000) + 1) / 7);
-    return utc.getUTCFullYear() + '-W' + (weekNo < 10 ? '0' : '') + weekNo;
-  }
-
-  /* 이번 주 마감(매주 월요일 00:00:00 KST)까지 남은 시간 */
-  function countdownText(nowMs) {
-    var KST = 9 * 3600 * 1000;
-    var nowK = (typeof nowMs === 'number' ? nowMs : Date.now()) + KST;
-    var d = new Date(nowK);
-    var day = d.getUTCDay(); // 0=Sun..6=Sat
-    var daysUntilMon = day === 0 ? 1 : (8 - day);
-    var endK = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + daysUntilMon, 0, 0, 0, 0);
-    var leftMs = Math.max(0, endK - nowK);
-    var days = Math.floor(leftMs / 86400000);
-    var hours = Math.floor((leftMs % 86400000) / 3600000);
-    var mins = Math.floor((leftMs % 3600000) / 60000);
-    return '남은 시간: ' + days + '일 ' + hours + '시간 ' + mins + '분';
-  }
-
-  /* 로컬 상태 읽기/쓰기 & 주간 자동 정산 */
-  function defaultState(wk) {
+  /* KST (UTC+9) 기준 현재/특정 시각 날짜 분해 */
+  function kstParts(ms){
+    var d = new Date((typeof ms === 'number' ? ms : Date.now()) + 9 * 3600 * 1000);
     return {
-      tierIdx: 0,           // 0=브론즈 .. 9=마스터
-      weekKey: wk,
-      weeklyXp: 0,
-      lastResult: null,     // 정산 배너용 문자열
-      history: []
+      y: d.getUTCFullYear(),
+      m: d.getUTCMonth(),
+      date: d.getUTCDate(),
+      day: d.getUTCDay(), /* 0=일, 1=월 ... 6=토 */
+      h: d.getUTCHours(),
+      min: d.getUTCMinutes(),
+      sec: d.getUTCSeconds()
     };
   }
 
-  function loadState() {
-    var wk = kstWeekKey();
-    var st;
-    try {
-      var raw = root.localStorage && root.localStorage.getItem(CFG.storageKey);
-      st = raw ? JSON.parse(raw) : null;
-    } catch (e) { st = null; }
-    if (!st || typeof st !== 'object') {
-      st = defaultState(wk);
-      saveState(st);
-      return st;
-    }
-    if (typeof st.tierIdx !== 'number' || st.tierIdx < 0 || st.tierIdx >= TIERS.length) st.tierIdx = 0;
-    if (typeof st.weeklyXp !== 'number' || st.weeklyXp < 0) st.weeklyXp = 0;
-    if (!Array.isArray(st.history)) st.history = [];
-    // 주가 바뀌었으면 지난 주 1회 자동 정산
-    if (st.weekKey && st.weekKey !== wk) {
-      var prevTier = TIERS[st.tierIdx];
-      var outcome = '유지';
-      var nextIdx = st.tierIdx;
-      if (st.weeklyXp >= 150 && st.tierIdx < TIERS.length - 1) {
-        nextIdx = st.tierIdx + 1;
-        outcome = '승급';
-      } else if (st.weeklyXp === 0 && st.tierIdx > 0) {
-        nextIdx = st.tierIdx - 1;
-        outcome = '강등';
+  /* ISO 주간 키 (월요일 00:00 KST 시작 기준 YYYY-Www) */
+  function getWeekKey(ms){
+    var p = kstParts(ms);
+    var cur = new Date(Date.UTC(p.y, p.m, p.date));
+    var dayNum = cur.getUTCDay() || 7; /* 1=월..7=일 */
+    cur.setUTCDate(cur.getUTCDate() + 4 - dayNum);
+    var yearStart = new Date(Date.UTC(cur.getUTCFullYear(), 0, 1));
+    var weekNo = Math.ceil((((cur - yearStart) / 86400000) + 1) / 7);
+    var ww = weekNo < 10 ? '0' + weekNo : String(weekNo);
+    return cur.getUTCFullYear() + '-W' + ww;
+  }
+
+  /* 다음 월요일 00:00 KST 까지 남은 시간 계산 */
+  function getCountdown(ms){
+    var nowMs = typeof ms === 'number' ? ms : Date.now();
+    var p = kstParts(nowMs);
+    var daysFromMon = (p.day + 6) % 7; /* 월=0, 화=1, ..., 일=6 */
+    var daysLeftToNextMon = 7 - daysFromMon;
+    /* 다음 월요일 00:00 KST를 UTC epoch ms로 환산 */
+    var targetUtcMs = Date.UTC(p.y, p.m, p.date + daysLeftToNextMon, 0, 0, 0) - 9 * 3600 * 1000;
+    var diff = Math.max(0, targetUtcMs - nowMs);
+    var totalMin = Math.floor(diff / 60000);
+    var days = Math.floor(totalMin / 1440);
+    var hours = Math.floor((totalMin % 1440) / 60);
+    var mins = totalMin % 60;
+    return {
+      ms: diff,
+      days: days,
+      hours: hours,
+      mins: mins,
+      text: '남은 시간: ' + days + '일 ' + hours + '시간 ' + mins + '분'
+    };
+  }
+
+  /* 승급·강등 경계 계산 (30명 기준: 상위 1~10 승급, 26~30 강등) */
+  function getZoneBounds(tierIdx, total){
+    var n = Math.max(0, Math.floor(total || 0));
+    var hasPromo = tierIdx < TIERS.length - 1;
+    var hasDemote = tierIdx > 0;
+    var promoEnd = 0;
+    var demoteStart = n + 1;
+    if(n >= 2){
+      if(n >= BASE_BOARD_SIZE){
+        promoEnd = hasPromo ? PROMO_TOP : 0;
+        demoteStart = hasDemote ? DEMOTE_FROM : n + 1;
+      } else {
+        var pCnt = hasPromo ? Math.max(1, Math.min(n - 1, Math.round(n * PROMO_RATIO))) : 0;
+        var dCnt = hasDemote ? Math.max(1, Math.min(n - pCnt, Math.round(n * DEMOTE_RATIO))) : 0;
+        promoEnd = pCnt;
+        demoteStart = dCnt > 0 ? (n - dCnt + 1) : n + 1;
       }
-      st.history.unshift({ week: st.weekKey, xp: st.weeklyXp, from: prevTier.name, to: TIERS[nextIdx].name, outcome: outcome });
-      st.history = st.history.slice(0, 12);
-      st.lastResult = '지난 주(' + st.weekKey + ') ' + st.weeklyXp + ' XP로 ' + TIERS[nextIdx].name + ' 리그 ' + outcome + '!';
-      st.tierIdx = nextIdx;
-      st.weekKey = wk;
-      st.weeklyXp = 0;
-      saveState(st);
-    } else if (!st.weekKey) {
-      st.weekKey = wk;
-      saveState(st);
+      if(!hasPromo) promoEnd = 0;
+      if(!hasDemote) demoteStart = n + 1;
     }
+    return {
+      hasPromo: hasPromo && promoEnd > 0 && promoEnd < n,
+      promoEnd: promoEnd,
+      hasDemote: hasDemote && demoteStart > 1 && demoteStart <= n,
+      demoteStart: demoteStart
+    };
+  }
+
+  function safeStorage(){
+    try{ return global.localStorage; }catch(e){ return null; }
+  }
+
+  function readState(){
+    var wk = getWeekKey();
+    var def = { weekKey: wk, weekXP: 0, tier: 0, lastResult: null, history: {} };
+    var ls = safeStorage();
+    if(!ls) return def;
+    try{
+      var raw = ls.getItem(STORAGE_KEY);
+      if(!raw) return def;
+      var parsed = JSON.parse(raw);
+      if(!parsed || typeof parsed !== 'object') return def;
+      def.weekKey = typeof parsed.weekKey === 'string' ? parsed.weekKey : wk;
+      def.weekXP = Math.max(0, Number(parsed.weekXP) || 0);
+      def.tier = Math.max(0, Math.min(TIERS.length - 1, Math.floor(Number(parsed.tier) || 0)));
+      def.lastResult = parsed.lastResult || null;
+      def.history = (parsed.history && typeof parsed.history === 'object') ? parsed.history : {};
+      return def;
+    }catch(e){
+      return def;
+    }
+  }
+
+  function saveState(st){
+    var ls = safeStorage();
+    if(!ls) return;
+    try{ ls.setItem(STORAGE_KEY, JSON.stringify(st)); }catch(e){}
+  }
+
+  /* 지난 주가 끝났으면 1회 자동 정산 */
+  function settleIfNeeded(st, nowMs){
+    var curWk = getWeekKey(nowMs);
+    if(!st || st.weekKey === curWk) return st;
+    var prevWk = st.weekKey;
+    var prevXP = Math.max(0, Number(st.weekXP) || 0);
+    var prevTier = Math.max(0, Math.min(TIERS.length - 1, st.tier || 0));
+    var outcome = 'stay';
+    var nextTier = prevTier;
+    if(prevXP > 0){
+      var board = buildBoard(prevTier, prevXP, prevWk);
+      var myIdx = -1;
+      for(var i = 0; i < board.length; i++){ if(board[i].me){ myIdx = i + 1; break; } }
+      var zb = getZoneBounds(prevTier, board.length);
+      if(zb.hasPromo && myIdx > 0 && myIdx <= zb.promoEnd){
+        outcome = 'promo';
+        nextTier = Math.min(TIERS.length - 1, prevTier + 1);
+      } else if(zb.hasDemote && myIdx >= zb.demoteStart){
+        outcome = 'demote';
+        nextTier = Math.max(0, prevTier - 1);
+      }
+    }
+    st.history[prevWk] = { tier: prevTier, xp: prevXP, outcome: outcome };
+    st.lastResult = prevXP > 0 ? {
+      weekKey: prevWk,
+      fromTier: prevTier,
+      toTier: nextTier,
+      outcome: outcome,
+      xp: prevXP
+    } : null;
+    st.tier = nextTier;
+    st.weekKey = curWk;
+    st.weekXP = 0;
+    saveState(st);
     return st;
   }
 
-  function saveState(st) {
-    try {
-      if (root.localStorage) root.localStorage.setItem(CFG.storageKey, JSON.stringify(st));
-    } catch (e) {}
+  function getState(){
+    var st = settleIfNeeded(readState());
+    return st;
   }
 
-  function addXP(delta) {
-    var n = parseInt(delta, 10) || 0;
-    if (n <= 0) return;
-    var st = loadState();
-    st.weeklyXp += n;
+  function addXP(delta){
+    var d = Math.floor(Number(delta) || 0);
+    if(d <= 0) return;
+    var st = getState();
+    st.weekXP = (st.weekXP || 0) + d;
     saveState(st);
   }
 
-  /* 닉네임 / 실제 참가자 목록 (가상·샘플·봇 없음) */
-  function getMyNick() {
-    try {
-      var pfx = CFG.storageKey.split('.')[0];
-      var o = JSON.parse(root.localStorage.getItem(pfx + '.rank.v1') || 'null');
-      if (o && o.nick) return String(o.nick);
-    } catch (e) {}
+  function myNick(){
+    var ls = safeStorage();
+    if(!ls) return '나';
+    try{
+      var r = JSON.parse(ls.getItem(RANK_KEY) || 'null');
+      if(r && r.nick) return String(r.nick).slice(0, 16);
+    }catch(e){}
     return '나';
   }
 
-  function buildBoard(st, tierIdx, onlineMembers) {
+  /* 실제 유저 순위표만 생성 — 가상·샘플·봇 참가자 없음 */
+  function buildBoard(tierIdx, myXP, wk){
     var rows = [];
-    var hasMe = false;
-    var myNick = getMyNick();
-    if (Array.isArray(onlineMembers) && onlineMembers.length > 0) {
-      onlineMembers.forEach(function (m) {
-        if (!m || !m.nick) return;
-        var isMe = !!m.me;
-        if (isMe) hasMe = true;
+    var real = (ui.lastBoard && Array.isArray(ui.lastBoard)) ? ui.lastBoard : null;
+    if(real && real.length){
+      for(var i = 0; i < real.length; i++){
+        var u = real[i];
+        if(!u || u.isBot || u.sample) continue;
         rows.push({
-          nick: String(m.nick).slice(0, 20),
-          xp: Math.max(0, Number(m.weeklyXp != null ? m.weeklyXp : m.xp) || 0),
-          color: m.color || (isMe ? CFG.accent : '#6B5BEF'),
-          ch: String(m.nick).charAt(0) || '나',
-          quote: '',
-          online: false,
-          active: '',
-          me: isMe
+          nick: String(u.nick || '학습자').slice(0, 16),
+          xp: Math.max(0, Math.floor(u.xp || 0)),
+          me: !!u.me,
+          live: false,
+          actText: u.actText ? String(u.actText) : '',
+          status: u.status ? String(u.status) : '',
+          badge: u.badge ? String(u.badge) : '',
+          color: u.color || AV_COLORS[i % AV_COLORS.length]
         });
-      });
+      }
     }
-    if (!hasMe && st && st.weeklyXp > 0) {
+    var hasMe = rows.some(function(r){ return r.me; });
+    if(!hasMe && myXP > 0){
       rows.push({
-        nick: myNick,
-        xp: st.weeklyXp,
-        color: CFG.accent,
-        ch: myNick.charAt(0) || '나',
-        quote: '',
-        online: false,
-        active: '',
-        me: true
+        nick: myNick(),
+        xp: Math.max(0, Math.floor(myXP || 0)),
+        me: true,
+        live: false,
+        actText: '',
+        status: '',
+        badge: '',
+        color: '#6B5BEF'
       });
     }
-    rows.sort(function (a, b) {
-      if (b.xp !== a.xp) return b.xp - a.xp;
-      return a.me ? -1 : (b.me ? 1 : 0);
+    rows.sort(function(a, b){
+      if(b.xp !== a.xp) return b.xp - a.xp;
+      if(a.me !== b.me) return a.me ? -1 : 1;
+      return a.nick.localeCompare(b.nick, 'ko');
     });
     return rows;
   }
 
-  /* UI 상태 */
-  var UI = {
-    selectedIdx: null,
-    onlineStatus: 'fallback', // 'online' | 'fallback'
-    onlineMembers: null,
-    sheet: null               // null | 'rules' | 'friends'
-  };
-
-  function getSelectedIdx(st) {
-    if (typeof UI.selectedIdx === 'number' && UI.selectedIdx >= 0 && UI.selectedIdx < TIERS.length) return UI.selectedIdx;
-    return st.tierIdx;
+  /* 인라인 SVG: 1~3위 금·은·동 트로피 (1·2·3 숫자 각인) */
+  function renderTrophySVG(rank){
+    var pal = rank === 1
+      ? { a: '#FFE27A', b: '#D99400', c: '#8F5B00', t: '#5E3900' }
+      : rank === 2
+      ? { a: '#F1F5FC', b: '#9AA5B8', c: '#5D687D', t: '#333C4F' }
+      : { a: '#F2B88C', b: '#B86A35', c: '#703812', t: '#4B240A' };
+    var gid = 'kgl-tr-' + rank;
+    return '<svg viewBox="0 0 32 32" aria-label="' + rank + '위 트로피" role="img">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="' + pal.a + '"/><stop offset="100%" stop-color="' + pal.b + '"/>' +
+      '</linearGradient></defs>' +
+      '<path d="M7 7H4c0 5 2 8 5.5 8.5M25 7h3c0 5-2 8-5.5 8.5" fill="none" stroke="' + pal.b + '" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M8 5h16v8c0 5-3.6 8.5-8 8.5S8 18 8 13V5z" fill="url(#' + gid + ')" stroke="' + pal.c + '" stroke-width="1.2"/>' +
+      '<rect x="14" y="21.5" width="4" height="4" fill="' + pal.b + '"/>' +
+      '<rect x="10" y="25.5" width="12" height="3.5" rx="1.6" fill="' + pal.c + '"/>' +
+      '<text x="16" y="16.4" text-anchor="middle" font-size="10.5" font-weight="900" fill="' + pal.t + '" font-family="system-ui,sans-serif">' + rank + '</text>' +
+      '</svg>';
   }
 
-  /* 렌더링 (외부 skin.js의 recordView()에서 호출) */
-  function renderView() {
-    var st = loadState();
-    var selIdx = getSelectedIdx(st);
-    var tier = TIERS[selIdx];
-    var isCurrent = (selIdx === st.tierIdx);
-    var joined = st.weeklyXp > 0;
-    var rows = buildBoard(st, selIdx, UI.onlineMembers);
+  /* 인라인 SVG: 10단계 방패형 엠블럼 */
+  function renderShieldSVG(tierIdx){
+    var t = TIERS[Math.max(0, Math.min(TIERS.length - 1, tierIdx))];
+    var gid = 'kgl-sh-' + t.id;
+    var wings = t.wings ? (
+      '<path d="M22 36L6 26l4 14-6 4 16 10 4-6zm68 0l16-10-4 14 6 4-16 10-4-6z" fill="' + t.c1 + '" opacity=".88" stroke="' + t.c2 + '" stroke-width="1.5"/>'
+    ) : '';
+    var laurel = t.laurel ? (
+      '<path d="M24 80c-10-12-10-32 0-44m64 44c10-12 10-32 0-44" fill="none" stroke="#FFD86B" stroke-width="4" stroke-linecap="round"/>'
+    ) : '';
+    var sword = t.sword ? (
+      '<path d="M56 12v86" stroke="#FFFFFF" stroke-width="3" opacity=".55" stroke-linecap="round"/>'
+    ) : '';
+    var stars = '';
+    if(t.stars >= 1) stars += '<circle cx="56" cy="24" r="3.4" fill="#FFF7D1"/>';
+    if(t.stars >= 2) stars += '<circle cx="44" cy="29" r="2.4" fill="#FFF7D1"/><circle cx="68" cy="29" r="2.4" fill="#FFF7D1"/>';
+    if(t.stars >= 3) stars += '<path d="M56 11l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#FFE27A"/>';
 
-    var avPreview = '';
+    return '<svg viewBox="0 0 112 118" aria-hidden="true">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="' + t.c1 + '"/><stop offset="100%" stop-color="' + t.c2 + '"/>' +
+      '</linearGradient></defs>' +
+      wings + laurel +
+      '<path d="M56 14L90 28v32c0 22-14 38-34 46-20-8-34-24-34-46V28L56 14z" fill="url(#' + gid + ')" stroke="#fff" stroke-width="3.5"/>' +
+      '<path d="M56 22L82 33v26c0 17-10.5 30-26 37-15.5-7-26-20-26-37V33l26-11z" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2"/>' +
+      sword +
+      '<polygon points="56,39 70,56 56,77 42,56" fill="' + t.gem + '" stroke="rgba(255,255,255,.85)" stroke-width="2"/>' +
+      '<polygon points="56,43 64,56 56,64 48,56" fill="#FFFFFF" opacity=".55"/>' +
+      stars +
+      '</svg>';
+  }
 
-    var h = '<div class="kgl-wrap" style="--kgl-accent:' + esc(CFG.accent) + '">';
+  /* 인라인 SVG: 미참여 성(castle) 일러스트 */
+  function renderCastleSVG(){
+    return '<svg viewBox="0 0 140 100" width="132" height="94" aria-hidden="true">' +
+      '<ellipse cx="70" cy="88" rx="52" ry="8" fill="#ECEAF8"/>' +
+      '<rect x="34" y="46" width="72" height="40" rx="4" fill="#DDD9F5"/>' +
+      '<rect x="26" y="34" width="22" height="52" rx="3" fill="#CFC8F0"/>' +
+      '<rect x="92" y="34" width="22" height="52" rx="3" fill="#CFC8F0"/>' +
+      '<rect x="54" y="24" width="32" height="62" rx="3" fill="#C4BBEA"/>' +
+      '<polygon points="37,16 24,35 50,35" fill="#9E91E2"/>' +
+      '<polygon points="103,16 90,35 116,35" fill="#9E91E2"/>' +
+      '<polygon points="70,6 51,26 89,26" fill="#7D6CE0"/>' +
+      '<path d="M61 86V68a9 9 0 0 1 18 0v18z" fill="#7D6CE0"/>' +
+      '<rect x="34" y="46" width="6" height="9" rx="3" fill="#9E91E2"/>' +
+      '<rect x="100" y="46" width="6" height="9" rx="3" fill="#9E91E2"/>' +
+      '<circle cx="70" cy="40" r="4" fill="#FFF7D6"/>' +
+      '</svg>';
+  }
 
-    // 친구 리그 보기 상단 카드
-    h += '<button type="button" class="kgl-friend-card" data-kgl="friends">' +
-           '<span class="kgl-friend-title">친구 리그 보기</span>' +
-           '<span class="kgl-friend-right">' +
-             (avPreview ? '<span class="kgl-avatars">' + avPreview + '</span>' : '') +
-             '<span class="kgl-chev">›</span>' +
-           '</span>' +
-         '</button>';
+  function renderHTML(opts){
+    var st = getState();
+    var tierIdx = (opts && typeof opts.tier === 'number') ? opts.tier : ui.selectedTier;
+    if(tierIdx < 0 || tierIdx >= TIERS.length) tierIdx = st.tier;
+    var t = TIERS[tierIdx];
+    var isMyTier = tierIdx === st.tier;
+    var cd = getCountdown(opts && opts.nowMs);
+    var board = buildBoard(tierIdx, st.weekXP, st.weekKey);
+    ui.lastBoard = board;
+    var zb = getZoneBounds(tierIdx, board.length);
 
-    // 지난 주 정산 배너
-    if (st.lastResult) {
-      h += '<div class="kgl-banner">' +
-             '<span>' + esc(st.lastResult) + '</span>' +
-             '<button type="button" class="kgl-banner-close" data-kgl="dismiss-banner">확인</button>' +
-           '</div>';
+    var h = '<div class="kgl-wrap" data-kgl-root="1">';
+    if(ui.offlineNote){
+      h += '<div class="kgl-notice" role="status"><span>ⓘ</span><span>' + esc(ui.offlineNote) + '</span></div>';
+    }
+    if(st.lastResult){
+      var lr = st.lastResult;
+      var msg = lr.outcome === 'promo'
+        ? '지난 주 ' + TIERS[lr.fromTier].name + ' → ' + TIERS[lr.toTier].name + ' 승급! (' + lr.xp.toLocaleString('ko-KR') + ' PT)'
+        : lr.outcome === 'demote'
+        ? '지난 주 ' + TIERS[lr.fromTier].name + ' → ' + TIERS[lr.toTier].name + ' 강등 (' + lr.xp.toLocaleString('ko-KR') + ' PT)'
+        : '지난 주 ' + TIERS[lr.fromTier].name + ' 리그 유지 (' + lr.xp.toLocaleString('ko-KR') + ' PT)';
+      h += '<div class="kgl-settle' + (lr.outcome === 'demote' ? ' down' : '') + '"><span>' + esc(msg) + '</span><button type="button" data-kgl="dismiss-settle" aria-label="정산 안내 닫기">×</button></div>';
     }
 
-    // 가로 스와이프 10단계 방패형 엠블럼 캐러셀
-    h += '<div class="kgl-carousel" id="kglCarousel" role="tablist" aria-label="리그 티어 선택">';
-    TIERS.forEach(function (t, i) {
-      var cls = 'kgl-emb-item' + (i === selIdx ? ' is-center' : '');
-      h += '<button type="button" class="' + cls + '" data-kgl="tier" data-idx="' + i + '" role="tab" aria-selected="' + (i === selIdx) + '" aria-label="' + esc(t.name) + ' 리그">' +
-             shieldSVG(t) +
-           '</button>';
-    });
-    h += '</div>';
+    h += '<button type="button" class="kgl-friends" data-kgl="friends">' +
+      '<span class="kgl-friends-l"><span class="kgl-fstack">' +
+      '<i style="background:#6B5BEF;color:#fff">' + esc(String((board[0] && board[0].nick) || '·').charAt(0)) + '</i>' +
+      '<i style="background:#18B47B;color:#fff">' + esc(String((board[1] && board[1].nick) || '·').charAt(0)) + '</i>' +
+      '<i style="background:#F08A24;color:#fff">' + esc(String((board[2] && board[2].nick) || '·').charAt(0)) + '</i>' +
+      '</span><span class="kgl-friends-t">친구 리그 보기</span></span>' +
+      '<span class="kgl-friends-r">+' + Math.max(0, board.length - 3) + '명 ›</span></button>';
 
-    // 현재 리그 이름 + ? 버튼 + 상태 요약
+    h += '<div class="kgl-carousel-wrap"><div class="kgl-carousel" id="kgl-carousel" role="tablist" aria-label="리그 단계">';
+    for(var i = 0; i < TIERS.length; i++){
+      var ti = TIERS[i];
+      var on = i === tierIdx;
+      h += '<button type="button" class="kgl-tier-item' + (on ? ' active' : '') + '" data-kgl="tier" data-idx="' + i + '" role="tab" aria-selected="' + on + '">' +
+        renderShieldSVG(i) + '<span class="kgl-tier-lbl">' + esc(ti.name) + '</span></button>';
+    }
+    h += '</div></div>';
+
     h += '<div class="kgl-head">' +
-           '<div class="kgl-title-row">' +
-             '<h2 class="kgl-title">' + esc(tier.name) + ' 리그</h2>' +
-             '<button type="button" class="kgl-qbtn" data-kgl="rules" aria-label="리그 규칙 안내">?</button>' +
-           '</div>';
+      '<div class="kgl-title-row"><h2 class="kgl-title">' + esc(t.name) + ' 리그</h2>' +
+      '<button type="button" class="kgl-qbtn" data-kgl="rules" aria-label="주간 리그 규칙 보기">?</button></div>' +
+      '<p class="kgl-countdown" id="kgl-countdown">' + esc(cd.text) + '</p>' +
+      (isMyTier ? '<span class="kgl-subpill">현재 내 리그 · 이번 주 ' + st.weekXP.toLocaleString('ko-KR') + ' PT</span>' : '<span class="kgl-subpill">' + esc(t.name) + ' 미리보기</span>') +
+      '</div>';
 
-    if (!isCurrent) {
-      h += '<p class="kgl-cd">미리보기 · 내 현재 리그: ' + esc(TIERS[st.tierIdx].name) + ' 리그</p>';
-    } else if (!joined) {
-      h += '<p class="kgl-sub">아직 리그에 참여하지 않았습니다.</p>';
+    if(board.length === 0){
+      h += '<div class="kgl-empty">' + renderCastleSVG() +
+        '<h3>아직 리그에 참여하지 않았습니다.</h3>' +
+        '<p>학습하셔서 이번 주 리그에 참여하세요.</p>' +
+        '<button type="button" class="kgl-cta" data-kgl="go-study">학습하러 가기</button>' +
+        '</div>';
     } else {
-      h += '<p class="kgl-sub">내 주간 XP: <b>' + esc(st.weeklyXp.toLocaleString('ko-KR')) + ' XP</b> · ' + esc(st.weekKey) + '</p>' +
-           '<span class="kgl-countdown">⏱ ' + esc(countdownText()) + '</span>';
-    }
-    if (UI.onlineStatus !== 'online') {
-      h += '<br><span class="kgl-fallback">온라인 순위표 연결 대기 중 · 다른 실제 참가자가 아직 없어요</span>';
-    }
-    h += '</div>';
-
-    // 미참여 vs 참여 본문
-    if (!joined && isCurrent) {
-      h += '<div class="kgl-empty">' +
-             castleSVG() +
-             '<p class="kgl-empty-msg">학습하셔서 이번 주<br>리그에 참여하세요.</p>' +
-             '<button type="button" class="kgl-cta" data-kgl="learn">학습하러 가기</button>' +
-           '</div>';
-    } else {
-      h += '<div class="kgl-list">';
-      var zb = rows.length >= 2 ? zoneBounds(selIdx, rows.length) : { promoEnd: 0, demoteStart: 0 };
-      rows.forEach(function (r, idx) {
-        var rank = idx + 1;
-        var rCls = 'kgl-row' + (r.me ? ' is-me' : '') + (rank <= 3 ? ' is-top3' : '');
-        var rankCell = rank <= 3 ? trophySVG(rank) : '<span class="kgl-rank-num">' + rank + '</span>';
-        var actHtml = r.active
-          ? '<span class="kgl-row-act' + (r.online ? ' is-on' : '') + '">' + esc(r.active) + ' ' + (r.online ? '●' : '○') + '</span>'
-          : '';
-        var quoteHtml = r.quote ? '<span class="kgl-row-quote">' + esc(r.quote) + '</span>' : '';
-        h += '<div class="' + rCls + '">' +
-               '<span class="kgl-rank">' + rankCell + '</span>' +
-               '<span class="kgl-row-av" style="background:' + esc(r.color) + '">' + esc(r.ch) + '</span>' +
-               '<span class="kgl-row-meta"><span class="kgl-row-name">' + esc(r.nick) + (r.me ? '<span class="kgl-row-tag">나</span>' : '') + '</span>' + quoteHtml + '</span>' +
-               '<span class="kgl-row-right"><span class="kgl-row-xp">' + esc(r.xp.toLocaleString('ko-KR')) + ' PT</span>' + actHtml + '</span>' +
-             '</div>';
-        if (zb.promoEnd > 0 && rank === zb.promoEnd) {
-          h += '<div class="kgl-div is-up" role="separator" aria-label="승급존 구분선">' +
-                 '<span class="kgl-div-line"></span>' +
-                 '<span class="kgl-div-lbl">↑ 승급존 ↑</span>' +
-                 '<span class="kgl-div-line"></span>' +
-               '</div>';
+      h += '<div class="kgl-list" role="list" aria-label="' + esc(t.name) + ' 리그 순위">';
+      for(var r = 0; r < board.length; r++){
+        var row = board[r];
+        var rk = r + 1;
+        if(board.length >= 2 && zb.hasDemote && rk === zb.demoteStart){
+          h += '<div class="kgl-zone demote" data-kgl-zone="demote">↓ 강등존 ↓ <button type="button" class="kgl-qbtn" data-kgl="demote-help" aria-label="강등 규칙 안내">?</button></div>';
         }
-        if (zb.demoteStart > 0 && rank === zb.demoteStart - 1) {
-          h += '<div class="kgl-div is-down" role="separator" aria-label="강등존 구분선">' +
-                 '<span class="kgl-div-line"></span>' +
-                 '<span class="kgl-div-lbl">↓ 강등존 ↓ <button type="button" class="kgl-div-q" data-kgl="demote-help" aria-label="강등존 도움말">?</button></span>' +
-                 '<span class="kgl-div-line"></span>' +
-               '</div>';
+        var rankCell = (board.length >= 2 && rk <= 3) ? renderTrophySVG(rk) : String(rk);
+        h += '<div class="kgl-row' + (row.me ? ' me' : '') + '" role="listitem">' +
+          '<div class="kgl-rank">' + rankCell + '</div>' +
+          '<div class="kgl-av" style="background:' + esc(row.color) + '">' + esc(row.nick.charAt(0)) + '</div>' +
+          '<div class="kgl-info">' +
+          '<div class="kgl-name-line"><span class="kgl-name">' + esc(row.nick) + '</span>' +
+          (row.me ? '<span class="kgl-me-tag">나</span>' : '') +
+          (row.badge ? '<span class="kgl-badge" aria-hidden="true">' + esc(row.badge) + '</span>' : '') +
+          '</div>' +
+          (row.status ? '<span class="kgl-status">' + esc(row.status) + '</span>' : '') +
+          '</div>' +
+          '<div class="kgl-score"><span class="kgl-pt">' + row.xp.toLocaleString('ko-KR') + ' PT</span>' +
+          (row.actText ? '<span class="kgl-act">' + esc(row.actText) + '</span>' : '') +
+          '</div></div>';
+        if(board.length >= 2 && zb.hasPromo && rk === zb.promoEnd){
+          h += '<div class="kgl-zone promo" data-kgl-zone="promo">↑ 승급존 ↑</div>';
         }
-      });
-      if (rows.length <= 1) {
-        h += '<p class="kgl-sub" style="margin:14px 12px 6px;text-align:center">온라인 순위표 연결 대기 중 · 다른 실제 참가자가 아직 없어요</p>';
+      }
+      if(board.length <= 1){
+        h += '<p class="kgl-offline-note" style="margin:12px 14px 4px;padding:12px 14px;border-radius:14px;background:#F4F5F9;color:#5B5F73;font-size:13px;line-height:1.5;text-align:center">현재 온라인 순위표에 연결된 다른 실제 참가자가 없어요.<br>내 실제 주간 기록만 표시됩니다.</p>';
       }
       h += '</div>';
     }
-
-    // 바텀 시트 (규칙 / 친구 리그)
-    if (UI.sheet === 'rules') {
-      h += '<div class="kgl-ov" data-kgl="close-sheet">' +
-             '<div class="kgl-sheet">' +
-               '<div class="kgl-sheet-hd"><h3 class="kgl-sheet-title">주간 리그 규칙</h3><button type="button" class="kgl-sheet-close" data-kgl="close-sheet" aria-label="닫기">×</button></div>' +
-               '<ul class="kgl-rule-list">' +
-                 '<li class="kgl-rule-item"><b>운영 기간</b>매주 월요일 00:00 ~ 일요일 23:59 (KST 기준) · 주차 키: ' + esc(st.weekKey) + '</li>' +
-                 '<li class="kgl-rule-item"><b>참여 조건</b>이번 주 학습 XP가 1점 이상 쌓이면 현재 리그에 자동 참여됩니다.</li>' +
-                 '<li class="kgl-rule-item"><b>승급 · 유지 · 강등</b>상위권은 다음 리그 승급(마스터 제외), 하위권은 이전 리그 강등(브론즈 제외), 나머지는 유지됩니다.</li>' +
-                 '<li class="kgl-rule-item"><b>동점 처리</b>같은 XP일 때는 먼저 달성한 학습자를 우선 배치합니다.</li>' +
-                 '<li class="kgl-rule-item"><b>오프라인 안전 모드</b>온라인 순위표 연결 대기 중에도 내 주간 XP와 티어는 ' + esc(CFG.storageKey) + '에 안전하게 기록됩니다.</li>' +
-               '</ul>' +
-             '</div>' +
-           '</div>';
-    } else if (UI.sheet === 'demote-help') {
-      h += '<div class="kgl-ov" data-kgl="close-sheet">' +
-             '<div class="kgl-sheet">' +
-               '<div class="kgl-sheet-hd"><h3 class="kgl-sheet-title">강등존 안내</h3><button type="button" class="kgl-sheet-close" data-kgl="close-sheet" aria-label="닫기">×</button></div>' +
-               '<ul class="kgl-rule-list">' +
-                 '<li class="kgl-rule-item"><b>강등 기준</b>30인 기준 26위~최하위 학습자는 주간 마감(월요일 00:00 KST) 시 한 단계 아래 리그로 이동합니다.</li>' +
-                 '<li class="kgl-rule-item"><b>예외 리그</b>브론즈(최하위) 리그는 강등존이 없으며, 마스터(최상위) 리그는 승급존이 없습니다.</li>' +
-                 '<li class="kgl-rule-item"><b>소규모 인원</b>참여자가 30명 미만일 때는 <code>PROMO_TOP=' + PROMO_TOP + '</code> · <code>DEMOTE_FROM=' + DEMOTE_FROM + '</code> 비율로 자동 조정됩니다.</li>' +
-               '</ul>' +
-             '</div>' +
-           '</div>';
-    } else if (UI.sheet === 'friends') {
-      h += '<div class="kgl-ov" data-kgl="close-sheet">' +
-             '<div class="kgl-sheet">' +
-               '<div class="kgl-sheet-hd"><h3 class="kgl-sheet-title">친구 리그 순위</h3><button type="button" class="kgl-sheet-close" data-kgl="close-sheet" aria-label="닫기">×</button></div>' +
-               '<p class="kgl-sub" style="margin:0 0 12px;text-align:left">온라인 순위표 연결 대기 중 · 다른 실제 참가자가 아직 없어요</p>' +
-               '<div class="kgl-list" style="padding:0">' +
-                 rows.slice(0, 6).map(function (r, idx) {
-                   return '<div class="kgl-row' + (r.me ? ' is-me' : '') + '">' +
-                            '<span class="kgl-rank">' + (idx + 1) + '</span>' +
-                            '<span class="kgl-row-av" style="background:' + esc(r.color) + '">' + esc(r.ch) + '</span>' +
-                            '<span class="kgl-row-name">' + esc(r.nick) + (r.me ? '<span class="kgl-row-tag">나</span>' : '') + '</span>' +
-                            '<span class="kgl-row-xp">' + esc(r.xp.toLocaleString('ko-KR')) + ' PT</span>' +
-                          '</div>';
-                 }).join('') +
-               '</div>' +
-             '</div>' +
-           '</div>';
-    }
-
     h += '</div>';
     return h;
   }
 
-  /* 이벤트 위임 (한 번만 바인딩) */
-  function bindEvents() {
-    if (UI._bound || typeof document === 'undefined') return;
-    UI._bound = true;
-    document.addEventListener('click', function (e) {
+  function showSheet(title, bodyHtml){
+    if(typeof document === 'undefined') return;
+    closeSheet();
+    var ov = document.createElement('div');
+    ov.className = 'kgl-ov';
+    ov.id = 'kgl-ov';
+    ov.innerHTML = '<div class="kgl-sheet" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+      '<span class="kgl-grip"></span><h3>' + esc(title) + '</h3>' + bodyHtml +
+      '<button type="button" class="kgl-sheet-close" data-kgl="close-sheet">닫기</button></div>';
+    ov.addEventListener('click', function(e){
+      if(e.target === ov || (e.target && e.target.closest && e.target.closest('[data-kgl="close-sheet"]'))){
+        closeSheet();
+      }
+    });
+    document.body.appendChild(ov);
+  }
+
+  function closeSheet(){
+    if(typeof document === 'undefined') return;
+    var el = document.getElementById('kgl-ov');
+    if(el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  function centerCarousel(){
+    if(typeof document === 'undefined') return;
+    var car = document.getElementById('kgl-carousel');
+    if(!car) return;
+    var act = car.querySelector('.kgl-tier-item.active');
+    if(act && act.scrollIntoView){
+      try{ (function(el){ var par = el.parentElement; if(!par) return; var tx = el.offsetLeft - (par.clientWidth - el.offsetWidth) / 2; if(par.scrollTo) par.scrollTo({ left: Math.max(0, tx), behavior: 'smooth' }); else par.scrollLeft = Math.max(0, tx); })(act); }catch(e){}
+    }
+  }
+
+  function startCountdownTimer(){
+    if(ui.timer) clearInterval(ui.timer);
+    if(typeof document === 'undefined') return;
+    ui.timer = setInterval(function(){
+      var el = document.getElementById('kgl-countdown');
+      if(!el){ clearInterval(ui.timer); ui.timer = null; return; }
+      el.textContent = getCountdown().text;
+    }, 30000);
+  }
+
+  function rerenderIfOpen(){
+    if(typeof global.render === 'function'){
+      try{ global.render(); }catch(e){}
+    }
+    setTimeout(centerCarousel, 30);
+    startCountdownTimer();
+  }
+
+  /* 이벤트 위임 (문서 1회 등록) */
+  if(typeof document !== 'undefined' && document.addEventListener){
+    document.addEventListener('click', function(e){
       var el = e.target && e.target.closest ? e.target.closest('[data-kgl]') : null;
-      if (!el) return;
+      if(!el) return;
       var act = el.getAttribute('data-kgl');
-      if (act === 'tier') {
-        UI.selectedIdx = parseInt(el.getAttribute('data-idx'), 10);
-        redraw();
-        centerSelected(true);
-      } else if (act === 'demote-help') { UI.sheet = 'demote-help'; redraw(); return; }
-      if (act === 'rules') {
-        UI.sheet = 'rules';
-        redraw();
-      } else if (act === 'friends') {
-        UI.sheet = 'friends';
-        redraw();
-      } else if (act === 'close-sheet') {
-        var isCloseBtn = el.classList && el.classList.contains('kgl-sheet-close');
-        var isBackdrop = el.classList && el.classList.contains('kgl-ov') && e.target === el;
-        if (isCloseBtn || isBackdrop) {
-          UI.sheet = null;
-          redraw();
-        }
-      } else if (act === 'dismiss-banner') {
-        var st = loadState();
+      if(act === 'seg-record'){
+        ui.open = false;
+        rerenderIfOpen();
+      } else if(act === 'seg-league'){
+        ui.open = true;
+        ui.selectedTier = getState().tier;
+        rerenderIfOpen();
+      } else if(act === 'tier'){
+        ui.selectedTier = Math.max(0, Math.min(TIERS.length - 1, Number(el.getAttribute('data-idx')) || 0));
+        rerenderIfOpen();
+      } else if(act === 'rules'){
+        showSheet('주간 리그 규칙',
+          '<ul>' +
+          '<li><b>기간</b>: 매주 월요일 00:00 ~ 일요일 23:59 (KST)</li>' +
+          '<li><b>승급</b>: 30인 기준 상위 1~10위(마스터 제외)는 다음 주로 승급해요.</li>' +
+          '<li><b>유지</b>: 11~25위는 현재 리그를 유지해요.</li>' +
+          '<li><b>강등</b>: 26~30위(브론즈 제외)는 다음 주 한 단계 내려가요.</li>' +
+          '<li><b>동점 처리</b>: 학습 XP가 같으면 본인 기록이 우선 표시돼요.</li>' +
+          '</ul>' +
+          '<p>소규모 인원일 때는 상·하위 비율로 자동 조정돼요. 현재 온라인 연결 대기 중에도 내 주간 XP는 안전하게 기록됩니다.</p>'
+        );
+      } else if(act === 'demote-help'){
+        showSheet('강등존 안내',
+          '<p><b>↓ 강등존 ↓</b> 아래 순위로 주간 마감을 맞으면 다음 주 리그가 한 단계 내려가요.</p>' +
+          '<ul>' +
+          '<li>30인 기준 <b>26~30위</b>가 강등 구역이에요.</li>' +
+          '<li>최하위 <b>브론즈 리그</b>에는 강등존이 없어요.</li>' +
+          '<li>문제를 더 풀어 유지 구역(25위 이내)으로 올라오면 강등을 피할 수 있어요!</li>' +
+          '</ul>'
+        );
+      } else if(act === 'friends'){
+        var list = ui.lastBoard || buildBoard(getState().tier, getState().weekXP, getState().weekKey);
+        var items = list.slice(0, 8).map(function(x, idx){
+          return '<li><b>' + (idx + 1) + '위</b> ' + esc(x.nick) + (x.me ? ' (나)' : '') + ' — ' + x.xp.toLocaleString('ko-KR') + ' PT</li>';
+        }).join('');
+        showSheet('친구 · 상위 순위 미리보기', '<p>온라인 친구 순위표 연결 대기 중입니다. 현재 리그 상위권 미리보기입니다.</p><ul>' + items + '</ul>');
+      } else if(act === 'dismiss-settle'){
+        var st = getState();
         st.lastResult = null;
         saveState(st);
-        redraw();
-      } else if (act === 'learn') {
-        if (typeof CFG.onLearn === 'function') {
-          CFG.onLearn();
-        } else if (root.KGSkin && root.KGSkin.SK) {
-          root.KGSkin.SK.page = null;
-          if (root.state) root.state.view = 'map';
-          root.KGSkin.draw();
-        }
+        rerenderIfOpen();
+      } else if(act === 'go-study'){
+        ui.open = false;
+        if(global.state) global.state.view = 'map';
+        if(typeof global.render === 'function') global.render();
       }
     });
   }
 
-  function centerSelected(smooth) {
-    try {
-      var c = document.getElementById('kglCarousel');
-      if (!c) return;
-      var btn = c.querySelector('.kgl-emb-item.is-center');
-      if (btn && btn.scrollIntoView) {
-        btn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
-      }
-    } catch (e) {}
+  /* skin.js 기록 탭에서 호출하는 세그먼트 바 */
+  function segBarHTML(){
+    return '<div class="kgl-seg" role="tablist" aria-label="기록 및 리그 전환">' +
+      '<button type="button" data-kgl="seg-record" class="' + (ui.open ? '' : 'on') + '" role="tab" aria-selected="' + (!ui.open) + '">기록</button>' +
+      '<button type="button" data-kgl="seg-league" class="' + (ui.open ? 'on' : '') + '" role="tab" aria-selected="' + (ui.open) + '">리그</button>' +
+      '</div>';
   }
 
-  function redraw() {
-    try {
-      if (root.KGSkin && typeof root.KGSkin.draw === 'function') root.KGSkin.draw();
-    } catch (e) {}
-  }
-
-  /* Firestore 안전 폴백 동기화 (permission-denied / offline 시 예외 없이 폴백 유지) */
-  function syncOnlineSafe(db, uid, nick) {
-    try {
-      if (!db || typeof db.collection !== 'function') { UI.onlineStatus = 'fallback'; return Promise.resolve({ ok: false, reason: 'no-db' }); }
-      var st = loadState();
-      var col = 'leagues' + CFG.namespace;
-      return db.collection(col).doc(st.weekKey).collection('members').doc(uid || 'anon').set({
-        nick: String(nick || getMyNick()).slice(0, 20),
-        tierIdx: st.tierIdx,
-        weeklyXp: st.weeklyXp,
-        weekKey: st.weekKey,
-        updatedAt: Date.now()
-      }, { merge: true }).then(function () {
-        UI.onlineStatus = 'online';
-        return { ok: true };
-      }).catch(function () {
-        UI.onlineStatus = 'fallback';
-        return { ok: false, reason: 'permission-or-network' };
-      });
-    } catch (e) {
-      UI.onlineStatus = 'fallback';
-      return Promise.resolve({ ok: false, reason: 'exception' });
-    }
-  }
-
-  bindEvents();
-
-  root.KGLeague = {
-    CFG: CFG,
-    TIERS: TIERS,
-    esc: esc,
-    kstWeekKey: kstWeekKey,
+  global.KGLeague = {
+    NS: NS,
+    STORAGE_KEY: STORAGE_KEY,
     PROMO_TOP: PROMO_TOP,
     DEMOTE_FROM: DEMOTE_FROM,
-    zoneBounds: zoneBounds,
-    trophySVG: trophySVG,
-    countdownText: countdownText,
-    loadState: loadState,
-    saveState: saveState,
+    TIERS: TIERS,
+    esc: esc,
+    getWeekKey: getWeekKey,
+    getCountdown: getCountdown,
+    getZoneBounds: getZoneBounds,
+    settleIfNeeded: settleIfNeeded,
+    getState: getState,
     addXP: addXP,
     buildBoard: buildBoard,
-    renderView: renderView,
-    shieldSVG: shieldSVG,
-    castleSVG: castleSVG,
-    syncOnlineSafe: syncOnlineSafe,
-    centerSelected: centerSelected
+    renderTrophySVG: renderTrophySVG,
+    renderShieldSVG: renderShieldSVG,
+    renderCastleSVG: renderCastleSVG,
+    segBarHTML: segBarHTML,
+    renderHTML: renderHTML,
+    isOpen: function(){ return !!ui.open; },
+    setOpen: function(v){ ui.open = !!v; if(v) ui.selectedTier = getState().tier; },
+    setOfflineNote: function(msg){ ui.offlineNote = String(msg || ''); }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
