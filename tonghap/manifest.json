@@ -1,0 +1,19 @@
+{
+  "name": "통합앱",
+  "short_name": "통합앱",
+  "description": "국어 문법(1~4급) · 어휘(7·8·9학년) · 한자 통합 학습 앱",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7fb",
+  "theme_color": "#22c55e",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./img/mg/panda.webp",
+      "sizes": "256x256",
+      "type": "image/webp"
+    }
+  ]
+}
