@@ -8,12 +8,14 @@
   try { if (window.parent !== window && window.parent.TONGHAP_HOST) HOST = window.parent.TONGHAP_HOST; } catch (e) {}
 
   var SUBJ = [
-    ['pos', '품사', '품', '#E5484D'], ['morph', '형태소', '형', '#F08A24'], ['syn', '문장성분', '문', '#1CA7EC'],
-    ['phon', '음운', '음', '#9B5DE5'], ['word', '단어', '단', '#2BB673'], ['sent', '문장 구조', '구', '#0EA5A4'],
-    ['expr', '문장 표현', '표', '#E11D48'], ['mk', '중세 국어', '옛', '#8B5E3C'], ['norm', '맞춤법', '맞', '#D97706'],
-    ['g7', '7학년 어휘', '7', '#2BB673'], ['g8', '8학년 어휘', '8', '#1CA7EC'], ['g9', '9학년 어휘', '9', '#9B5DE5'], ['hanja', '한자', '漢', '#5B4BE0']
-  ].map(function (a, i) { return { id: a[0], name: a[1], icon: a[2], c: a[3], app: i < 9 ? 'grammar' : 'vocab' }; });
+    ['pos', '품사', '품', '#F6A5A8', '#D9787C'], ['morph', '형태소', '형', '#F9C08A', '#DB9A5C'], ['syn', '문장성분', '문', '#9FD2F4', '#6EAED6'],
+    ['phon', '음운', '음', '#C7B0F0', '#A084D3'], ['word', '단어', '단', '#A3E0BE', '#73BD94'], ['sent', '문장 구조', '구', '#95DCD6', '#63B9B2'],
+    ['expr', '문장 표현', '표', '#F5A9CC', '#D67CA6'], ['mk', '중세 국어', '옛', '#D7BE9E', '#B39574'], ['norm', '맞춤법', '맞', '#F4DC86', '#D2B653'],
+    ['g7', '7학년 어휘', '7', '#CBE69A', '#A2C46B'], ['g8', '8학년 어휘', '8', '#AFBCF3', '#8292D6'], ['g9', '9학년 어휘', '9', '#E2B4EA', '#C287CC'], ['hanja', '한자', '漢', '#B9C6D8', '#8E9DB4']
+  ].map(function (a, i) { return { id: a[0], name: a[1], icon: a[2], c: a[3], d: a[4], app: i < 9 ? 'grammar' : 'vocab' }; }); /* v1.101: 과목마다 다른 파스텔 색 (Nam) */
   var TOTAL = { g7: 45, g8: 45, g9: 43, hanja: 351 };
+  /* v1.101: 길 맵에서 깬 단계 색 = 홈 과목 색 */
+  function col(id) { var s = info(id); return s ? [s.c, s.d] : null; }
   function info(id) { for (var i = 0; i < SUBJ.length; i++) if (SUBJ[i].id === id) return SUBJ[i]; return null; }
   function get(k, d) { try { var v = localStorage.getItem(NS + k); return v === null ? d : v; } catch (e) { return d; } }
   function set(k, v) { try { localStorage.setItem(NS + k, v); } catch (e) {} }
@@ -161,7 +163,7 @@
   }
   if (APP === 'grammar') refundOldChars();
 
-  window.TONGHAP_UNI = { SUBJ: SUBJ, info: info, last: last, remember: remember, enter: enter, realTab: realTab, go: go, tab: tab, openSheet: openSheet, homeExtra: homeExtra, homeCont: homeCont, homeVersion: homeVersion, gamesExtra: gamesExtra, accRows: accRows, progRows: progRows, settingsReset: settingsReset, versionBlock: versionBlock, doneAll: doneAll, doneVocab: doneVocab, hanjaTop: hanjaTop, hanjaTabs: hanjaTabs, hanjaMe: hanjaMe, embedded: !!HOST, APP: APP };
+  window.TONGHAP_UNI = { SUBJ: SUBJ, col: col, info: info, last: last, remember: remember, enter: enter, realTab: realTab, go: go, tab: tab, openSheet: openSheet, homeExtra: homeExtra, homeCont: homeCont, homeVersion: homeVersion, gamesExtra: gamesExtra, accRows: accRows, progRows: progRows, settingsReset: settingsReset, versionBlock: versionBlock, doneAll: doneAll, doneVocab: doneVocab, hanjaTop: hanjaTop, hanjaTabs: hanjaTabs, hanjaMe: hanjaMe, embedded: !!HOST, APP: APP };
   /* 앱 밖에서 과목 화면 주소를 바로 열어도 통합 화면으로 모은다 */
   if (window.parent === window && !/[?&]solo=1/.test(location.search)) location.replace('../index.html' + location.search);
 })();

@@ -562,15 +562,15 @@ function nextInLevel(id){
 }
 /* ===== 품사·형태소·문장성분을 과목으로 나누고, 과목마다 기본→최고급 한 길 ===== */
 var COURSES = [
-  { id: "pos", name: "품사", icon: "품", c: "#E5484D", d: "#B33438" },
-  { id: "morph", name: "형태소", icon: "형", c: "#F08A24", d: "#C26A12" },
-  { id: "syn", name: "문장성분", icon: "문", c: "#1CA7EC", d: "#127FB5" },
-  { id: "phon", name: "음운", icon: "음", c: "#9B5DE5", d: "#7440B8" },
-  { id: "word", name: "단어", icon: "단", c: "#2BB673", d: "#1E8A55" },
-  { id: "sent", name: "문장 구조", icon: "구", c: "#0EA5A4", d: "#0B7C7B" },
-  { id: "expr", name: "문장 표현", icon: "표", c: "#E11D48", d: "#9F1239" },
-  { id: "mk", name: "중세 국어", icon: "옛", c: "#8B5E3C", d: "#6B4426" },
-  { id: "norm", name: "맞춤법·바른 문장", icon: "맞", c: "#D97706", d: "#A35A05" }
+  { id: "pos", name: "품사", icon: "품", c: "#F6A5A8", d: "#D9787C" },
+  { id: "morph", name: "형태소", icon: "형", c: "#F9C08A", d: "#DB9A5C" },
+  { id: "syn", name: "문장성분", icon: "문", c: "#9FD2F4", d: "#6EAED6" },
+  { id: "phon", name: "음운", icon: "음", c: "#C7B0F0", d: "#A084D3" },
+  { id: "word", name: "단어", icon: "단", c: "#A3E0BE", d: "#73BD94" },
+  { id: "sent", name: "문장 구조", icon: "구", c: "#95DCD6", d: "#63B9B2" },
+  { id: "expr", name: "문장 표현", icon: "표", c: "#F5A9CC", d: "#D67CA6" },
+  { id: "mk", name: "중세 국어", icon: "옛", c: "#D7BE9E", d: "#B39574" },
+  { id: "norm", name: "맞춤법·바른 문장", icon: "맞", c: "#F4DC86", d: "#D2B653" }
 ];
 function courseNow(){ var c = store.get("kg_all_v1.g.course", "pos"); for(var i = 0; i < COURSES.length; i++) if(COURSES[i].id === c && (c === "pos" || courseSeq(c).length)) return c; return "pos"; }
 function courseInfo(id){ for(var i = 0; i < COURSES.length; i++) if(COURSES[i].id === id) return COURSES[i]; return COURSES[0]; }

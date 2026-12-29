@@ -51,10 +51,10 @@ body.dark .kgm-empty-stars,html.kg-dark .kgm-empty-stars,[data-theme="dark"] .kg
   .kgm-zap-path{opacity:.55;stroke-dashoffset:0;stroke-dasharray:none}
   .kgm-zap-spark{opacity:0}
 }
-#sk[data-noanim] .kgm-ring-wrap,#sk[data-noanim] .kgm-zap-path,#sk[data-noanim] .kgm-zap-spark,#sk[data-noanim] .kgm-mg-mascot,#sk[data-noanim] img[src*="panda.webp"],
-body.calm .kgm-ring-wrap,body.calm .kgm-zap-path,body.calm .kgm-zap-spark,body.calm .kgm-mg-mascot,body.calm img[src*="panda.webp"]{animation:none !important}
-#sk[data-noanim] .kgm-ring-wrap,body.calm .kgm-ring-wrap{transform:scale(1);opacity:.9}
-#sk[data-noanim] .kgm-zap-path,body.calm .kgm-zap-path{opacity:.45;stroke-dashoffset:0;stroke-dasharray:none}
+/* v1.101: data-noanim은 같은 화면을 다시 그릴 때 등장 효과만 막는 표시라서, 길 맵의 계속 도는 움직임은 멈추지 않게 뺌 (Nam: 문법 길 모션이 모두 멈춤) */
+html[data-calm] .kgm-ring-wrap,html[data-calm] .kgm-zap-path,html[data-calm] .kgm-zap-spark,html[data-calm] .kgm-mg-mascot,body.calm .kgm-ring-wrap,body.calm .kgm-zap-path,body.calm .kgm-zap-spark,body.calm .kgm-mg-mascot,body.calm img[src*="panda.webp"]{animation:none !important}
+html[data-calm] .kgm-ring-wrap,body.calm .kgm-ring-wrap{transform:scale(1);opacity:.9}
+html[data-calm] .kgm-zap-path,body.calm .kgm-zap-path{opacity:.45;stroke-dashoffset:0;stroke-dasharray:none}
 
 /* 2026-12-28 동물 누끼·박스 제거·팝오버 우선 z-index */
 .kgm-mg-slot{background:transparent !important;border:none !important;box-shadow:none !important;border-radius:0 !important;padding:4px 2px 2px !important}

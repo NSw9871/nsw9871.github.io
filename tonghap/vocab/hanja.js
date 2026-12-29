@@ -546,10 +546,11 @@
       var Lx = p.x - 36, Tp = p.y - 36;
       var labelTxt = st.order + '단계 (' + st.items.length + '자)';
 
+      var HDC = (window.TONGHAP_UNI && TONGHAP_UNI.col && TONGHAP_UNI.col('hanja')) || ['#FFC531', '#E0A100']; /* v1.101: 한자 과목 색 */
       if (isDone) {
         // 클리어 시 테두리(링)가 사라지지 않고 완료 색(#E0A100)으로 가득 채워 표시 (보카 기둥 포함 균일 간격 동일)
         nodes += '<span class="kgh-ring-wrap is-done" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(1, 1, '#62B02A') + '</span>';
-        nodes += '<button type="button" class="kgh-node is-done" data-kgh-act="open-stage" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" aria-label="' + esc(g.name + ' ' + labelTxt + ' 완료') + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#FFC531;box-shadow:0 7px 0 #E0A100;color:#5C3D00">✓</button>';
+        nodes += '<button type="button" class="kgh-node is-done" data-kgh-act="open-stage" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" aria-label="' + esc(g.name + ' ' + labelTxt + ' 완료') + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:' + HDC[0] + ';box-shadow:0 7px 0 ' + HDC[1] + ';color:#2B2E40">✓</button>';
       } else if (isCur) {
         nodes += '<span class="kgh-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(1, 0, '#62B02A') + '</span>';
         nodes += TONGHAP_UNI.hanjaMe(p.x, p.y, MW);

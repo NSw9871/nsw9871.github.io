@@ -1,3 +1,5 @@
+/* v1.101: 통합앱 과목 색(파스텔)으로 깬 단계를 칠함 */
+function thuDoneCol(id){ try{ return window.TONGHAP_UNI && TONGHAP_UNI.col ? TONGHAP_UNI.col(id) : null; }catch(e){ return null; } }
 /* 4차 베타 새 화면 (2026-12-25)
    '문법 앱 새 디자인 시안' 28화면(작동 시안 v4/sian)의 모습을 4차 베타 앱에 그대로 입힌다.
    화면만 새로 그리고, 채점·기록·하트·퀘스트·XP는 앱의 원래 함수(doAction·gradeItem·finishRun 등)가 그대로 처리한다.
@@ -264,7 +266,7 @@ function mapView(){
     var Lx = p.x - 36, Tp = p.y - 33, lbl = E(stTitle(s));
     if(s.sp && done){
       /* 2차 베타처럼 끝낸 스페셜도 일반 단계와 같은 회차 색(구리·은·금)과 체크로 표시 */
-      var tS = tierOf(s.id), rS = [1, 2, 3].filter(function(r){ return roundCount(s, r) > 0; }).length || 1, TS = tS >= 3 ? ['#FFC531', '#E0A100'] : tS === 2 ? ['#C3CAD6', '#959DAE'] : ['#E59A5C', '#B96F33'];
+      var tS = tierOf(s.id), rS = [1, 2, 3].filter(function(r){ return roundCount(s, r) > 0; }).length || 1, TS = tS >= 3 ? ['#FFC531', '#E0A100'] : tS === 2 ? ['#C3CAD6', '#959DAE'] : ['#E59A5C', '#B96F33']; TS = thuDoneCol(s.topic) || TS; /* v1.101 */
       nodes += '<a data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + lbl + ' 완료 · ' + tS + '/' + rS + '회차" style="position:absolute;left:' + (p.x - 38) + 'px;top:' + (p.y - 35) + 'px;width:76px;height:70px;border-radius:24px;background:' + TS[0] + ';box-shadow:0 7px 0 ' + TS[1] + ';display:flex;align-items:center;justify-content:center;cursor:pointer">' + IC(49) + '</a>';
       nodes += '<span aria-hidden="true" style="position:absolute;left:' + (p.x - 60) + 'px;width:120px;text-align:center;top:' + (p.y + 43) + 'px"><span style="font-size:12px;font-weight:700;color:#7A5A00;background:#FFF1C7;border-radius:99px;padding:3px 9px;white-space:nowrap">' + E(spLabel(s.sp)) + ' · ' + tS + '/' + rS + '회차</span></span>';
     } else if(s.sp){
@@ -272,7 +274,7 @@ function mapView(){
       nodes += '<a data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + lbl + '" style="position:absolute;left:' + (p.x - 38) + 'px;top:' + (p.y - 35) + 'px;width:76px;height:70px;border-radius:24px;background:' + (done ? '#FFF6DB' : '#fff') + ';border:2.5px dashed ' + (done ? '#F0B323' : '#9C8FF5') + ';display:flex;align-items:center;justify-content:center;color:' + col + ';cursor:pointer' + (open ? '' : ';opacity:.6') + (now ? ';box-shadow:0 0 0 8px rgba(107,91,239,.14)' : '') + '">' + spIc(s.sp) + '</a>';
       nodes += '<span style="position:absolute;left:' + (p.x - 46) + 'px;width:92px;text-align:center;top:' + (p.y + 41) + 'px"><span style="font-size:12px;font-weight:700;color:#4B3BC9;background:#EEEBFF;border-radius:99px;padding:3px 9px;white-space:nowrap">' + E(spLabel(s.sp)) + '</span></span>';
     } else if(done){
-      var tno = tierOf(s.id), rMax = [1, 2, 3].filter(function(r){ return roundCount(s, r) > 0; }).length || 1, TC = tno >= 3 ? ['#FFC531', '#E0A100'] : tno === 2 ? ['#C3CAD6', '#959DAE'] : ['#E59A5C', '#B96F33'];
+      var tno = tierOf(s.id), rMax = [1, 2, 3].filter(function(r){ return roundCount(s, r) > 0; }).length || 1, TC = tno >= 3 ? ['#FFC531', '#E0A100'] : tno === 2 ? ['#C3CAD6', '#959DAE'] : ['#E59A5C', '#B96F33']; TC = thuDoneCol(s.topic) || TC; /* v1.101 */
       nodes += '<span aria-hidden="true" style="position:absolute;left:' + (p.x - 24) + 'px;top:' + (p.y + 40) + 'px;width:48px;text-align:center;font-size:11px;font-weight:900;color:#7A5A00">' + tno + '/' + rMax + '회차</span>';
       nodes += '<a class="sk-node-coin" data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + s.order + '단계 ' + lbl + ' 완료 · ' + tno + '/' + rMax + '회차" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:66px;border-radius:50%;background:' + TC[0] + ';box-shadow:0 7px 0 ' + TC[1] + ';display:flex;align-items:center;justify-content:center;cursor:pointer">' + IC(49) + '</a>';
     } else if(now || open){

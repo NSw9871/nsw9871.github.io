@@ -531,7 +531,7 @@ html, body { scroll-padding-top: 0; }
 @media (prefers-reduced-motion: reduce){
   .kg-panda-char,.kg-panda-ears{animation:none !important}
 }
-#sk[data-noanim] .kg-panda-char,#sk[data-noanim] .kg-panda-ears,
+html[data-calm] .kg-panda-char,html[data-calm] .kg-panda-ears,
 body.calm .kg-panda-char,body.calm .kg-panda-ears{animation:none !important}
 
 /* M119: 홈 3×3 단원 카드 — 모바일 .sk-card margin/padding 강제 규칙 차단, 좁은 간격·3D 입체 버튼·1줄 정렬 */
