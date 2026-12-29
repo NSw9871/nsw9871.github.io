@@ -24,7 +24,7 @@
       var gap = 14, step = 360 / n;
       for (var i = 0; i < n; i++) {
         var a0 = (-90 + i * step + gap / 2) * Math.PI / 180, a1 = (-90 + (i + 1) * step - gap / 2) * Math.PI / 180;
-        out += '<path d="M ' + (cx + r * Math.cos(a0)).toFixed(2) + ' ' + (cy + r * Math.sin(a0)).toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + ((step - gap) > 180 ? 1 : 0) + ' 1 ' + (cx + r * Math.cos(a1)).toFixed(2) + ' ' + (cy + r * Math.sin(a1)).toFixed(2) + '" fill="none" stroke="' + c + '" stroke-width="7" stroke-linecap="round"' + (i < k ? '' : ' opacity=".45"') + '/>';
+        out += '<path d="M ' + (cx + r * Math.cos(a0)).toFixed(2) + ' ' + (cy + r * Math.sin(a0)).toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + ((step - gap) > 180 ? 1 : 0) + ' 1 ' + (cx + r * Math.cos(a1)).toFixed(2) + ' ' + (cy + r * Math.sin(a1)).toFixed(2) + '" fill="none" stroke="' + c + '" stroke-width="7" stroke-linecap="round"' + (i < k ? '' : ' opacity=".6"') + '/>';
       }
     }
     return '<span class="thu-ring thu-ring-' + (kind || 'v') + '" aria-hidden="true" style="left:' + L + 'px;top:' + T + 'px;width:' + w + 'px;height:' + h + 'px;--thu-rd:' + d + '"><svg viewBox="0 0 100 100" preserveAspectRatio="none">' + out + '</svg></span>';
