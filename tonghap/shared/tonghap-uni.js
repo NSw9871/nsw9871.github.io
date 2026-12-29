@@ -29,7 +29,7 @@
         out += '<path d="M ' + (cx + r * Math.cos(a0)).toFixed(2) + ' ' + (cy + r * Math.sin(a0)).toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + ((step - gap) > 180 ? 1 : 0) + ' 1 ' + (cx + r * Math.cos(a1)).toFixed(2) + ' ' + (cy + r * Math.sin(a1)).toFixed(2) + '" fill="none" stroke="' + (i < k ? d : '#D3D6DF') + '" stroke-width="7" stroke-linecap="round"/>';
       }
     }
-    return '<span class="thu-ring" aria-hidden="true" style="left:' + L + 'px;top:' + (T + 4) + 'px;width:' + w + 'px;height:' + h + 'px;--thu-rd:' + d + '"><svg viewBox="0 0 100 100" preserveAspectRatio="none">' + out + '</svg></span>';
+    return '<span class="thu-ring" aria-hidden="true" style="left:' + L + 'px;top:' + T + 'px;width:' + w + 'px;height:' + (h + 7) + 'px;--thu-rd:' + d + '"><svg viewBox="0 0 100 100" preserveAspectRatio="none">' + out + '</svg></span>';
   }
   /* v1.110: 지금 과목의 색을 화면 전체 변수로 (말풍선 카드 등) */
   function paint(id) { var s = info(id); if (!s) return; try { var r = document.documentElement.style; r.setProperty('--thu-c', s.c); r.setProperty('--thu-d', s.d); } catch (e) {} }
