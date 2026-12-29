@@ -555,7 +555,7 @@
         nodes += (window.TONGHAP_UNI && TONGHAP_UNI.ring) ? TONGHAP_UNI.ring('hanja', 1, 0, Lx, Tp, 72, 72, 'v') : '';
         nodes += TONGHAP_UNI.hanjaMe(p.x, p.y, MW);
         nodes += '<span class="kgh-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningSVG() + '</span>';
-        nodes += '<button type="button" class="kgh-node is-now" data-kgh-act="toggle-pop" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" data-sid="' + esc(st.id) + '" aria-label="' + esc(g.name + ' ' + labelTxt) + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:#6B5BEF;box-shadow:0 7px 0 #4F3FD0">' + st.order + '</button>';
+        nodes += '<button type="button" class="kgh-node is-now" data-kgh-act="toggle-pop" data-gid="' + g.id + '" data-sidx="' + p.sidx + '" data-sid="' + esc(st.id) + '" aria-label="' + esc(g.name + ' ' + labelTxt) + '" style="left:' + Lx + 'px;top:' + Tp + 'px;background:' + HDC[0] + ';box-shadow:0 7px 0 ' + HDC[1] + ';color:#fff">' + st.order + '</button>';
         var popClosed = (S.popClosedId === String(st.id));
         var arrowLeft = Math.max(20, Math.min(MW - 84, p.x - 34));
         nodes += '<div class="kgh-pop-pos" style="left:24px;right:24px;top:' + (p.y + 72) + 'px;display:' + (popClosed ? 'none' : 'block') + '">' +

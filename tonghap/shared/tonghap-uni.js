@@ -21,12 +21,12 @@
        고리는 단추와 같은 기울기로 겹쳐 두고 1.12배~1.36배 사이에서 커졌다 작아진다 (Nam) */
     var s = info(id), c = s ? s.c : '#9FD46E', d = s ? s.d : '#62B02A';
     var n = Math.max(1, total || 1), k = Math.max(0, Math.min(n, done || 0)), out = '', cx = 50, cy = 50, r = 46;
-    if (n === 1) out = '<circle cx="50" cy="50" r="46" fill="none" stroke="' + c + '" stroke-width="7"/>';
+    if (n === 1) out = '<circle cx="50" cy="50" r="46" fill="none" stroke="' + d + '" stroke-width="7"/>';
     else {
       var gap = 16, step = 360 / n;
       for (var i = 0; i < n; i++) {
         var a0 = (-90 + i * step + gap / 2) * Math.PI / 180, a1 = (-90 + (i + 1) * step - gap / 2) * Math.PI / 180;
-        out += '<path d="M ' + (cx + r * Math.cos(a0)).toFixed(2) + ' ' + (cy + r * Math.sin(a0)).toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + ((step - gap) > 180 ? 1 : 0) + ' 1 ' + (cx + r * Math.cos(a1)).toFixed(2) + ' ' + (cy + r * Math.sin(a1)).toFixed(2) + '" fill="none" stroke="' + (i < k ? c : '#E1E3EA') + '" stroke-width="7" stroke-linecap="round"/>';
+        out += '<path d="M ' + (cx + r * Math.cos(a0)).toFixed(2) + ' ' + (cy + r * Math.sin(a0)).toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + ((step - gap) > 180 ? 1 : 0) + ' 1 ' + (cx + r * Math.cos(a1)).toFixed(2) + ' ' + (cy + r * Math.sin(a1)).toFixed(2) + '" fill="none" stroke="' + (i < k ? d : '#D3D6DF') + '" stroke-width="7" stroke-linecap="round"/>';
       }
     }
     return '<span class="thu-ring" aria-hidden="true" style="left:' + L + 'px;top:' + (T + 4) + 'px;width:' + w + 'px;height:' + h + 'px;--thu-rd:' + d + '"><svg viewBox="0 0 100 100" preserveAspectRatio="none">' + out + '</svg></span>';

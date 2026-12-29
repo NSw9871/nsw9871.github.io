@@ -415,13 +415,14 @@ function mapView(){
       nodes += '<span aria-hidden="true" style="position:absolute;left:' + (p.x - 24) + 'px;top:' + (p.y + 40) + 'px;width:48px;text-align:center;font-size:11px;font-weight:900;color:#7A5A00">' + tno + '/' + rMax + '회차</span>';
       nodes += '<a data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + s.order + '단계 ' + lbl + ' 완료 · ' + tno + '/' + rMax + '회차" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:' + TC[0] + ';box-shadow:0 7px 0 ' + TC[1] + ';display:flex;align-items:center;justify-content:center;cursor:pointer">' + IC(49) + '</a>';
     } else if(now || open){
+      var _NC = thuDoneCol('g' + Math.floor((+s.id || 0) / 1000)) || ['#6B5BEF', '#4F3FD0']; /* v1.110 */
       if(now){
         var rTotal = [1, 2, 3, 4, 5].filter(function(r){ return roundCount(s, r) > 0; }).length || 1;
         var rDone = Math.min(rTotal, tierOf(s.id));
         nodes += (window.TONGHAP_UNI && TONGHAP_UNI.ring) ? TONGHAP_UNI.ring('g' + Math.floor((+s.id || 0) / 1000), rTotal, rDone, Lx, Tp, 72, 72, 'v') : '<span class="sk-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(rTotal, rDone, '#62B02A') + '</span>'; /* v1.101: 모든 길 같은 테두리 */
         nodes += '<span class="sk-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningBoltSVG() + '</span>';
       }
-      nodes += '<a' + (now ? ' class="sk-now-btn"' : '') + ' data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + s.order + '단계 ' + lbl + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:#6B5BEF;box-shadow:0 7px 0 #4F3FD0;display:flex;align-items:center;justify-content:center;cursor:pointer' + (now ? ';z-index:3' : '') + '">' + IC(50) + '</a>';
+      nodes += '<a' + (now ? ' class="sk-now-btn"' : '') + ' data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + s.order + '단계 ' + lbl + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:' + _NC[0] + ';box-shadow:0 7px 0 ' + _NC[1] + ';color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer' + (now ? ';z-index:3' : '') + '">' + IC(50) + '</a>';
     } else {
       var lkAttr = chLock ? ('data-sk="chest-lock" data-cid="' + E(chestLockIds[s.id]) + '"') : (lvLock ? ('data-sk="lvl-lock" data-lv="' + s.level + '"') : ('data-act="open-stage" data-id="' + s.id + '"'));
       var lkAria = soon ? ' 준비 중' : (chLock ? ' 보물상자 개봉 후 열림' : (lvLock ? ' 수준 잠김' : ' 잠김'));

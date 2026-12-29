@@ -96,3 +96,6 @@ html[data-theme="dark"] #sk .sk-map-topbar,html[data-sk-theme="dark"] #sk .sk-ma
 #sk .sk-mapwrap .sk-node-coin,#skMap a.sk-now-btn{z-index:3}
 @media (prefers-reduced-motion: reduce){.thu-ring{animation:none;transform:perspective(260px) rotateX(40deg) scale(1.24)}}
 html[data-calm] .thu-ring{animation:none;transform:perspective(260px) rotateX(40deg) scale(1.24)}
+/* v1.110: 과목 색 단추 위 아이콘이 잘 보이게 */
+#sk .sk-mapwrap .sk-node-coin>svg,#skMap a[data-act="open-stage"]>svg,.kgh-mapwrap .kgh-node{filter:drop-shadow(0 2px 0 rgba(43,46,64,.22))}
+.kgh-mapwrap .kgh-node.is-now{text-shadow:0 2px 0 rgba(43,46,64,.25)}
