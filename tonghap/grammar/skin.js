@@ -53,10 +53,12 @@ var MG_ORDER = ['mole', 'mem', 'relay', 'pet', 'claw'];
 function mgSpots(list){
   var N = list.length, out = {};
   if(N < 3) return out;
-  MG_ORDER.forEach(function(g, k){ var at = Math.min(3 * (k + 1), N) - 1; (out[at] = out[at] || []).push(g); });
+  MG_ORDER.forEach(function(g, k){ var at = mgAt(k, N); (out[at] = out[at] || []).push(g); });
   return out;
 }
-function mgSpotAfter(g, N){ var k = MG_ORDER.indexOf(g); return k < 0 || N < 3 ? -1 : Math.min(3 * (k + 1), N) - 1; }
+/* v1.116: 버튼이 15개보다 적은 길은 게임을 마지막 버튼에 몰지 않고 고르게 나눈다(예전 자리보다 늦어지지 않음) */
+function mgAt(k, N){ if(N >= 15) return 3 * (k + 1) - 1; return Math.min(Math.min(3 * (k + 1), N) - 1, Math.max(2, Math.round(N * (k + 1) / 5) - 1)); }
+function mgSpotAfter(g, N){ var k = MG_ORDER.indexOf(g); return k < 0 || N < 3 ? -1 : mgAt(k, N); }
 function mgSpotOpenIn(list, g){
   var at = mgSpotAfter(g, list.length); if(at < 0) return list.length > 0 && list.every(function(x){ return isDone(x.id); }); /* 버튼이 3개보다 적으면 모두 깼을 때 열림 */
   for(var i = Math.max(0, at - 2); i <= at; i++) if(!isDone(list[i].id)) return false;
@@ -191,10 +193,11 @@ function mapView(){
       y += 100; /* v1.110: 단추 간격 넓힘 (Nam) */
       /* v1.113: 게임 자리는 길 간격에 넣지 않고 앞뒤 칸 사이 옆에만 둔다 (Nam: 한자처럼 고른 간격) */
       (spots[i] || []).forEach(function(g){ pts.push({ g: g, y: y - 17, at: i, lv: seg.lv, llist: seg.list }); });
+      if(spots[i] && i === seg.list.length - 1) y += 64; /* v1.116: 마지막 버튼 뒤 게임이 다음 수준 띠와 겹치지 않게 */
       if(i % 3 === 1 && i < seg.list.length - 1){
         var _cx = Math.round(XS[pxi % XS.length] * KX); pxi++;
         pts.push({ x: _cx, y: y + 33, chest: true, prevStage: s, lv: seg.lv, idx: i });
-        y += 100; /* v1.113: 상자도 단추와 같은 간격 */ /* M117: 버튼(h=66)-상자(h=58)-버튼 엣지 간격 10px 동일화 */
+        y += 100; /* v1.113: 상자도 단추와 같은 간격(100px) */
       }
     });
   });

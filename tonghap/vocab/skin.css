@@ -1400,7 +1400,17 @@ html, body, #sk, #sk .sk-ph, #app {
 .tk-row{display:flex;gap:8px;margin-top:10px}.tk-row .tk-b{flex:1}
 .tk-b{display:block;width:100%;margin-top:10px;height:48px;border:0;border-radius:16px;font:inherit;font-weight:900;font-size:15px;background:#EEF0F6;color:#3B3F55;box-shadow:0 4px 0 #D3D6DF;cursor:pointer}
 .tk-row .tk-b{margin-top:0}
-.tk-b-pri{background:#FFA548;color:#fff;box-shadow:0 4px 0 #E07B1F}
+.tk-b-pri{background:#C25A12;color:#fff;box-shadow:0 4px 0 #8F400B}
 @keyframes tk-pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.tk-card{animation:none}}
 html.thu-calm .tk-card{animation:none}
+
+/* v1.116 어두운 화면: 티켓·결과 목록 펼친 뜻 */
+html[data-theme="dark"] #sk .tk-pill{color:#F4F5F9}
+html[data-theme="dark"] .tk-frac{color:#FFB86B}
+html[data-theme="dark"] .tk-card{background:#20232F;color:#F4F5F9;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+html[data-theme="dark"] .tk-card p{color:#D5D8E4}
+html[data-theme="dark"] .tk-card .tk-sub{color:#AEB2C4}
+html[data-theme="dark"] .tk-b{background:#2E3242;color:#E6E8F0;box-shadow:0 4px 0 #1A1C26}
+html[data-theme="dark"] .tk-b-pri{background:#C25A12;color:#fff;box-shadow:0 4px 0 #8F400B}
+html[data-theme="dark"] .skx-row .skx-full{color:#DDE0EA}

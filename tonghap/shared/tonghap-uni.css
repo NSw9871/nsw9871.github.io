@@ -111,4 +111,4 @@ html[data-calm] .thu-ring{animation:none;transform:perspective(260px) rotateX(40
 /* v1.113: 길 위 상자 = 단추 같은 납작한 상자(그림자·흑백 처리 없이 색으로 상태 구분) */
 svg.thu-chest{filter:none!important;opacity:1!important;overflow:visible;display:block}
 .sk-chest-btn.is-locked,.kgh-chest.is-locked,#sk .sk-chest-btn.is-locked{filter:none!important;opacity:1!important}
-#sk .sk-chest-stage svg.thu-chest{width:96px;height:90px}
+.sk-chest-stage svg.thu-chest{width:96px;height:90px}

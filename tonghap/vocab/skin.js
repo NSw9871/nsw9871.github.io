@@ -323,8 +323,11 @@ function mapView(){
       list = list.concat(ls0);
     }
   });
+  /* v1.116: 티켓으로 연 칸과, 그 칸부터 차례로 통과해 이어진 다음 칸은 수준·상자 잠금을 넘는다 */
+  var tkChain = {};
+  try{ if(window.KGTicket){ var _pc = false, _pd = false; list.forEach(function(st){ if(st.sp) return; var ch = KGTicket.opened(st.id) || (_pc && _pd); if(ch) tkChain[st.id] = true; _pc = ch; _pd = isDone(st.id); }); } }catch(e){}
   var cur = null;
-  try{ for(var ci0 = 0; ci0 < list.length; ci0++){ var cm = list[ci0]; if(cm.status === 'ready' && levelUnlocked(cm.level) && isStageOpen(cm) && !chestLockIds[cm.id] && !isDone(cm.id)){ cur = cm; break; } } }catch(e){}
+  try{ for(var ci0 = 0; ci0 < list.length; ci0++){ var cm = list[ci0]; if(cm.status === 'ready' && (tkChain[cm.id] || (levelUnlocked(cm.level) && !chestLockIds[cm.id])) && isStageOpen(cm) && !isDone(cm.id)){ cur = cm; break; } } }catch(e){}
   var reg = list.filter(function(s){ return s.status === 'ready'; }), dn = reg.filter(function(s){ return isDone(s.id); }).length;
   var need = 0, lockNext = 0;
   try{ for(var Ln = 2; Ln <= 4; Ln++){ if(!levelUnlocked(Ln)){ lockNext = Ln; break; } } if(lockNext){ var core = levelStages(lockNext - 1).filter(function(s){ return CORE3[s.topic]; }); need = Math.max(0, Math.ceil(core.length * 0.8) - levelCoreDone(lockNext - 1)); } }catch(e){}
@@ -353,7 +356,6 @@ function mapView(){
       if((i + 1) % 5 === 0 && i < seg.list.length - 1){
         var _nextX = Math.round(XS[pxi % XS.length] * KX);
         var cxChest = Math.round((x + _nextX) / 2);
-        /* 3D 기울임 버튼(시각 높이 75.93px, 엣지 간격 0.07px)과 상·하 여백 동일화 */
         var _cyChest = y + 33; /* v1.113: 상자도 단추와 같은 간격 */
         pts.push({ chest: true, cid: 'chest_' + c + '_lv' + seg.lv + '_' + (i + 1), prevId: s.id, x: cxChest, y: _cyChest });
         y += 100;
@@ -400,7 +402,7 @@ function mapView(){
       else nodes += '<a class="sk-mg-slot is-locked" data-sk="mg-lock" role="button" tabindex="0" aria-label="' + gi[3] + ' 게임 잠김 · ' + lockMsg + '" style="' + gbox + 'color:#5B5F73">' + mgMascotSlot(false, mgIc(p.g, 42, gi[2]), p.g) + '<b class="sk-mg-name">' + gi[3] + '</b><span class="sk-mg-stars" aria-hidden="true">' + mgStars(0, 9) + '</span><span class="sk-mg-lockmsg">' + lockMsg + '</span></a>';
       return;
     }
-    var s = p.s, done = isDone(s.id), now = cur && s.id === cur.id, soon = s.status === 'soon', tkOpen = !!(window.KGTicket && KGTicket.opened(s.id)), lvLock = !tkOpen && !levelUnlocked(s.level), chLock = !tkOpen && !!chestLockIds[s.id], open = !soon && isStageOpen(s) && !lvLock && !chLock;
+    var s = p.s, done = isDone(s.id), now = cur && s.id === cur.id, soon = s.status === 'soon', tkOpen = !!tkChain[s.id], lvLock = !tkOpen && !levelUnlocked(s.level), chLock = !tkOpen && !!chestLockIds[s.id], open = !soon && isStageOpen(s) && !lvLock && !chLock;
     var Lx = p.x - 36, Tp = p.y - 36, lbl = E(stTitle(s));
     if(s.sp && done){
       /* 2차 베타처럼 끝낸 스페셜도 일반 단계와 같은 회차 색(구리·은·금)과 체크로 표시 */
@@ -417,7 +419,7 @@ function mapView(){
         if(window.TONGHAP_UNI && TONGHAP_UNI.ring) nodes += TONGHAP_UNI.ring('g' + Math.floor((+s.id || 0) / 1000), _spN, Math.min(_spN, tierOf(s.id)), p.x - 36, p.y - 33, 72, 66, 'v');
         nodes += '<span class="sk-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningBoltSVG() + '</span>';
       }
-      nodes += '<a class="sk-node-coin' + (now && open ? ' sk-now-btn' : '') + '" data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + lbl + '" style="position:absolute;left:' + (p.x - 36) + 'px;top:' + (p.y - 33) + 'px;width:72px;height:66px;border-radius:50%;background:' + spB[0] + ';box-shadow:0 7px 0 ' + spB[1] + ';display:flex;align-items:center;justify-content:center;color:' + spB[2] + ';cursor:pointer' + (now && open ? ';z-index:3' : '') + '">' + spIc(s.sp) + '</a>';
+      nodes += '<a class="sk-node-coin' + (now && open ? ' sk-now-btn' : '') + '" ' + ((!open && !soon && window.KGTicket && KGTicket.isCourseStage(s.id)) ? ('data-sk="tk-use" data-id="' + s.id + '" data-name="' + E(stTitle(s)) + '" data-why="앞 칸을 통과하면 열려요"') : ('data-act="open-stage" data-id="' + s.id + '"')) + ' role="button" tabindex="0" aria-label="' + lbl + '" style="position:absolute;left:' + (p.x - 36) + 'px;top:' + (p.y - 33) + 'px;width:72px;height:66px;border-radius:50%;background:' + spB[0] + ';box-shadow:0 7px 0 ' + spB[1] + ';display:flex;align-items:center;justify-content:center;color:' + spB[2] + ';cursor:pointer' + (now && open ? ';z-index:3' : '') + '">' + spIc(s.sp) + '</a>';
       nodes += '<span style="position:absolute;left:' + (p.x - 46) + 'px;width:92px;text-align:center;top:' + (p.y + 41) + 'px"><span style="font-size:12px;font-weight:700;color:#4B3BC9;background:#EEEBFF;border-radius:99px;padding:3px 9px;white-space:nowrap">' + E(spLabel(s.sp)) + ' 스페셜</span></span>';
     } else if(done){
       var tno = tierOf(s.id), rMax = roundsOfStage(s).length, TC = tno >= 3 ? ['#FFC531', '#E0A100'] : tno === 2 ? ['#C3CAD6', '#959DAE'] : ['#E59A5C', '#B96F33']; TC = thuDoneCol('g' + Math.floor((+s.id || 0) / 1000)) || TC; /* v1.101 */
@@ -676,7 +678,7 @@ var PAST = [['#DFF3E7', '#8FD3AE'], ['#DEEFFF', '#8EC0EE'], ['#EEE4FA', '#BFA4EC
 var CARDBTN = 'min-width:64px;height:auto;min-height:52px;max-width:100%;padding:8px 16px;border-radius:16px;font:inherit;font-size:19px;font-weight:700;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;text-align:center;';
 /* v1.115 (Nam 12-30): 틀린 뜻풀이로 나온 뜻이 원래 어느 낱말의 뜻인지 찾는다(7·8·9 어휘 문제 자료 전체에서). */
 var _kgMO = null, _kgMOn = -1;
-function kgMNorm(t){ return String(t || '').replace(/\[\[|\]\]/g, '').replace(/\(예[:：][^)]*\)/g, '').replace(/[\s.,·'"‘’“”…]/g, ''); }
+function kgMNorm(t){ return String(t || '').replace(/\[\[|\]\]/g, '').replace(/<[^>]*>/g, '').replace(/\(예[:：][^)]*\)/g, '').replace(/[\s.,·'"‘’“”…]/g, ''); }
 function kgMOIndex(){
   var P = window.KGV2_PACK || {}, keys = Object.keys(P), n = 0;
   keys.forEach(function(k){ n += (P[k] || []).length; });
@@ -2171,8 +2173,8 @@ window.KGSkin = { goTab: goTab, topicGo: topicGo, tabsHTML: tabs, meImg: functio
     /* Never leave broken single ')' or punctuation-only lines */
     if(!s || !/[가-힣A-Za-z0-9]/.test(s)) return { short: '', long: false };
     try{ /* v1.115: 손으로 줄인 요약이 있으면 그것을 씀(잘림 없이) */
-      var _c = s.indexOf(':'), _hd = _c > 0 ? s.slice(0, _c).trim() : '', _k = _hd.replace(/\(.*$/, '').trim(), _V = window.KG_VSHORT || {};
-      if(s.length > 100 && _k && _V[_k]) return { short: _hd + ': ' + _V[_k], long: true };
+      var _c = s.indexOf(':'), _hd = _c > 0 ? s.slice(0, _c).trim() : '', _k = kgMNorm(_hd.replace(/\(.*$/, '').trim()) + '|' + kgMNorm(s.slice(_c + 1)).slice(0, 12), _V = window.KG_VSHORT || {};
+      if(s.length > 100 && _hd && _V[_k]) return { short: _hd + ': ' + _V[_k], long: true }; /* v1.116: 소리만 같은 낱말 구분 */
     }catch(e){}
     if(s.length <= 120) return { short: s, long: false };
     var parts = s.split(/[:：]/);
@@ -2192,13 +2194,21 @@ window.KGSkin = { goTab: goTab, topicGo: topicGo, tabsHTML: tabs, meImg: functio
       var inner = sm.long
         ? '<span class="skx-short">' + esc2(sm.short) + '</span><span class="skx-full">' + esc2(full) + '</span>'
         : esc2(full);
-      rows.push('<li class="skx-row ' + (hit ? 'ok' : 'no') + '" data-skx-toggle="1" role="button" tabindex="0" aria-expanded="false" style="animation-delay:' + (0.06 + j * 0.04).toFixed(2) + 's"><span class="skx-mk" aria-hidden="true">' + (hit ? '✓' : '✕') + '</span><span class="skx-tx">' + inner + '</span><span class="skx-sr">' + (hit ? ' 맞힘' : ' 틀림') + '</span></li>');
+      rows.push('<li class="skx-row ' + (hit ? 'ok' : 'no') + '"' + (sm.long ? ' data-skx-toggle="1" role="button" tabindex="0" aria-expanded="false"' : '') + ' style="animation-delay:' + (0.06 + j * 0.04).toFixed(2) + 's"><span class="skx-mk" aria-hidden="true">' + (hit ? '✓' : '✕') + '</span><span class="skx-tx">' + inner + '</span><span class="skx-sr">' + (hit ? ' 맞힘' : ' 틀림') + '</span></li>');
     }
     return { n: n, ok: ok, html: '<ul class="skx-list" aria-label="회차 전체 핵심 정리">' + rows.join('') + '</ul>' };
   }
   document.addEventListener('click', function(ev){
     var row = ev.target && ev.target.closest ? ev.target.closest('.skx-row[data-skx-toggle]') : null;
     if(!row) return;
+    var open = row.classList.toggle('is-open');
+    row.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.addEventListener('keydown', function(ev){ /* v1.116: Enter·Space로도 펼치기 */
+    if(ev.key !== 'Enter' && ev.key !== ' ') return;
+    var row = ev.target && ev.target.closest ? ev.target.closest('.skx-row[data-skx-toggle]') : null;
+    if(!row) return;
+    ev.preventDefault();
     var open = row.classList.toggle('is-open');
     row.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
@@ -2750,6 +2760,7 @@ if(__skDrawOrigFX2){
           }
         }catch(e){}
       });
+      try{ if(window.KGTicket && KGTicket.forget) KGTicket.forget(ids); }catch(e){} /* v1.116: 그 과목에서 티켓으로 연 칸도 다시 잠금 */
       // ssot1: 실제 진행 기록(단계 별·회차 최고 점수·모의테스트·문항 이력)도 지운다
       var rm = [];
       for(var ri = 0; ri < localStorage.length; ri++){

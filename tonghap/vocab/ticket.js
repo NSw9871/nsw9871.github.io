@@ -49,6 +49,10 @@
     setTimeout(function(){ say((g === 5 ? '티켓 1장을 받았어요' : '티켓 1/5장을 받았어요') + ' · 지금 ' + plain(v.f)); }, 900);
     return g;
   }
+  function forget(ids){ /* ids: {단계id:true} — 과목 초기화 때 그 과목의 연 칸을 지움 */
+    var v = read(), n = v.open.length; v.open = v.open.filter(function(x){ return !ids[x]; });
+    if(v.open.length !== n) write(v);
+  }
   function spend(id){
     var v = read(); id = String(id);
     if(v.f < 5 || v.open.indexOf(id) >= 0) return false;
@@ -88,5 +92,5 @@
     modal('<div class="tk-big">' + svg(64) + '</div><h2>티켓 1장으로 열까요?</h2><p><b>' + E(name) + '</b> 칸이 열려요. 다음 칸은 이 칸을 통과하면 열려요.</p><p class="tk-sub">지금 ' + E(plain(f)) + ' → 쓰고 나면 ' + E(plain(f - 5)) + '</p><div class="tk-row"><button type="button" class="tk-b" data-tk="no">그만두기</button><button type="button" class="tk-b tk-b-pri" data-tk="yes" data-id="' + E(id) + '">티켓으로 열기</button></div>');
   }
   document.addEventListener('keydown', function(e){ if(box && e.key === 'Escape') close(); });
-  window.KGTicket = { isCourse: isCourse, isCourseStage: isCourseStage, fifths: fifths, opened: opened, award: award, spend: spend, pillHTML: pillHTML, info: info, ask: ask, plain: plain, svg: svg };
+  window.KGTicket = { isCourse: isCourse, isCourseStage: isCourseStage, fifths: fifths, opened: opened, award: award, spend: spend, forget: forget, pillHTML: pillHTML, info: info, ask: ask, plain: plain, svg: svg };
 })();
