@@ -469,7 +469,7 @@ function quizView(){
       var st = 'border:2.5px solid #E8E9F0;background:#fff;box-shadow:0 5px 0 #E8E9F0;color:#1E2030';
       if(last){ if(o[0] === !!it.a) st = 'border:2.5px solid #18B47B;background:#EBF9F3;box-shadow:0 5px 0 #18B47B;color:#0B7A51'; else if(picked === o[0]) st = 'border:2.5px solid #F08A24;background:#FFF5E6;box-shadow:0 5px 0 #F08A24;color:#B45309'; }
       else if(SK.sel === o[4]) st = 'border:2.5px solid #6B5BEF;background:#F4F2FF;box-shadow:0 5px 0 #6B5BEF;color:#3B2DB8';
-      return '<button type="button" data-sk="sel" data-i="' + o[4] + '"' + (last ? ' disabled' : '') + ' aria-pressed="' + (SK.sel === o[4]) + '" style="position:relative;height:140px;border-radius:26px;' + st + ';font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><span class="sk-key" style="position:absolute;left:12px;top:12px">' + o[1] + '</span>' + IC(o[2]) + '<b style="font-size:16px">' + o[3] + '</b>' + (last ? oxBadge(o[0] === !!it.a, picked === o[0]) : '') + '</button>';
+      return '<button type="button" data-sk="sel" data-i="' + o[4] + '"' + (last ? ' disabled' : '') + ' aria-pressed="' + (SK.sel === o[4]) + '" class="sk-oxbtn" style="position:relative;height:88px;border-radius:22px;' + st + ';font:inherit;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px"><span class="sk-key" style="position:absolute;left:10px;top:8px">' + o[1] + '</span>' + IC(o[2]) + '<b style="font-size:16px">' + o[3] + '</b>' + (last ? oxBadge(o[0] === !!it.a, picked === o[0]) : '') + '</button>';
     }).join('') + '</div>' + foot('확인', SK.sel !== null, 'data-act="ox" data-v="' + (SK.sel || '') + '"');
   }
   else if(tp === 'blank'){

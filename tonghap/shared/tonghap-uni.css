@@ -102,3 +102,9 @@ html[data-calm] .thu-ring{animation:none;transform:perspective(260px) rotateX(40
 .kgh-mapwrap .kgh-node.is-now{text-shadow:0 2px 0 rgba(43,46,64,.25)}
 /* v1.112: 문법 길에서는 길 화면 상자가 overflow:hidden이라 맨 위 과목 줄이 따라오지 않았음 (어휘·한자만 됐음) */
 #sk .sk-ph:has(> .sk-map-topbar){overflow:visible!important;overflow-x:clip!important}
+/* v1.113: O/X 보기를 가로로 긴 단추로 (Nam: 정사각형이면 휴대폰에서 잘려 스크롤됨). 높이 140 → 88, 그림은 왼쪽·글자는 오른쪽 */
+#sk .sk-oxbtn svg{width:40px!important;height:40px!important;flex:none}
+#sk .sk-oxbtn b{font-size:17px!important}
+#sk .sk-oxbtn > span[style*="right:10px"]{top:-11px!important;right:10px!important}
+/* 아래 시간 막대 높이만큼의 여백은 TONGHAP_UNI.quizFit()이 맞추므로, O/X 밑에 따로 붙던 빈 칸(168~176px)은 뺀다 */
+#sk .sk-ox-spacer{display:none!important}
