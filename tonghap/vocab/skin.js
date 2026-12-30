@@ -403,12 +403,19 @@ function mapView(){
     if(s.sp && done){
       /* 2차 베타처럼 끝낸 스페셜도 일반 단계와 같은 회차 색(구리·은·금)과 체크로 표시 */
       var tS = tierOf(s.id), rS = roundsOfStage(s).length, TS = tS >= 3 ? ['#FFC531', '#E0A100'] : tS === 2 ? ['#C3CAD6', '#959DAE'] : ['#E59A5C', '#B96F33']; TS = thuDoneCol('g' + Math.floor((+s.id || 0) / 1000)) || TS; /* v1.101 */
-      nodes += '<a class="sk-node-coin" data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + lbl + ' 완료 · ' + tS + '/' + rS + '회차" style="position:absolute;left:' + (p.x - 38) + 'px;top:' + (p.y - 35) + 'px;width:72px;height:66px;border-radius:50%;background:' + TS[0] + ';box-shadow:0 7px 0 ' + TS[1] + ';display:flex;align-items:center;justify-content:center;cursor:pointer">' + IC(49) + '</a>';
+      nodes += '<a class="sk-node-coin" data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + lbl + ' 완료 · ' + tS + '/' + rS + '회차" style="position:absolute;left:' + (p.x - 36) + 'px;top:' + (p.y - 33) + 'px;width:72px;height:66px;border-radius:50%;background:' + TS[0] + ';box-shadow:0 7px 0 ' + TS[1] + ';display:flex;align-items:center;justify-content:center;cursor:pointer">' + IC(49) + '</a>';
       nodes += '<span aria-hidden="true" style="position:absolute;left:' + (p.x - 60) + 'px;width:120px;text-align:center;top:' + (p.y + 43) + 'px"><span style="font-size:12px;font-weight:700;color:#7A5A00;background:#FFF1C7;border-radius:99px;padding:3px 9px;white-space:nowrap">' + E(spLabel(s.sp)) + ' 스페셜 · ' + tS + '/' + rS + '회차</span></span>';
     } else if(s.sp){
       /* v1.101: 대화·독서 같은 스페셜 단추도 다른 단계처럼 원형 기둥 (Nam) */
-      var spB = open ? ['#8E7FF5', '#6B5BEF', '#FFFFFF'] : ['#E4E5EE', '#CFD1DD', '#9EA2B3'];
-      nodes += '<a class="sk-node-coin" data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + lbl + '" style="position:absolute;left:' + (p.x - 36) + 'px;top:' + (p.y - 33) + 'px;width:72px;height:66px;border-radius:50%;background:' + spB[0] + ';box-shadow:0 7px 0 ' + spB[1] + ';display:flex;align-items:center;justify-content:center;color:' + spB[2] + ';cursor:pointer">' + spIc(s.sp) + '</a>';
+      /* v1.112: 열린 스페셜 단추도 과목 색, 지금 단계면 다른 단추처럼 고리·번개를 두르고 크게 */
+      var _spC = thuDoneCol('g' + Math.floor((+s.id || 0) / 1000)) || ['#8E7FF5', '#6B5BEF'];
+      var spB = open ? [_spC[0], _spC[1], '#FFFFFF'] : ['#E4E5EE', '#CFD1DD', '#9EA2B3'];
+      if(now && open){
+        var _spN = roundsOfStage(s).length || 1;
+        if(window.TONGHAP_UNI && TONGHAP_UNI.ring) nodes += TONGHAP_UNI.ring('g' + Math.floor((+s.id || 0) / 1000), _spN, Math.min(_spN, tierOf(s.id)), p.x - 36, p.y - 33, 72, 66, 'v');
+        nodes += '<span class="sk-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningBoltSVG() + '</span>';
+      }
+      nodes += '<a class="sk-node-coin' + (now && open ? ' sk-now-btn' : '') + '" data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + lbl + '" style="position:absolute;left:' + (p.x - 36) + 'px;top:' + (p.y - 33) + 'px;width:72px;height:66px;border-radius:50%;background:' + spB[0] + ';box-shadow:0 7px 0 ' + spB[1] + ';display:flex;align-items:center;justify-content:center;color:' + spB[2] + ';cursor:pointer' + (now && open ? ';z-index:3' : '') + '">' + spIc(s.sp) + '</a>';
       nodes += '<span style="position:absolute;left:' + (p.x - 46) + 'px;width:92px;text-align:center;top:' + (p.y + 41) + 'px"><span style="font-size:12px;font-weight:700;color:#4B3BC9;background:#EEEBFF;border-radius:99px;padding:3px 9px;white-space:nowrap">' + E(spLabel(s.sp)) + ' 스페셜</span></span>';
     } else if(done){
       var tno = tierOf(s.id), rMax = roundsOfStage(s).length, TC = tno >= 3 ? ['#FFC531', '#E0A100'] : tno === 2 ? ['#C3CAD6', '#959DAE'] : ['#E59A5C', '#B96F33']; TC = thuDoneCol('g' + Math.floor((+s.id || 0) / 1000)) || TC; /* v1.101 */
