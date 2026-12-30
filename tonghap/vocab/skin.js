@@ -674,6 +674,34 @@ function answerFoot(){ return foot('확인', SK.sel !== null, 'data-act="answer"
 var BUB = { mc: '알맞은 답을 고르세요.', ox: '맞으면 O, 틀리면 X를 고르세요.', stack: '카드를 한 장씩 넘기며 뜻풀이가 맞는지 고르세요.' };
 var PAST = [['#DFF3E7', '#8FD3AE'], ['#DEEFFF', '#8EC0EE'], ['#EEE4FA', '#BFA4EC'], ['#FCE7EA', '#EDA6B0'], ['#FFF1CC', '#EFCB6A'], ['#FCE9D8', '#EDB27C']];
 var CARDBTN = 'min-width:64px;height:auto;min-height:52px;max-width:100%;padding:8px 16px;border-radius:16px;font:inherit;font-size:19px;font-weight:700;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;text-align:center;';
+/* v1.115 (Nam 12-30): 틀린 뜻풀이로 나온 뜻이 원래 어느 낱말의 뜻인지 찾는다(7·8·9 어휘 문제 자료 전체에서). */
+var _kgMO = null, _kgMOn = -1;
+function kgMNorm(t){ return String(t || '').replace(/\[\[|\]\]/g, '').replace(/\(예[:：][^)]*\)/g, '').replace(/[\s.,·'"‘’“”…]/g, ''); }
+function kgMOIndex(){
+  var P = window.KGV2_PACK || {}, keys = Object.keys(P), n = 0;
+  keys.forEach(function(k){ n += (P[k] || []).length; });
+  if(_kgMO && n === _kgMOn) return _kgMO;
+  _kgMO = {}; _kgMOn = n;
+  function add(w, m){ w = String(w || '').trim(); var k = kgMNorm(m); if(!w || k.length < 4) return; if(!_kgMO[k]) _kgMO[k] = w; var f = String(m).split(/(?<=[다음함것말임됨람])\.\s/)[0]; var kf = kgMNorm(f); if(kf.length >= 6 && !_kgMO[kf]) _kgMO[kf] = w; }
+  function fromExp(e){ var x = String(e || '').replace(/^.*?(?:실제|바른)\s*뜻\s*[—–\-:]\s*/, ''); x = x.replace(/\(제시된[^)]*\)/g, ''); var c = x.indexOf(':'); if(c > 0 && c < 60) add(x.slice(0, c), x.slice(c + 1)); }
+  keys.forEach(function(k){ (P[k] || []).forEach(function(st){ (st.items || []).forEach(function(it){
+    try{
+      if(it.exp) fromExp(it.exp);
+      (it.pairs || []).forEach(function(pr){ add(plain(pr[0]), plain(pr[1])); });
+      (it.cards || []).forEach(function(cd){ if(cd && typeof cd === 'object'){ if(cd.pos === '맞아요') add(cd.word, cd.ex); if(cd.exp) fromExp(cd.exp); } });
+    }catch(e){}
+  }); }); });
+  return _kgMO;
+}
+function kgMeanOwner(meaning, word){
+  var k = kgMNorm(meaning); if(k.length < 4) return '';
+  var me = kgMNorm(word), V = window.KG_VOWNER || {};
+  if(V[k] && kgMNorm(V[k]) !== me) return V[k];
+  var I = kgMOIndex(), w = I[k];
+  if(!w && k.length >= 8){ for(var key in I){ if(key.length >= 8 && (key.indexOf(k) === 0 || k.indexOf(key) === 0)){ w = I[key]; break; } } }
+  if(!w || kgMNorm(w) === me) return '';
+  return w;
+}
 function cleanRealExp(raw, word){
   var s = String(raw == null ? '' : raw).replace(/^틀린\s*뜻풀이입니다\.?\s*/, '').replace(/^맞는\s*뜻풀이입니다\.?\s*/, '').trim();
   if(!s) return '';
@@ -741,7 +769,7 @@ function quizView(){
       var st = 'border:2.5px solid #E8E9F0;background:#fff;box-shadow:0 5px 0 #E8E9F0;color:#1E2030';
       if(_oxRo){ if(o[0] === !!it.a) st = 'border:2.5px solid #18B47B;background:#EBF9F3;box-shadow:0 5px 0 #18B47B;color:#0B7A51'; else if(picked === o[0]) st = 'border:2.5px solid #F08A24;background:#FFF5E6;box-shadow:0 5px 0 #F08A24;color:#B45309'; }
       else if(SK.sel === o[4]) st = 'border:2.5px solid #6B5BEF;background:#F4F2FF;box-shadow:0 5px 0 #6B5BEF;color:#3B2DB8';
-      return '<button type="button" data-sk="sel" data-i="' + o[4] + '"' + (_oxRo ? ' disabled' : '') + ' aria-pressed="' + (SK.sel === o[4]) + '" class="sk-oxbtn" style="position:relative;height:88px;border-radius:22px;' + st + ';font:inherit;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px"><span class="sk-key" style="position:absolute;left:10px;top:8px">' + o[1] + '</span>' + IC(o[2]) + '<b style="font-size:16px">' + o[3] + '</b>' + (_oxRo ? oxBadge(o[0] === !!it.a, picked === o[0]) : '') + '</button>';
+      return '<button type="button" data-sk="sel" data-i="' + o[4] + '"' + (_oxRo ? ' disabled' : '') + ' aria-pressed="' + (SK.sel === o[4]) + '" class="sk-oxbtn" style="position:relative;height:88px;border-radius:22px;' + st + ';font:inherit;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px">' + IC(o[2]) + '<b style="font-size:16px">' + o[3] + '</b>' + (_oxRo ? oxBadge(o[0] === !!it.a, picked === o[0]) : '') + '</button>';
     }).join('') + '</div><div class="sk-ox-spacer" style="height:calc(168px + env(safe-area-inset-bottom))"></div>' + foot('확인', SK.sel !== null, 'data-act="ox" data-v="' + (SK.sel || '') + '"');
   }
   else if(tp === 'blank'){
@@ -781,13 +809,15 @@ function quizView(){
       return '<button type="button" class="sk-o-chip' + (last && bg === '#F08A24' ? ' sk-no' : '') + '" data-tp="' + p + '"' + (last ? ' disabled' : ' data-act="oplace" data-p="' + p + '"') + ' style="display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;box-sizing:border-box;min-width:58px;min-height:48px;height:auto;max-width:100%;padding:10px 14px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;text-align:center;border:0;border-radius:14px;background:' + bg + ';color:#fff;font:inherit;font-size:18px;font-weight:700;box-shadow:0 3px 0 ' + sh + '">' + E(it.cards[ci]) + '</button>';
     }).join('');
     for(var e = d3.placed.length; e < it.answer.length; e++) tray += '<span class="sk-o-slot" style="display:inline-block;align-self:flex-start;box-sizing:border-box;width:58px;height:48px;border-radius:14px;border:2px dashed #C9C2F7;background:#F8F7FF"></span>';
-    h += bubble(it.q) + card((it.cond ? '<p class="sk-lbl" style="display:flex;justify-content:space-between"><span>조건</span><span>' + run.draft.placed.length + ' / ' + it.answer.length + '</span></p><p style="margin-top:6px;font-size:15px;font-weight:700;color:#3B2DB8;background:#F4F2FF;border-radius:12px;padding:10px 12px">' + E(it.cond) + hanjaSubHTML(it.cond, isHanjaReadSpoiler(it)) + '</p>' : '') + '<div class="sk-tray" style="display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:8px;margin-top:' + (it.cond ? 16 : 0) + 'px;padding:14px 0 16px;border-bottom:2px solid #ECEDF3;min-height:80px">' + tray + '</div>', 'padding:18px');
+    var _cDup = !!(it.cond && /의 바른 풀이 순서$/.test(String(it.cond)) && plain(it.q).indexOf(String(it.cond).replace(/의 바른 풀이 순서$/, '').replace(/\(.*$/, '').trim()) >= 0); /* v1.115: 위 문제와 같은 말이면 조건 상자 생략 */
+    if(_cDup) h += bubble(it.q) + card('<p class="sk-lbl" style="display:flex;justify-content:flex-end"><span>' + run.draft.placed.length + ' / ' + it.answer.length + '</span></p><div class="sk-tray" style="display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:8px;margin-top:4px;padding:10px 0 16px;border-bottom:2px solid #ECEDF3;min-height:80px">' + tray + '</div>', 'padding:14px 18px 18px');
+    else h += bubble(it.q) + card((it.cond ? '<p class="sk-lbl" style="display:flex;justify-content:space-between"><span>조건</span><span>' + run.draft.placed.length + ' / ' + it.answer.length + '</span></p><p style="margin-top:6px;font-size:15px;font-weight:700;color:#3B2DB8;background:#F4F2FF;border-radius:12px;padding:10px 12px">' + E(it.cond) + hanjaSubHTML(it.cond, isHanjaReadSpoiler(it)) + '</p>' : '') + '<div class="sk-tray" style="display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:8px;margin-top:' + (it.cond ? 16 : 0) + 'px;padding:14px 0 16px;border-bottom:2px solid #ECEDF3;min-height:80px">' + tray + '</div>', 'padding:18px');
     if(last && !last.correct) h += card('<p class="sk-lbl">정답</p><p style="font-size:17px;font-weight:700;margin-top:4px">' + E(it.answer.map(function(i){ return it.cards[i]; }).join(' ')) + '</p>', 'padding:14px 18px');
     if(!last){
       h += '<div class="sk-chips" style="display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:10px;padding:22px 18px 0">' + d3.pool.map(function(ci){
         return d3.placed.indexOf(ci) >= 0 ? '<button type="button" disabled style="' + CARDBTN + 'background:#ECEDF3;border:2px dashed #CFD1DD;color:transparent">' + E(it.cards[ci]) + '</button>' :
           '<button type="button" class="sk-pr" data-act="ocard" data-i="' + ci + '" style="' + CARDBTN + 'background:#fff;border:2px solid #E3E0F7;box-shadow:0 3px 0 #E3E0F7;color:#1E2030">' + E(it.cards[ci]) + '</button>';
-      }).join('') + '</div><p class="sk-sub" style="padding:16px 20px 0">' + (it.cards.length > it.answer.length ? '남는 카드도 있어요. 조건에 맞는 카드만 고르세요.' : '제시된 카드를 모두 순서대로 놓으세요.') + ' 놓인 카드를 누르면 빠지고, 누른 채로 끌면 자리를 옮겨요.</p>' + (d3.placed.length ? '<div class="sk-oclear-wrap" style="padding:12px 18px 16px"><button type="button" data-act="oclear" class="sk-btn sk-b-gho" style="height:42px;font-size:14px;padding:0 14px">처음부터 다시 놓기</button></div>' : '');
+      }).join('') + '</div><p class="sk-sub" style="padding:16px 20px 0">' + (it.cards.length > it.answer.length ? (_cDup ? '남는 카드도 있어요. 뜻풀이에 맞는 카드만 고르세요.' : '남는 카드도 있어요. 조건에 맞는 카드만 고르세요.') : '제시된 카드를 모두 순서대로 놓으세요.') + ' 놓인 카드를 누르면 빠지고, 누른 채로 끌면 자리를 옮겨요.</p>' + (d3.placed.length ? '<div class="sk-oclear-wrap" style="padding:12px 18px 16px"><button type="button" data-act="oclear" class="sk-btn sk-b-gho" style="height:42px;font-size:14px;padding:0 14px">처음부터 다시 놓기</button></div>' : '');
     }
     h += foot('확인', d3.placed.length === it.answer.length, 'data-act="order-check"');
   }
@@ -836,6 +866,7 @@ function quizView(){
         var realExp = '';
         if(r.pos === '틀려요' || !r.ok){
           var rawE = cleanRealExp(r.exp, r.word);
+          if(rawE && r.pos === '틀려요' && rawE.indexOf('제시된 뜻') < 0){ var _ow = kgMeanOwner(r.ex, r.word); if(_ow) rawE += ' (제시된 뜻 : ' + _ow + ')'; } /* v1.115 */
           if(rawE) realExp = '<div class="sk-real-exp"><b>올바른 뜻 :</b> ' + E(rawE) + '</div>';
         }
         return '<div style="display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:14px;background:' + (r.ok ? '#EBF9F3' : '#FFF5E6') + '"><div style="display:flex;align-items:flex-start;gap:10px">' + CHK(r.ok).replace('margin-left:auto;', '') + '<span style="flex:1;line-height:1.4;font-size:13.5px">' + (stkPh(r) ? Rt(r.ex) : ('<b>' + wHtml + '</b>' + hanjaSubHTML(r.word, false) + (r.ex ? ' · ' + Rt(r.ex) : ''))) + '</span><span style="display:flex;flex-direction:column;align-items:flex-end;flex:none;gap:2px"><b class="sk-sum-ans">' + (r.pos === '맞아요' ? '<span class="sk-ox-mark is-o" aria-label="맞아요">O</span>' : r.pos === '틀려요' ? '<span class="sk-ox-mark is-x" aria-label="틀려요">X</span>' : E(r.pos)) + '</b>' + (r.ok ? '' : '<span class="sk-sub" style="font-size:12px;color:#B45309">내 답 ' + (r.mine === '맞아요' ? '<span class="sk-ox-mark is-o is-sm" aria-label="맞아요">O</span>' : r.mine === '틀려요' ? '<span class="sk-ox-mark is-x is-sm" aria-label="틀려요">X</span>' : E(r.mine)) + '</span>') + '</span></div>' + realExp + '</div>';
@@ -1044,6 +1075,10 @@ function expBox(it, col, wFeedback){
   } else {
     body = (wFeedback ? '<p class="sk-wexp" style="font-size:14px;font-weight:700;color:#B45309;line-height:1.5;margin-top:6px">' + E(wFeedback) + '</p>' : '') +
            (it.exp && (!wFeedback || it.type === 'mc' || it.type === 'book' || it.type === 'dialog') ? '<p class="sk-expb" style="font-size:14.5px;line-height:1.65;margin-top:6px">' + Rt(it.exp) + '</p>' : '');
+    if(it.type === 'ox' && it.a === false && it.exp && String(it.exp).indexOf('제시된') < 0){ /* v1.115: 틀린 뜻이 누구 뜻인지 */
+      var _om = plain(it.q).match(/의 뜻은 ['‘](.+)['’]\s*(?:이다|이에요|입니다)\.?\s*$/), _ow2 = _om ? kgMeanOwner(_om[1], it.base || '') : '';
+      if(_ow2) body += '<p class="sk-sub" style="font-size:13.5px;line-height:1.55;margin-top:6px">문제에 나온 뜻은 ‘' + E(_ow2) + '’의 뜻이에요.</p>';
+    }
   }
   return '<div style="margin-top:14px;background:#fff;border-radius:18px;padding:14px 16px"><p style="font-size:13px;font-weight:900;color:' + col + '">해설' + (it.base ? ' · ' + E(it.base) : '') + '</p>' + body + '</div>';
 }
@@ -2135,6 +2170,10 @@ window.KGSkin = { goTab: goTab, topicGo: topicGo, tabsHTML: tabs, meImg: functio
     var s = String(txt || '').replace(/\s+/g, ' ').trim();
     /* Never leave broken single ')' or punctuation-only lines */
     if(!s || !/[가-힣A-Za-z0-9]/.test(s)) return { short: '', long: false };
+    try{ /* v1.115: 손으로 줄인 요약이 있으면 그것을 씀(잘림 없이) */
+      var _c = s.indexOf(':'), _hd = _c > 0 ? s.slice(0, _c).trim() : '', _k = _hd.replace(/\(.*$/, '').trim(), _V = window.KG_VSHORT || {};
+      if(s.length > 100 && _k && _V[_k]) return { short: _hd + ': ' + _V[_k], long: true };
+    }catch(e){}
     if(s.length <= 120) return { short: s, long: false };
     var parts = s.split(/[:：]/);
     var head = parts.length > 1 ? parts[0].trim() + ': ' : '';
