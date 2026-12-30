@@ -741,3 +741,4 @@ html:not([data-theme="dark"]) .skx-kick{color:#5A4AE0}
    문제 화면(.sk-qtop·고정 단추 막대·채점 시트가 있는 화면)은 그대로 둔다. */
 #sk .sk-ph:has(> .sk-tabs):not(:has(.sk-qtop)):not(:has(.sk-fxb)):not(:has(.sk-fbs)):not(:has(.sk-mypos)){padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 #sk .sk-ph:not(:has(> .sk-tabs)):not(:has(.sk-qtop)):not(:has(.sk-fxb)):not(:has(.sk-fbs)):not(:has(.sk-mypos)){padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}
+#sk .sk-ph:has(.sk-mypos):not(:has(.sk-qtop)):not(:has(.sk-fxb)):not(:has(.sk-fbs)){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important} /* 지도: 내 위치 단추(아래 92px) 위까지만 */
