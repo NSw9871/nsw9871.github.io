@@ -128,7 +128,7 @@ function homeView(){
   h += '<div class="sk-topic-grid">' + COURSES.map(function(t){
     var l = stagesOf(lv, t.id).filter(function(s){ return s.status === 'ready'; }), d = l.filter(function(s){ return isDone(s.id); }).length;
     var ok = l.length > 0;
-    return '<a data-sk="topic" data-c="' + t.id + '" role="button" tabindex="0" class="sk-card sk-topic-card' + (ok ? '' : ' is-off') + (t.id === c ? ' is-on' : '') + '"><span class="sk-topic-ic" style="background:' + t.c + '">' + E(t.icon) + '</span><span class="sk-topic-nm">' + E(cName(t.id)) + '</span><span class="sk-topic-ct">' + (ok ? d + '/' + l.length + '단계' : '준비 중') + '</span></a>';
+    return '<a data-sk="topic" data-c="' + t.id + '" role="button" tabindex="0" class="sk-card sk-topic-card' + (ok ? '' : ' is-off') + (t.id === c && (!window.TONGHAP_UNI || !TONGHAP_UNI.last || TONGHAP_UNI.last() === t.id) ? ' is-on' : '') /* v1.119: 홈에서 고른 과목 하나만 표시 */ + '"><span class="sk-topic-ic" style="background:' + t.c + '">' + E(t.icon) + '</span><span class="sk-topic-nm">' + E(cName(t.id)) + '</span><span class="sk-topic-ct">' + (ok ? d + '/' + l.length + '단계' : '준비 중') + '</span></a>';
   }).join('') + '</div>';
   h += TONGHAP_UNI.homeExtra();
   var qd = questDone();

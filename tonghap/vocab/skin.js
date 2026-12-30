@@ -38,7 +38,7 @@ function course(){ try{ return courseNow(); }catch(e){ return 'g9'; } }
 function cInfo(id){ return courseInfo(id); }
 function cName(id){ return String(cInfo(id).name).replace('·바른 문장', ''); }
 function stTopicOf(m){ return m.topic === 'special' ? (m.slotTopic || 'g7') : m.topic; }
-function stLabel(m){ return levelInfo(m.level).name + ' ' + m.order + '단계'; }
+function stLabel(m){ if(m && m.hoe) return m.hoe + '-' + (m.part || 1) + '회'; return levelInfo(m.level).name + ' ' + m.order + '단계'; } /* v1.123: 교재 회-묶음 */
 function stTitle(m){ return specialTitle(m); }
 function spsAfter(m, c){
   return (MF.stages || []).filter(function(x){ return x.topic === 'special' && x.slotTopic === c && x.afterStageId === m.id && stageCountMeta(x).total > 0; })
@@ -93,18 +93,21 @@ function chip(icon, txt){ return '<span class="sk-card" style="display:flex;alig
 function diaChip(){ try{ var n = KGShop.sync().dia; return '<button type="button" data-sk="shop-char" class="sk-card sk-diachip" aria-label="다이아 ' + n + '개, 상점 열기" style="display:flex;align-items:center;gap:4px;height:36px;padding:0 10px;border-radius:12px;font-weight:700;font-size:14px;white-space:nowrap"><span aria-hidden="true">💎</span>' + n.toLocaleString('ko-KR') + '</button>'; }catch(e){ return ''; } }
 function grip(){ return '<span style="display:block;margin:0 auto;width:44px;height:5px;border-radius:99px;background:#DCDDE6"></span>'; }
 /* v1.118 (Nam): 7·8·9 어휘 길 단추 윗면에 교재 회 숫자만 */
-function qNo(s){ try{ return (window.KGTicket && KGTicket.isCourseStage && KGTicket.isCourseStage(s.id) && !s.sp && s.order) ? +s.order : 0; }catch(e){ return 0; } }
-function qNoHTML(n, sh){ return '<b class="sk-qno" style="text-shadow:0 2px 0 ' + sh + '">' + n + '</b>'; }
+/* v1.123 (Nam): 숫자는 순서가 아니라 원 교재의 회. 1회의 첫 퀴즈는 1-1(앞 숫자 크게, 뒤 숫자 작게) */
+function qNo(s){ try{ return (window.KGTicket && KGTicket.isCourseStage && KGTicket.isCourseStage(s.id) && !s.sp && (s.hoe || s.order)) ? +(s.hoe || s.order) : 0; }catch(e){ return 0; } }
+function qNoHTML(s, sh){ var r = qNo(s); return '<b class="sk-qno" style="text-shadow:0 2px 0 ' + sh + '">' + r + (s.hoe ? '<small class="sk-qno-k">-' + (s.part || 1) + '</small>' : '') + '</b>'; }
 var QLOCK = '<svg class="sk-qno-lk" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 /* v1.118 (Nam): 맨 위 '회' 단추 — 회 목록을 스크롤해 고르면 길이 그 자리로 간다(잠금은 그대로) */
 function roundSheet(){
   var c = course(), list = pathOf(1, c).filter(function(st){ return !st.sp && qNo(st); });
   var h = '<div class="sk-sheetbg" data-sk="close"></div><section class="sk-sheet sk-rsheet" role="dialog" aria-modal="true" aria-label="교재 회 골라 가기">' + grip();
   h += '<h1 style="font-size:20px;font-weight:900;margin-top:14px">몇 회로 갈까요?</h1><p class="sk-sub" style="margin-top:4px">고르면 길에서 그 회 단추로 가요.</p><div class="sk-rs-list" role="list" style="margin-top:12px">';
-  var nowId = SK.roundNow || '';
-  list.forEach(function(st){
-    var dn = isDone(st.id), cur = String(st.id) === String(nowId);
-    h += '<button type="button" role="listitem" data-sk="round-go" data-id="' + st.id + '" class="sk-rs-row' + (cur ? ' is-cur' : '') + '"><span class="sk-rs-no' + (dn ? ' is-done' : '') + '">' + qNo(st) + '</span><span class="sk-rs-tx"><b>' + qNo(st) + '회' + (cur ? ' · 지금' : dn ? ' · 완료' : '') + '</b><i>' + E(st.sub || '') + '</i></span></button>';
+  var nowId = SK.roundNow || '', byR = {}, rs = [];
+  list.forEach(function(st){ var r = qNo(st); if(!byR[r]){ byR[r] = []; rs.push(r); } byR[r].push(st); });
+  rs.forEach(function(r){
+    var g = byR[r], dn = g.every(function(st){ return isDone(st.id); }), cur = g.some(function(st){ return String(st.id) === String(nowId); });
+    var nd = g.filter(function(st){ return isDone(st.id); }).length;
+    h += '<button type="button" role="listitem" data-sk="round-go" data-id="' + g[0].id + '" class="sk-rs-row' + (cur ? ' is-cur' : '') + '"><span class="sk-rs-no' + (dn ? ' is-done' : '') + '">' + r + '</span><span class="sk-rs-tx"><b>' + r + '회' + (cur ? ' · 지금' : dn ? ' · 완료' : '') + '</b><i>퀴즈 ' + g.length + '개' + (nd && !dn ? ' 중 ' + nd + '개 끝' : '') + ' · ' + E(g[0].sub || '') + '</i></span></button>';
   });
   return h + '</div></section>';
 }
@@ -396,7 +399,7 @@ function mapView(){
       nodes += '<span style="position:absolute;left:' + (p.x - 46) + 'px;width:92px;text-align:center;top:' + (p.y + 41) + 'px"><span style="font-size:12px;font-weight:700;color:#4B3BC9;background:#EEEBFF;border-radius:99px;padding:3px 9px;white-space:nowrap">' + E(spLabel(s.sp)) + ' 스페셜</span></span>';
     } else if(done){
       var tno = tierOf(s.id), rMax = roundsOfStage(s).length, TC = tno >= 3 ? ['#FFC531', '#E0A100'] : tno === 2 ? ['#C3CAD6', '#959DAE'] : ['#E59A5C', '#B96F33']; TC = thuDoneCol('g' + Math.floor((+s.id || 0) / 1000)) || TC; /* v1.101 */
-      nodes += '<a data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + s.order + '단계 ' + lbl + ' 완료 · ' + tno + '/' + rMax + '회차" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:' + TC[0] + ';box-shadow:0 7px 0 ' + TC[1] + ';display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff">' + (qNo(s) ? qNoHTML(qNo(s), TC[1]) : IC(49)) + '</a>';
+      nodes += '<a data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + (s.hoe ? s.hoe + '-' + (s.part || 1) + '회 ' : s.order + '단계 ') + lbl + ' 완료 · ' + tno + '/' + rMax + '회차" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:' + TC[0] + ';box-shadow:0 7px 0 ' + TC[1] + ';display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff">' + (qNo(s) ? qNoHTML(s, TC[1]) : IC(49)) + '</a>';
     } else if(now || open){
       var _NC = thuDoneCol('g' + Math.floor((+s.id || 0) / 1000)) || ['#6B5BEF', '#4F3FD0']; /* v1.110 */
       if(now){
@@ -405,12 +408,12 @@ function mapView(){
         nodes += (window.TONGHAP_UNI && TONGHAP_UNI.ring) ? TONGHAP_UNI.ring('g' + Math.floor((+s.id || 0) / 1000), rTotal, rDone, Lx, Tp, 72, 72, 'v') : '<span class="sk-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(rTotal, rDone, '#62B02A') + '</span>'; /* v1.101: 모든 길 같은 테두리 */
         nodes += '<span class="sk-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningBoltSVG() + '</span>';
       }
-      nodes += '<a' + (now ? ' class="sk-now-btn"' : '') + ' data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + s.order + '단계 ' + lbl + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:' + _NC[0] + ';box-shadow:0 7px 0 ' + _NC[1] + ';color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer' + (now ? ';z-index:3' : '') + '">' + (qNo(s) ? qNoHTML(qNo(s), _NC[1]) : IC(50)) + '</a>';
+      nodes += '<a' + (now ? ' class="sk-now-btn"' : '') + ' data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + (s.hoe ? s.hoe + '-' + (s.part || 1) + '회 ' : s.order + '단계 ') + lbl + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:' + _NC[0] + ';box-shadow:0 7px 0 ' + _NC[1] + ';color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer' + (now ? ';z-index:3' : '') + '">' + (qNo(s) ? qNoHTML(s, _NC[1]) : IC(50)) + '</a>';
     } else {
       var lkAttr = chLock ? ('data-sk="chest-lock" data-cid="' + E(chestLockIds[s.id]) + '"') : (lvLock ? ('data-sk="lvl-lock" data-lv="' + s.level + '"') : ('data-act="open-stage" data-id="' + s.id + '"'));
       if(!soon && window.KGTicket && KGTicket.isCourseStage(s.id)) lkAttr = 'data-sk="tk-use" data-id="' + s.id + '" data-name="' + E(s.order + '단계 ' + stTitle(s)) + '" data-why="' + (chLock ? '먼저 위 보물상자를 열어야 해요' : (lvLock ? levelInfo(Math.max(1, s.level - 1)).name + ' 핵심 단계를 80% 이상 끝내면 열려요' : '앞 칸을 통과하면 열려요')) + '"'; /* v1.114 티켓 */
       var lkAria = soon ? ' 준비 중' : (chLock ? ' 보물상자 개봉 후 열림' : (lvLock ? ' 수준 잠김' : ' 잠김'));
-      nodes += '<a ' + lkAttr + ' role="button" tabindex="0" aria-label="' + s.order + '단계 ' + lbl + lkAria + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:#E4E5EE;box-shadow:0 7px 0 #CFD1DD;display:flex;align-items:center;justify-content:center;color:#A3A6B6;cursor:pointer">' + (soon ? '<b style="font-size:13px">준비 중</b>' : qNo(s) ? '<span class="sk-qno-wrap">' + qNoHTML(qNo(s), '#CFD1DD') + QLOCK + '</span>' : IC(52)) + '</a>';
+      nodes += '<a ' + lkAttr + ' role="button" tabindex="0" aria-label="' + (s.hoe ? s.hoe + '-' + (s.part || 1) + '회 ' : s.order + '단계 ') + lbl + lkAria + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:#E4E5EE;box-shadow:0 7px 0 #CFD1DD;display:flex;align-items:center;justify-content:center;color:#A3A6B6;cursor:pointer">' + (soon ? '<b style="font-size:13px">준비 중</b>' : qNo(s) ? '<span class="sk-qno-wrap">' + qNoHTML(s, '#CFD1DD') + QLOCK + '</span>' : IC(52)) + '</a>';
     }
     if(now){
       var fx = p.x < MW / 2 ? Math.min(p.x + 76, MW - 110) : Math.max(p.x - 162, 20);
@@ -546,7 +549,7 @@ function qtop(){
 function heartWait(){ try{ var h = heartsSync(); if(h.free || h.hearts >= HEART_MAX) return ''; return '<span style="font-size:11px;font-weight:700;color:#8F2328;margin-left:2px" title="다음 하트까지">' + fmtMMSS(heartRemainMs()) + '</span>'; }catch(e){ return ''; } }
 function qmeta(){
   var m = stageNow();
-  var _tbRound = (m && m.order) ? ('교재 ' + m.order + '회 · ') : ''; var left = cName(stTopicOf(m)) + ' · ' + _tbRound + stLabel(m) + ' · ' + run.round + '회차';
+  var _tbRound = (m && m.hoe) ? '교재 ' : ''; var left = cName(stTopicOf(m)) + ' · ' + _tbRound + stLabel(m) + ' · ' + run.round + '회차';
   var hits = run.hits || [], dots = '';
   if(run.len <= 20) for(var k = 0; k < run.len; k++){ var hv = hits[k], col = hv === true ? '#18B47B' : hv === false ? '#F08A24' : (k === run.i ? '#6B5BEF' : '#DCDDE6'); dots += '<i style="display:inline-block;width:' + (k === run.i ? 14 : 7) + 'px;height:7px;border-radius:4px;background:' + col + '"></i>'; }
   var stk = run.streak >= 2 ? '<span class="sk-stk" style="flex:none;font-size:12px;font-weight:900;color:#B5530A;background:#FFF1E0;border-radius:10px;padding:2px 8px">' + run.streak + '연속 정답</span>' : '';

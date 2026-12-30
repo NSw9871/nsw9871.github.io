@@ -56,7 +56,13 @@
   var p = new URLSearchParams(location.search), s = p.get('subject') || p.get('grade') || (/^hanja/.test(p.get('mode') || '') ? 'hanja' : ''), o = p.get('open');
   spin(true);
   if (s && /^(pos|morph|syn|phon|word|sent|expr|mk|norm|g7|g8|g9|hanja)$/.test(s)) go({ subject: s });
-  else go({ tab: o === 'league' ? 'league' : o === 'avatar' ? 'me' : 'home' });
+  else if (o) go({ tab: o === 'league' ? 'league' : o === 'avatar' ? 'me' : 'home' });
+  else { /* v1.119 (Nam): 주소에 지정이 없으면 직전에 있던 화면으로 */
+    var sv = null; try { sv = JSON.parse(localStorage.getItem('kg_all_v1.th.screen') || 'null'); } catch (e) {}
+    if (sv && sv.subject && /^(pos|morph|syn|phon|word|sent|expr|mk|norm|g7|g8|g9|hanja)$/.test(sv.subject)) go({ subject: sv.subject });
+    else if (sv && /^(home|games|record|league|me|settings)$/.test(sv.tab || '')) go({ tab: sv.tab });
+    else go({ tab: 'home' });
+  }
   setTimeout(function () { load('grammar'); }, 200);
   setTimeout(function () { load('vocab'); }, 2500); /* 과목을 바꿀 때 기다리지 않게 미리 불러 둔다 */
 })();

@@ -1404,9 +1404,11 @@ html:not([data-theme="dark"]) .skx-kick{color:#5A4AE0}
 
 /* v1.118 (Nam): 7·8·9 어휘 길 단추 윗면의 교재 회 숫자, 맨 위 '회' 단추와 회 목록 */
 #sk .sk-qno{font-size:30px;font-weight:900;line-height:1;letter-spacing:-1px;color:#fff;pointer-events:none;font-variant-numeric:tabular-nums}
-#sk .sk-qno-wrap{display:flex;align-items:center;gap:3px;color:#A3A6B6}
-#sk .sk-qno-wrap .sk-qno{color:#A3A6B6;font-size:26px}
-#sk .sk-qno-lk{flex:none;margin-top:2px}
+#sk .sk-qno-wrap{display:flex;flex-direction:column;align-items:center;gap:1px;color:#A3A6B6;margin-top:4px}
+#sk .sk-qno-wrap .sk-qno{color:#A3A6B6} /* v1.119 (Nam): 잠긴 단추도 숫자 모양은 같고 색만 회색, 자물쇠는 숫자 아래 줄 */
+#sk .sk-qno-lk{flex:none;width:13px;height:13px}
+#sk .sk-qno .sk-qno-k{font-size:15px;font-weight:800;letter-spacing:0;margin-left:1px;vertical-align:baseline;color:inherit} /* v1.123 (Nam): 1-1에서 뒤 숫자는 작게 */
+#sk .sk-rs-no{font-variant-numeric:tabular-nums}
 #sk .sk-qflash{animation:sk-qflash .7s ease-in-out 2}
 @keyframes sk-qflash{0%,100%{filter:none}50%{filter:brightness(1.18) drop-shadow(0 0 10px rgba(107,91,239,.7))}}
 html[data-calm] #sk .sk-qflash{animation:none}
