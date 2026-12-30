@@ -32,6 +32,36 @@
     }
     return '<span class="thu-ring" aria-hidden="true" style="left:' + L + 'px;top:' + T + 'px;width:' + w + 'px;height:' + (h + 7) + 'px;--thu-rd:' + d + '"><svg viewBox="0 0 100 100" preserveAspectRatio="none">' + out + '</svg></span>';
   }
+  /* v1.112: 문제 화면이 아래로 내려간 채 시작되던 문제 (Nam).
+     원인: 문제 화면 아래 여백이 고정된 아래 막대(남은 시간·확인 단추)보다 훨씬 커서(240px) 화면에 다 들어가는 문제도 위아래로 밀렸고,
+     길 맵에서 내려 둔 위치·휴대폰 주소창 움직임에 따라 그만큼 내려간 채 보였다.
+     고침: 아래 여백을 실제 아래 막대 높이에 맞추고, 문제를 처음 그릴 때는 사용자가 손대기 전까지 잠깐 맨 위를 지킨다. */
+  var _touchT = 0;
+  try { ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, function () { _touchT = Date.now(); }, { passive: true, capture: true }); }); } catch (e) {}
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+  function toTop() { try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) {} }
+  function quizFit(first) {
+    try {
+      var ph = document.querySelector('#sk .sk-ph'); if (!ph) return;
+      var vh = window.innerHeight || document.documentElement.clientHeight || 700, minTop = vh;
+      var c = document.querySelectorAll('#sk .sk-fxb, #sk .sk-fbs, [role="timer"], body > *, #sk > *, #sk .sk-ph > *');
+      for (var i = 0; i < c.length; i++) {
+        var el = c[i], cs = window.getComputedStyle(el);
+        if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') continue;
+        var r = el.getBoundingClientRect(); if (r.height <= 0 || r.width <= 0) continue;
+        if (r.top > vh * 0.45 && r.top < vh) minTop = Math.min(minTop, r.top);
+      }
+      var pad = Math.max(24, Math.round(vh - minTop + 16));
+      ph.style.setProperty('padding-bottom', pad + 'px', 'important');
+      ph.style.setProperty('overflow-anchor', 'none', 'important');
+      if (first) {
+        var t0 = Date.now();
+        toTop();
+        [0, 60, 160, 320, 600, 1000].forEach(function (ms) { setTimeout(function () { if (_touchT > t0) return; toTop(); }, ms); });
+        try { requestAnimationFrame(function () { if (_touchT <= t0) toTop(); }); } catch (e) {}
+      }
+    } catch (e) {}
+  }
   /* v1.110: 지금 과목의 색을 화면 전체 변수로 (말풍선 카드 등) */
   function paint(id) { var s = info(id); if (!s) return; try { var r = document.documentElement.style; r.setProperty('--thu-c', s.c); r.setProperty('--thu-d', s.d); } catch (e) {} }
   /* v1.101: 길 맵에서 깬 단계 색 = 홈 과목 색 */
@@ -184,7 +214,7 @@
   }
   if (APP === 'grammar') refundOldChars();
 
-  window.TONGHAP_UNI = { SUBJ: SUBJ, col: col, ring: ring, paint: paint, info: info, last: last, remember: remember, enter: enter, realTab: realTab, go: go, tab: tab, openSheet: openSheet, homeExtra: homeExtra, homeCont: homeCont, homeVersion: homeVersion, gamesExtra: gamesExtra, accRows: accRows, progRows: progRows, settingsReset: settingsReset, versionBlock: versionBlock, doneAll: doneAll, doneVocab: doneVocab, hanjaTop: hanjaTop, hanjaTabs: hanjaTabs, hanjaMe: hanjaMe, embedded: !!HOST, APP: APP };
+  window.TONGHAP_UNI = { SUBJ: SUBJ, col: col, ring: ring, paint: paint, quizFit: quizFit, info: info, last: last, remember: remember, enter: enter, realTab: realTab, go: go, tab: tab, openSheet: openSheet, homeExtra: homeExtra, homeCont: homeCont, homeVersion: homeVersion, gamesExtra: gamesExtra, accRows: accRows, progRows: progRows, settingsReset: settingsReset, versionBlock: versionBlock, doneAll: doneAll, doneVocab: doneVocab, hanjaTop: hanjaTop, hanjaTabs: hanjaTabs, hanjaMe: hanjaMe, embedded: !!HOST, APP: APP };
   try { paint(last()); } catch (e) {}
   /* 앱 밖에서 과목 화면 주소를 바로 열어도 통합 화면으로 모은다 */
   if (window.parent === window && !/[?&]solo=1/.test(location.search)) location.replace('../index.html' + location.search);

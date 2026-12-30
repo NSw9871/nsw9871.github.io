@@ -1364,6 +1364,8 @@ function realDraw(){
   /* Nam 12-27: 같은 화면을 다시 그릴 때는 등장 애니메이션(v4screen·v4rise)을 다시 틀지 않는다 — 부팅 중 여러 번 다시 그려도 깜빡이지 않게 */
   try{ if(k === prev) box.setAttribute('data-noanim', ''); else box.removeAttribute('data-noanim'); }catch(e){}
   box.innerHTML = view();
+  /* v1.112: 회차 정보 창이 이미 떠 있을 때 다시 그리면 아래에서 또 올라오던 것을 막음 (처음 열 때만 올라오게) */
+  if(had){ try{ var _sh2 = box.querySelector('.sk-sheet'), _bg2 = box.querySelector('.sk-sheetbg'); if(_sh2) _sh2.style.animation = 'none'; if(_bg2) _bg2.style.animation = 'none'; }catch(e){} }
   SK.last = k;
   try{ if(typeof window.__saveLastView === 'function') window.__saveLastView(SK.page); }catch(e){}
   if(SK.xrect){ var xr0 = SK.xrect; SK.xrect = null; try{ xExpand(xr0); }catch(e){} }
@@ -1387,6 +1389,7 @@ function realDraw(){
   } else { try{ window.scrollTo({ top: y, behavior: 'auto' }); }catch(e){ try{ window.scrollTo(0, y); }catch(_e2){} } }
   try{ keepScroll = false; }catch(e){}
   afterDraw(foc, caret);
+  try{ if(state.view === 'quiz' && !SK.page && window.TONGHAP_UNI && TONGHAP_UNI.quizFit) TONGHAP_UNI.quizFit(k !== prev); }catch(e){} /* v1.112: 문제 화면이 내려간 채 시작되지 않게 */
   var sh = box.querySelector('.sk-sheet');
   if(sh && !had){ try{ (sh.querySelector('button:not([disabled]),[role=button],a[tabindex="0"],[tabindex="0"]') || sh).focus({ preventScroll: true }); }catch(e){} }
   else if(!sh && had && SK.opener){ try{ var o = box.querySelector(SK.opener); if(o) o.focus({ preventScroll: true }); }catch(e){} SK.opener = null; }
