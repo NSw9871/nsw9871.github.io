@@ -13,7 +13,7 @@
     ['expr', '문장 표현', '표', '#F5A9CC', '#D67CA6'], ['mk', '중세 국어', '옛', '#D7BE9E', '#B39574'], ['norm', '맞춤법', '맞', '#F4DC86', '#D2B653'],
     ['g7', '7학년 어휘', '7', '#CBE69A', '#A2C46B'], ['g8', '8학년 어휘', '8', '#AFBCF3', '#8292D6'], ['g9', '9학년 어휘', '9', '#E2B4EA', '#C287CC'], ['hanja', '한자', '漢', '#9EC0D9', '#6F98B8']
   ].map(function (a, i) { return { id: a[0], name: a[1], icon: a[2], c: a[3], d: a[4], app: i < 9 ? 'grammar' : 'vocab' }; }); /* v1.101: 과목마다 다른 파스텔 색 (Nam) */
-  var TOTAL = { g7: 75, g8: 61, g9: 40, hanja: 351 }; /* v1.133: 어휘집 PDF의 회대로 다시 묶은 퀴즈 수 */
+  var TOTAL = { g7: 56, g8: 52, g9: 40, hanja: 351 }; /* v1.133: 어휘집 PDF의 회대로 다시 묶은 퀴즈 수 */
   /* v1.101: 모든 길 맵이 같이 쓰는 '지금 단계' 테두리 — 단추 윗면과 같은 기울기로 겹쳐 두고,
      단추 가장자리에서 밖으로 커졌다가 다시 가장자리로 돌아온다. 색은 과목 파스텔 색 (Nam) */
   function ring(id, total, done, L, T, w, h, kind) {
@@ -167,7 +167,7 @@
 
   /* ---------- 홈 ---------- */
   function card(s, on) {
-    return '<a data-thu-go="' + s.id + '" role="button" tabindex="0" class="sk-card sk-topic-card' + (on ? ' is-on' : '') + '"><span class="sk-topic-ic" style="background:' + s.c + '">' + esc(s.icon) + '</span><span class="sk-topic-nm">' + esc(s.name) + '</span><span class="sk-topic-ct">' + done(s.id) + '/' + TOTAL[s.id] + (s.id === 'hanja' ? '단계' : '개') + '</span></a>';
+    return '<a data-thu-go="' + s.id + '" role="button" tabindex="0" class="sk-card sk-topic-card' + (on ? ' is-on' : '') + '"><span class="sk-topic-ic" style="background:' + s.c + '">' + esc(s.icon) + '</span><span class="sk-topic-nm">' + esc(s.name) + '</span><span class="sk-topic-ct">' + done(s.id) + '/' + TOTAL[s.id] + '단계' /* v1.136 Nam: 진도 단위는 모두 '단계' */ + '</span></a>';
   }
   function homeExtra() {
     var cur = last();
@@ -177,7 +177,7 @@
   function homeCont(play) {
     var s = info(last()); if (!s || s.app !== 'vocab') return '';
     var d = done(s.id), t = TOTAL[s.id], n = Math.min(t, d + 1);
-    return '<a data-thu-go="' + s.id + '" role="button" tabindex="0" class="thu-cont"><i></i><span class="thu-cont-tag">' + (d ? '이어서 하기' : '여기서 시작') + '</span><p class="a">' + (s.id === 'hanja' ? '8급~1급 · 10자씩 한 단계' : '교재 회 순서') + '</p><p class="b">' + esc(s.name) + (d >= t ? ' 모두 끝!' : ' ' + n + (s.id === 'hanja' ? '단계' : '번째 퀴즈')) + '</p><div><span><em style="width:' + Math.round(d * 100 / t) + '%"></em></span><b>' + d + '/' + t + (s.id === 'hanja' ? '단계' : '개') + '</b></div><u>' + (play || '▶') + '</u></a>';
+    return '<a data-thu-go="' + s.id + '" role="button" tabindex="0" class="thu-cont"><i></i><span class="thu-cont-tag">' + (d ? '이어서 하기' : '여기서 시작') + '</span><p class="a">' + (s.id === 'hanja' ? '8급~1급 · 10자씩 한 단계' : '교재 회 순서') + '</p><p class="b">' + esc(s.name) + (d >= t ? ' 모두 끝!' : ' ' + n + '단계') + '</p><div><span><em style="width:' + Math.round(d * 100 / t) + '%"></em></span><b>' + d + '/' + t + '단계' /* v1.136 Nam: 진도 단위는 모두 '단계' */ + '</b></div><u>' + (play || '▶') + '</u></a>';
   }
   function gamesExtra() { return '<div class="sk-card thu-duel"><span><b>어휘로 겨루기</b><small>7·8·9학년 어휘로 친구와 대결해요</small></span><button type="button" data-thu="vocab-games">열기</button></div>'; }
 
