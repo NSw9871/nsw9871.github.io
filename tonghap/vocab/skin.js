@@ -2405,7 +2405,8 @@ window.KGSkin = { goTab: goTab, topicGo: topicGo, tabsHTML: tabs, meImg: functio
         var gapFit = lastB - (bar.getBoundingClientRect().top - 24);
         if(gapFit > 0){
           var maxY = Math.max(0, ((document.documentElement.scrollHeight || document.body.scrollHeight || 0) - window.innerHeight));
-          if(maxY > 0) window.scrollBy(0, Math.min(gapFit, maxY));
+          /* v1.112: 여기서 화면을 아래로 내려 문제 윗부분(학년·문제 글)이 잘린 채 시작됐음 (Nam: '시작할 때 아래로 스크롤됨'). 이제 내리지 않고 맨 위에서 시작한다 */
+          void maxY;
           tmFitKey = k;
         }
       }
