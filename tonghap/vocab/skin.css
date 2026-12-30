@@ -1387,3 +1387,20 @@ html, body, #sk, #sk .sk-ph, #app {
   #sk .sk-map-topbar > a.sk-card { flex: 0 0 auto !important; width: 40px !important; height: 44px !important; padding: 0 !important; }
   #sk .sk-map-topbar > .kgh-top-tab { height: 44px !important; }
 }
+/* v1.114 티켓 (7·8·9 어휘) */
+#sk .tk-pill{flex:0 0 auto;height:44px;padding:0 8px 0 6px;border:0;border-radius:14px;display:flex;align-items:center;gap:3px;font:inherit;color:#1E2030;cursor:pointer}
+#sk .tk-pill .tk-svg{flex:none;display:block}
+.tk-num{display:inline-flex;align-items:center;gap:1px;font-weight:900;font-size:14px;line-height:1;white-space:nowrap}
+.tk-frac{display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;color:#B25E12;letter-spacing:-.5px}
+.tk-frac sup{position:relative;top:-3px;font-size:10px}.tk-frac sub{position:relative;top:3px;font-size:10px}
+.tk-modal{position:fixed;inset:0;z-index:9000;background:rgba(20,22,35,.45);display:flex;align-items:center;justify-content:center;padding:24px}
+.tk-card{width:100%;max-width:340px;background:#fff;color:#1E2030;border-radius:24px;padding:22px 20px 18px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.18);animation:tk-pop .22s ease-out}
+.tk-card h2{font-size:18px;font-weight:900;margin:6px 0 8px}.tk-card p{font-size:14px;line-height:1.55;margin:0 0 8px;color:#3B3F55}.tk-card .tk-sub{font-size:12.5px;color:#6B6F85}
+.tk-big{display:flex;justify-content:center}
+.tk-row{display:flex;gap:8px;margin-top:10px}.tk-row .tk-b{flex:1}
+.tk-b{display:block;width:100%;margin-top:10px;height:48px;border:0;border-radius:16px;font:inherit;font-weight:900;font-size:15px;background:#EEF0F6;color:#3B3F55;box-shadow:0 4px 0 #D3D6DF;cursor:pointer}
+.tk-row .tk-b{margin-top:0}
+.tk-b-pri{background:#FFA548;color:#fff;box-shadow:0 4px 0 #E07B1F}
+@keyframes tk-pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.tk-card{animation:none}}
+html.thu-calm .tk-card{animation:none}
