@@ -126,8 +126,9 @@ function homeView(){
   h += '<p class="sk-lbl thu-sec">국어 문법</p><div style="margin:8px 18px 0">' + lvSeg(lv, 'lv') + '</div>';
   try{ if(lv < 4 && !levelUnlocked(lv + 1)) h += '<p class="sk-sub" style="padding:8px 22px 0;font-size:12.5px;line-height:1.5">다음 수준은 ' + E(levelInfo(lv).name) + '의 핵심 단계를 80% 이상 끝내면 열려요.</p>'; }catch(e){}
   h += '<div class="sk-topic-grid">' + COURSES.map(function(t){
-    var l = stagesOf(lv, t.id).filter(function(s){ return s.status === 'ready'; }), d = l.filter(function(s){ return isDone(s.id); }).length;
-    var ok = l.length > 0;
+    /* v1.136 (Nam 12-31): 과목 카드 숫자는 고른 수준만이 아니라 기본·중급·고급·최고급 전체 단계를 합해서 보인다 */
+    var l = [1, 2, 3, 4].reduce(function(a, L){ return a.concat(stagesOf(L, t.id)); }, []).filter(function(s){ return s.status === 'ready'; }), d = l.filter(function(s){ return isDone(s.id); }).length;
+    var ok = stagesOf(lv, t.id).some(function(s){ return s.status === 'ready'; });
     return '<a data-sk="topic" data-c="' + t.id + '" role="button" tabindex="0" class="sk-card sk-topic-card' + (ok ? '' : ' is-off') + (t.id === c && (!window.TONGHAP_UNI || !TONGHAP_UNI.last || TONGHAP_UNI.last() === t.id) ? ' is-on' : '') /* v1.119: 홈에서 고른 과목 하나만 표시 */ + '"><span class="sk-topic-ic" style="background:' + t.c + '">' + E(t.icon) + '</span><span class="sk-topic-nm">' + E(cName(t.id)) + '</span><span class="sk-topic-ct">' + (ok ? d + '/' + l.length + '단계' : '준비 중') + '</span></a>';
   }).join('') + '</div>';
   h += TONGHAP_UNI.homeExtra();

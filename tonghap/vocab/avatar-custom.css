@@ -98,3 +98,9 @@ html[data-calm] .kgav-studio *{animation:none!important;transition:none!importan
 
 /* v1.127: 꾸미기 그림은 타원으로 자르지 않음(예전 디자인 규칙이 서윤 어깨를 잘랐음) */
 html .kgav-preview svg.pose-art,html .kgav-mini svg.pose-art,html .kgav-result svg.pose-art{border-radius:0}
+
+/* v1.136 (Nam 12-30: 꾸미기 창에서 아래로 내리기가 안 됨): 세로 flex 안의 목록 칸은 min-height:0이 없으면 줄어들지 않아
+   스크롤이 생기지 않고 아래 줄이 '적용하기' 버튼 밑에 잘렸다. 목록 칸만 스크롤되게 하고, 낮은 화면에서는 무대를 조금 줄인다 */
+.kgav-studio .kgav-scroll{min-height:0;overscroll-behavior:contain;touch-action:pan-y}
+.kgav-studio .kgav-stage{height:min(268px,30dvh)}
+.kgav-studio .kgav-preview svg{height:min(210px,23dvh)}

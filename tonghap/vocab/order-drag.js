@@ -5,8 +5,24 @@
    - 누르기만 하면 지금처럼 동작한다(놓인 카드는 빠지고, 아래 카드는 맨 뒤에 들어감).
    채점·문항 데이터는 건드리지 않고 run.draft.placed 순서만 바꾼다. */
 (function(){
-  var MOVE = 8, S = null, lastDrop = 0;
-  function tray(){ return document.querySelector("#quizScreen .tray, #sk .sk-tray"); } /* 12-25: 새 화면(#sk)에서도 끌어 옮기기 */
+  var MOVE = 8, HOLD = 260, S = null, lastDrop = 0, holdT = 0;
+  /* v1.136: 끌던 카드 그림이 화면에 남지 않게 — 끌기가 끝나거나, 다시 누르거나, 화면이 바뀌면 모두 지운다 */
+  function killGhosts(){
+    var gs = document.querySelectorAll(".od-ghost"); for(var i = 0; i < gs.length; i++) gs[i].remove();
+    var ls = document.querySelectorAll(".od-lifted"); for(var j = 0; j < ls.length; j++) ls[j].classList.remove("od-lifted");
+    var ov = document.querySelectorAll(".od-over"); for(var k = 0; k < ov.length; k++) ov[k].classList.remove("od-over");
+    var hs = document.querySelectorAll(".od-hole"); for(var h = 0; h < hs.length; h++) hs[h].remove(); /* 58회차: 빈 점선 칸도 지움 */
+    document.documentElement.classList.remove("od-dragging");
+  }
+  function clearHold(){ if(holdT){ clearTimeout(holdT); holdT = 0; } }
+  setInterval(function(){ if((!S || !S.drag) && document.querySelector(".od-ghost")) killGhosts(); }, 400);
+  window.addEventListener("blur", function(){ clearHold(); if(S && S.drag){ S.over = "out"; S.overPool = false; try{ end(); }catch(e){} } S = null; killGhosts(); });
+  document.addEventListener("visibilitychange", function(){ if(document.hidden){ clearHold(); S = null; killGhosts(); } });
+  /* v1.136: 새 화면(#sk)이 켜져 있으면 숨은 옛 화면(#app 안 #quizScreen)의 칸이 아니라 #sk 칸을 써야 한다.
+     전에는 문서 순서상 숨은 옛 칸을 먼저 집어서, 끌어도 자리가 바뀌지 않고 끌던 그림만 남았다 */
+  function skOn(){ return document.documentElement.hasAttribute("data-sk") && !!document.querySelector("#sk .sk-tray"); }
+  function tray(){ return skOn() ? document.querySelector("#sk .sk-tray") : document.querySelector("#quizScreen .tray"); }
+  function poolBox(){ return skOn() ? document.querySelector("#sk .sk-chips") : document.querySelector("#quizScreen .chips"); }
   function orderOn(){ var it = window.currentItem && currentItem(); return it && it.type === "order" && run && run.draft && Array.isArray(run.draft.placed); }
   function slots(tr){ return Array.prototype.slice.call(tr.querySelectorAll('[data-act="oplace"], .od-hole')); }
   function insertIndex(tr, x, y){
@@ -34,12 +50,13 @@
   }
   function start(e){
     var tr = tray(), src = S.el;
+    if(!orderOn() || !tr || !src || !src.isConnected){ S = null; killGhosts(); return false; }
+    killGhosts();
     S.drag = true;
     var r = src.getBoundingClientRect();
     S.dx = e.clientX - r.left; S.dy = e.clientY - r.top;
     var g = src.cloneNode(true);
-    g.className = src.className + " od-ghost"; g.removeAttribute("data-act"); var _sr = src.getBoundingClientRect(); g.style.width = Math.ceil(_sr.width) + "px"; g.style.minWidth = Math.ceil(_sr.width) + "px"; g.style.height = Math.ceil(_sr.height) + "px"; g.style.whiteSpace = "nowrap"; g.style.boxSizing = "border-box"; g.style.overflow = "visible";
-    g.style.width = r.width + "px"; g.style.height = r.height + "px";
+    g.className = src.className + " od-ghost"; g.removeAttribute("data-act"); var _sr = r; g.style.width = Math.ceil(_sr.width) + "px"; g.style.minWidth = Math.ceil(_sr.width) + "px"; g.style.height = Math.ceil(_sr.height) + "px"; g.style.whiteSpace = "nowrap"; g.style.boxSizing = "border-box"; g.style.overflow = "visible";
     document.body.appendChild(g); S.ghost = g;
     S.hole = document.createElement("div"); S.hole.className = "od-hole";
     S.hole.style.width = r.width + "px"; S.hole.style.height = r.height + "px";
@@ -48,7 +65,9 @@
     else { src.classList.add("od-lifted"); S.hole.style.display = "none"; }
     S.hole.setAttribute("data-k", "hole");
     document.documentElement.classList.add("od-dragging");
+    if(S.held && navigator.vibrate){ try{ navigator.vibrate(12); }catch(_){} }
     move(e);
+    return true;
   }
   function move(e){
     S.ghost.style.transform = "translate(" + (e.clientX - S.dx) + "px," + (e.clientY - S.dy) + "px) rotate(-2deg) scale(1.06)";
@@ -70,11 +89,9 @@
   function end(){
     var tr = tray(), d = run && run.draft;
     var idx = -1;
-    if(!d){ if(S.ghost) S.ghost.remove(); document.documentElement.classList.remove("od-dragging"); return; }
+    if(!d){ killGhosts(); return; }
     if(S.over === "tray" && tr){ idx = slots(tr).indexOf(S.hole); }
-    if(S.ghost) S.ghost.remove();
-    document.documentElement.classList.remove("od-dragging");
-    if(tr) tr.classList.remove("od-over");
+    killGhosts();
     var changed = false;
     if(S.kind === "placed"){
       var ci = d.placed[S.p];
@@ -91,27 +108,39 @@
     if(e.button > 0 || !orderOn()) return;
     var el = e.target.closest && e.target.closest('#quizScreen [data-act="oplace"], #quizScreen [data-act="ocard"], #sk [data-act="oplace"], #sk [data-act="ocard"]');
     if(!el) return;
+    if(S && S.id !== e.pointerId && (S.drag || holdT)) return; /* 59회차: 누르는 중에 다른 손가락이 닿아도 처음 카드를 지킴 */
+    clearHold(); killGhosts();
     S = { el: el, x: e.clientX, y: e.clientY, id: e.pointerId, drag: false,
           kind: el.getAttribute("data-act") === "oplace" ? "placed" : "pool",
           p: parseInt(el.getAttribute("data-p"), 10), ci: parseInt(el.getAttribute("data-i"), 10) };
+    var s0 = S, px = e.clientX, py = e.clientY;
+    holdT = setTimeout(function(){ holdT = 0; if(S === s0 && !S.drag){ S.held = true; start({ clientX: px, clientY: py }); } }, HOLD);
   }, true);
+  /* 길게 누를 때 뜨는 메뉴·글자 고르기 막기 */
+  document.addEventListener("contextmenu", function(e){ if(e.target.closest && e.target.closest('[data-act="oplace"], [data-act="ocard"], .od-ghost')) e.preventDefault(); }, true);
   document.addEventListener("pointermove", function(e){
     if(!S || e.pointerId !== S.id) return;
     if(!S.drag){
       if(Math.abs(e.clientX - S.x) + Math.abs(e.clientY - S.y) < MOVE) return;
-      start(e);
+      clearHold();
+      if(start(e) === false) return;
     }
     e.preventDefault();
-    var pool = document.querySelector("#quizScreen .chips, #sk .sk-chips");
+    var pool = poolBox();
     if(pool){ var pr = pool.getBoundingClientRect(); S.overPool = e.clientY > pr.top - 10 && e.clientY < pr.bottom + 10; }
     move(e);
   }, { capture: true, passive: false });
   function up(e){
-    if(!S || e.pointerId !== S.id) return;
-    var was = S.drag; if(was) end(); S = null;
+    if(!S){ clearHold(); killGhosts(); return; }
+    if(e.pointerId !== S.id) return; /* 58회차: 같은 손가락만 처리. 59회차: 다른 손가락을 떼도 길게 누르기 타이머는 그대로 */
+    clearHold();
+    var was = S.drag;
+    if(was){ try{ end(); }catch(err){ killGhosts(); } }
+    S = null;
+    if(was) lastDrop = Date.now();
   }
   document.addEventListener("pointerup", up, true);
-  document.addEventListener("pointercancel", function(e){ if(S && S.drag){ S.over = "out"; S.overPool = false; end(); } S = null; }, true);
+  document.addEventListener("pointercancel", function(e){ if(S && e.pointerId !== S.id) return; clearHold(); if(S && S.drag){ S.over = "out"; S.overPool = false; try{ end(); }catch(err){} } S = null; killGhosts(); }, true);
   /* 끈 뒤에 따라오는 클릭은 막아서, 놓자마자 카드가 빠지지 않게 */
   document.addEventListener("click", function(e){
     if(Date.now() - lastDrop < 450 && e.target.closest && e.target.closest('[data-act="oplace"], [data-act="ocard"]')){ e.stopPropagation(); e.preventDefault(); }

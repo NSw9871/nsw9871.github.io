@@ -113,7 +113,7 @@ html[data-fs=s] #sk{zoom:.92}
 html[data-fs=l] #sk{zoom:1.1}
 html[data-calm] #sk *,html[data-calm] #sk *::before,html[data-calm] #sk *::after{animation:none!important;transition:none!important}
 /* 카드 배열: 누른 채 끌어 옮기기 (order-drag.js) */
-#sk .sk-tray [data-act=oplace],#sk .sk-chips [data-act=ocard]{touch-action:none;-webkit-user-select:none;user-select:none}
+#sk .sk-tray [data-act=oplace],#sk .sk-chips [data-act=ocard]{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #sk .od-hole{border-radius:14px;border:2px dashed #6B5BEF;background:#F4F2FF}
 #sk .sk-tray.od-over{background:#F8F7FF;border-radius:14px}
 #sk .od-lifted{opacity:.35}
@@ -642,7 +642,8 @@ html, body, #sk { overflow-x: clip; }
   cursor: pointer;
 }
 .skx-row .skx-tx { font-size: 13px !important; line-height: 1.4 !important; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
-.skx-row .skx-full { display: none; margin-top: 4px; font-size: 12px; color: #565A6E; line-height: 1.45; }
+.skx-row .skx-full { display: none; font: inherit; color: inherit; line-height: inherit; } /* v1.136: 펼친 풀이도 같은 글꼴·색 */
+.skx-row .skx-more { display: inline-block; margin-left: 2px; padding: 0 7px; border-radius: 9px; background: rgba(255,255,255,.75); border: 1.5px solid currentColor; font-size: 12px; font-weight: 800; line-height: 1.5; white-space: nowrap; }
 .skx-row.is-open .skx-full { display: block; }
 .skx-row .skx-short { display: inline; }
 .skx-row.is-open .skx-short { display: none; }
@@ -958,7 +959,7 @@ html[data-rd] #quizScreen .vp-form .btn.primary,
   #sk .sk-opt { min-height: 44px !important; padding: 8px 11px !important; font-size: 14.5px !important; line-height: 1.28 !important; border-radius: 15px !important; gap: 9px !important; }
   #sk .sk-key { width: 25px !important; height: 25px !important; font-size: 12px !important; border-radius: 8px !important; flex: none !important; }
   #sk .sk-stkcard { min-height: 200px !important; padding: 38px 14px 16px !important; }
-  #sk .sk-fxb { padding-top: 8px !important; padding-bottom: calc(10px + env(safe-area-inset-bottom)) !important; }
+  #sk .sk-fxb { padding-top: 8px !important; padding-bottom: calc(26px + env(safe-area-inset-bottom)) !important; } /* v1.136: 확인 단추를 계속하기 단추와 같은 높이로 (Nam 12-31) */
   #sk .sk-btn.sk-b-pri, #sk .sk-btn.sk-b-gho { height: 46px !important; font-size: 15px !important; }
 }
 #sk .sk-ph > div[style*="flex-direction:column"][style*="gap:10px"] { gap: 7px !important; padding: 10px 14px 0 !important; }
@@ -1399,7 +1400,7 @@ html[data-theme="dark"] .tk-frac{color:#FFC68A!important}
 html[data-theme="dark"] .tk-card{background:#1B1D2A;color:#ECEDF6}html[data-theme="dark"] .tk-card p{color:#D5D7E6}html[data-theme="dark"] .tk-card .tk-sub{color:#B4B8CC}
 html[data-theme="dark"] .tk-b:not(.tk-b-pri){background:#2C2F41;color:#ECEDF6;box-shadow:0 4px 0 #0D0E16}
 .tk-way{font-style:normal}@media (max-width:400px){.tk-way{display:none}}
-html[data-theme="dark"] .skx-row .skx-full{color:#D5D7E6}
+html[data-theme="dark"] .skx-row .skx-full{color:inherit}html[data-theme="dark"] .skx-row .skx-more{background:rgba(0,0,0,.2)}
 html:not([data-theme="dark"]) .skx-kick{color:#5A4AE0}
 @media (max-width:340px){#sk .sk-map-topbar{padding-left:8px!important;padding-right:8px!important;gap:4px!important}#sk .sk-map-topbar>.tk-pill,#sk .sk-map-topbar>span.sk-card{padding:0 5px!important}#sk .sk-map-topbar>.sk-tb-topic{padding:0 6px!important}}
 @media (max-width:400px){#sk .sk-map-topbar>.sk-tb-topic{padding:0 6px!important;gap:3px!important;letter-spacing:-.3px}}
