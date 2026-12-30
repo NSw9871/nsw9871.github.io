@@ -128,6 +128,7 @@
     var stages = (window.MF && MF.stages) || [];
     var done = 0;
     stages.forEach(function(s){ try{ if(tierOf(s.id) >= 1) done++; }catch(e){} });
+    try{ done += TONGHAP_UNI.doneVocab(); }catch(e){} /* v1.133: 어휘·한자까지 더함 */
     var xpv = 0; try{ xpv = xp(); }catch(e){}
     var days = 0; try{ days = streakDays(); }catch(e){}
     var best = 0; try{ best = num(K.bestStreak); }catch(e){}
@@ -141,6 +142,7 @@
         var pct = Math.round(d * 100 / list.length);
         rows += '<div class="rd-crow"><span class="rd-cn">' + c.name + '</span><span class="rd-cb"><i style="width:' + pct + '%;background:' + c.c + '"></i></span><span class="rd-cv">' + d + '/' + list.length + '</span></div>';
       });
+      rows += TONGHAP_UNI.progRows();
     }catch(e){}
     /* 12-25 시안대로: 이번 주 학습·푼 문제, 요일별 막대, 과목별 정답률, 공부한 날 */
     var extra = '';

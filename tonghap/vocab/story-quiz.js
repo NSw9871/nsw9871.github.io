@@ -118,7 +118,7 @@
     if (!root || !root.speechSynthesis || !root.SpeechSynthesisUtterance) return;
     try {
       root.speechSynthesis.cancel();
-      var u = new root.SpeechSynthesisUtterance(text);
+      var u = new root.SpeechSynthesisUtterance(String(text).replace(/[¹²³⁴⁵⁶⁷⁸⁹]/g, ''));
       u.lang = 'ko-KR';
       u.rate = 0.96;
       var voices = (root.speechSynthesis.getVoices && root.speechSynthesis.getVoices()) || [];

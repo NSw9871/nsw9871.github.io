@@ -91,9 +91,9 @@ function tabs(on){
     return '<a data-sk="tab" data-to="' + to[i] + '" role="button" tabindex="0"' + (active ? ' class="sk-on" aria-current="page"' : '') + (to[i] === 'settings' ? ' data-kgo-tab' : '') + '>' + icon + '<span>' + n + '</span></a>';
   }).join('') + '</nav>';
 }
-function chip(icon, txt){ return '<span class="sk-card" style="display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:12px;font-weight:700;font-size:14px">' + icon + txt + '</span>'; }
+function chip(icon, txt){ return '<span class="sk-card sk-chip" style="display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:12px;font-weight:700;font-size:14px">' + icon + txt + '</span>'; }
 /* 홈의 다이아 칸: 누르면 상점이 열린다 */
-function diaChip(){ try{ var n = KGShop.sync().dia; return '<button type="button" data-sk="shop-char" class="sk-card sk-diachip" aria-label="다이아 ' + n + '개, 상점 열기" style="display:flex;align-items:center;gap:4px;height:36px;padding:0 10px;border-radius:12px;font-weight:700;font-size:14px;white-space:nowrap"><span aria-hidden="true">💎</span>' + n.toLocaleString('ko-KR') + '</button>'; }catch(e){ return ''; } }
+function diaChip(){ try{ var n = KGShop.sync().dia; return '<button type="button" data-sk="shop-char" class="sk-card sk-chip sk-diachip" aria-label="다이아 ' + n + '개, 상점 열기" style="display:flex;align-items:center;gap:4px;height:36px;padding:0 10px;border-radius:12px;font-weight:700;font-size:14px;white-space:nowrap"><span aria-hidden="true">💎</span>' + n.toLocaleString('ko-KR') + '</button>'; }catch(e){ return ''; } }
 function grip(){ return '<span style="display:block;margin:0 auto;width:44px;height:5px;border-radius:99px;background:#DCDDE6"></span>'; }
 function lvSeg(cur, actName){
   return '<div role="group" aria-label="수준" style="display:flex;gap:4px;padding:4px;border-radius:15px;background:#E9EAF1">' + MF.levels.map(function(L){
@@ -326,7 +326,7 @@ function mapView(){
 function topicSheet(){
   var c = course();
   var h = '<div class="sk-sheetbg" data-sk="close"></div><section class="sk-sheet" role="dialog" aria-modal="true" aria-label="과목과 수준 고르기">' + grip();
-  h += '<h1 style="font-size:20px;font-weight:900;margin-top:14px">과목 고르기</h1><div style="margin-top:14px">' + lvSeg(state.level, 'lv') + '</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px">' + COURSES.map(function(t){
+  h += '<h1 style="font-size:20px;font-weight:900;margin-top:14px">과목 고르기</h1><div style="margin-top:14px">' + lvSeg(state.level, 'lv') + '</div><div class="sk-mini-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px">' + COURSES.map(function(t){
     var on = t.id === c, ok = stagesOf(state.level, t.id).length > 0;
     return '<button type="button" data-sk="topic" data-c="' + t.id + '" class="sk-card" style="height:80px;border:2px solid ' + (on ? '#6B5BEF' : 'transparent') + ';border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:inherit;color:#1E2030;background:' + (on ? '#F4F2FF' : '#fff') + (ok ? '' : ';opacity:.55') + '"><span style="width:34px;height:34px;border-radius:12px;background:' + t.c + ';color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)">' + E(t.icon) + '</span><span style="font-size:13px;font-weight:700">' + E(cName(t.id)) + '</span></button>';
   }).join('') + '</div>';
@@ -779,7 +779,7 @@ function mgStars(n, size){ var h = ''; for(var i = 0; i < 5; i++) h += '<svg wid
 function gamesView(){
   var c = gctx(), L = levelInfo(c.level);
   var used = MGT.reduce(function(a, x){ return a + gUsed(x[0]); }, 0);
-  var h = '<div class="sk-ph sk-scr"><div style="padding:18px 20px 0;display:flex;align-items:center;justify-content:space-between"><h1 style="font-size:24px;font-weight:900">미니게임</h1><span class="sk-card" style="display:flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:12px;font-weight:900;font-size:14px;color:#1E2030">' + IC(33) + '오늘 XP ' + used + '/15번</span></div>';
+  var h = '<div class="sk-ph sk-scr"><div style="padding:18px 20px 0;display:flex;align-items:center;justify-content:space-between"><h1 style="font-size:24px;font-weight:900">미니게임</h1><span class="sk-card sk-chip" style="display:flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:12px;font-weight:900;font-size:14px;color:#1E2030">' + IC(33) + '오늘 XP ' + used + '/15번</span></div>';
   h += '<div role="group" aria-label="게임 수준" style="display:flex;gap:6px;padding:12px 18px 0">' + MF.levels.map(function(Lx){ var on = Lx.id === c.level; return '<button type="button" data-sk="g-lv" data-v="' + Lx.id + '" aria-pressed="' + on + '" style="flex:1;height:38px;border-radius:12px;border:2px solid ' + (on ? '#6B5BEF' : '#E8E9F0') + ';background:' + (on ? '#F4F2FF' : '#fff') + ';color:' + (on ? '#3B2DB8' : '#5F6375') + ';font:inherit;font-size:13.5px;font-weight:700">' + E(Lx.name) + '</button>'; }).join('') + '</div>';
   h += '<div role="group" aria-label="게임 주제" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 18px 0">' + Object.keys(GT).map(function(k){ var on = k === c.topic; return '<button type="button" data-sk="g-tp" data-v="' + k + '" aria-pressed="' + on + '" style="flex:1;height:38px;border-radius:12px;border:2px solid ' + (on ? '#6B5BEF' : '#E8E9F0') + ';background:' + (on ? '#F4F2FF' : '#fff') + ';color:' + (on ? '#3B2DB8' : '#5F6375') + ';font:inherit;font-size:13.5px;font-weight:700">' + GT[k] + '</button>'; }).join('') + '</div>';
   h += '<p class="sk-sub" style="padding:10px 20px 0;line-height:1.5">길에서 미니게임 앞의 버튼 3개를 깨면 그 게임이 열려요. 난이도 1을 깨면 다음 난이도가 열려요(별 5개까지). 게임마다 하루 3번까지 XP를 받아요.</p>';
@@ -815,7 +815,7 @@ function recordView(){
     for(var i = 6; i >= 0; i--){ var dt = new Date(now); var cd = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - i); var d = Lg.days[KGLook.dkey(cd.getTime())] || { g: 0, s: 0, t: 0 }; var dc = (KGLook.dayCount ? KGLook.dayCount(d) : ((d.g || 0) + (d.s || 0))); var dg = (d && typeof d === 'object' ? (d.g || 0) : dc), ds = (d && typeof d === 'object' ? (d.s || 0) : 0); if(dg === 0 && ds === 0 && dc > 0) dg = dc; wk.push({ n: i === 0 ? '오늘' : DAYN[cd.getDay()], g: dg, s: ds }); tsec += (d && d.t) || 0; tq += dc; mx = Math.max(mx, dc); }
   }
   var hh = Math.floor(tsec / 3600), mm = Math.round((tsec % 3600) / 60);
-  if(Lg) h += '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 18px 0">' +
+  if(Lg) h += '<div class="sk-mini-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 18px 0">' +
     '<div class="sk-card" style="padding:14px;display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:12px;background:#E4F1FB;color:#1E6FA8;display:flex;align-items:center;justify-content:center;flex:none">' + IC(69) + '</span><span><span class="sk-sub" style="font-size:12px">이번 주 학습</span><b style="display:block;font-size:18px">' + (hh ? hh + '시간 ' : '') + mm + '분</b></span></div>' +
     '<div class="sk-card" style="padding:14px;display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:12px;background:#EEEBFF;color:#4B3BC9;display:flex;align-items:center;justify-content:center;flex:none">' + IC(70) + '</span><span><span class="sk-sub" style="font-size:12px">이번 주 푼 문제</span><b style="display:block;font-size:18px">' + tq + '개</b></span></div></div>';
   if(Lg){
@@ -831,7 +831,7 @@ function recordView(){
     var heatBody = (KGLook.heatHTML ? KGLook.heatHTML(Lg, days) : '');
     h += '<div class="sk-card" style="margin:12px 18px 0;padding:16px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">공부한 날</b><span class="sk-sub" style="font-size:12px">최근 18주 · ' + days + '일 연속</span></div>' + heatBody + '<p class="sk-sub" style="font-size:12px;margin-top:8px">날짜별 기록은 ' + E(String(Lg.since).replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$2월 $3일')) + '부터 모으고 있어요.</p></div>';
   }
-  h += '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 18px 0">' + [['모은 XP', totalXP().toLocaleString('ko-KR'), '#9D6700'], ['끝낸 단계·퀴즈', doneN, '#4B3BC9'], ['최고 연속 정답', bestS + '문제', '#C9661A']].map(function(x){
+  h += '<div class="sk-mini-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 18px 0">' + [['모은 XP', totalXP().toLocaleString('ko-KR'), '#9D6700'], ['끝낸 단계·퀴즈', doneN, '#4B3BC9'], ['최고 연속 정답', bestS + '문제', '#C9661A']].map(function(x){
     return '<div class="sk-card" style="padding:12px 8px;text-align:center"><p class="sk-sub" style="font-size:12px">' + x[0] + '</p><p style="font-size:20px;font-weight:900;color:' + x[2] + ';margin-top:2px">' + x[1] + '</p></div>';
   }).join('') + '</div>';
   var crow = '';

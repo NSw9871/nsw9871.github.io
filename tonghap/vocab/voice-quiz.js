@@ -186,7 +186,7 @@
     }
     try {
       root.speechSynthesis.cancel();
-      var u = new root.SpeechSynthesisUtterance(text);
+      var u = new root.SpeechSynthesisUtterance(String(text).replace(/[¹²³⁴⁵⁶⁷⁸⁹]/g, ''));
       u.lang = 'ko-KR';
       u.rate = 0.96;
       var v = pickKoreanVoice();
