@@ -46,7 +46,7 @@
     if(!isCourseStage(stageId)) return 0;
     var v = read(), g = wasPassed ? 1 : 5;
     v.f = Math.min(5000, v.f + g); write(v);
-    setTimeout(function(){ say((g === 5 ? '티켓 1장을 받았어요' : '티켓 1/5장을 받았어요') + ' · 지금 ' + plain(v.f)); }, 900);
+    /* v1.125: 받은 티켓은 결과 화면의 움직임으로 보여 준다(알림 글은 뺌) */
     return g;
   }
   function spend(id){

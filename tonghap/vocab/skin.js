@@ -98,6 +98,22 @@ function qNo(s){ try{ return (window.KGTicket && KGTicket.isCourseStage && KGTic
 function qNoHTML(s, sh){ var r = qNo(s); return '<b class="sk-qno" style="text-shadow:0 2px 0 ' + sh + '">' + r + (s.hoe && (s.parts || 1) > 1 ? '<small class="sk-qno-k">-' + (s.part || 1) + '</small>' : '') /* v1.124 (Nam): 한 회가 퀴즈 하나면 1만 */ + '</b>'; }
 var QLOCK = '<svg class="sk-qno-lk" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 /* v1.118 (Nam): 맨 위 '회' 단추 — 회 목록을 스크롤해 고르면 길이 그 자리로 간다(잠금은 그대로) */
+/* v1.125 (제미나이 48회차 권장): 7·8·9 어휘를 교재 회별로 다시 묶어 옛 기록이 보이지 않는 학생에게 한 번만 알림 */
+function regroupNeeded(){
+  try{
+    if(localStorage.getItem('kg_all_v1.v123.regroupNote')) return false;
+    for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(/^kg_all_v1\.w\.stage\.[789]0\d\d\.tier$/.test(k) && parseInt(localStorage.getItem(k), 10) >= 1) return true; }
+  }catch(e){}
+  return false;
+}
+function regroupSheet(){
+  try{ localStorage.setItem('kg_all_v1.v123.regroupNote', '1'); }catch(e){}
+  return '<div class="sk-sheetbg" data-sk="close"></div><section class="sk-sheet" role="dialog" aria-modal="true" aria-label="어휘 퀴즈가 새로 묶였어요">' + grip() +
+    '<h1 style="font-size:20px;font-weight:900;margin-top:14px">어휘 퀴즈가 교재 회별로 새로 묶였어요</h1>' +
+    '<p class="sk-sub" style="margin-top:8px;font-size:14px;line-height:1.6">이제 길 단추의 숫자가 교재의 회예요. 퀴즈 묶음이 바뀌어서 7·8·9학년 어휘의 진행 기록은 처음부터 다시 시작해요.</p>' +
+    '<p class="sk-sub" style="margin-top:6px;font-size:14px;line-height:1.6">모아 둔 티켓, XP, 다이아, 꾸미기는 그대로 있어요.</p>' +
+    '<button type="button" class="sk-btn sk-b-pri" data-sk="close" style="width:100%;margin-top:16px">알겠어요</button></section>';
+}
 function roundSheet(){
   var c = course(), list = pathOf(1, c).filter(function(st){ return !st.sp && qNo(st); });
   var h = '<div class="sk-sheetbg" data-sk="close"></div><section class="sk-sheet sk-rsheet" role="dialog" aria-modal="true" aria-label="교재 회 골라 가기">' + grip();
@@ -1082,6 +1098,13 @@ function resultView(){
   }).join('') + '</div>';
   if(run.bonus || run.questExtra) h += '<p class="sk-sub" style="margin-top:10px;font-size:13px">' + [(run.gain ? '문항 +' + run.gain : ''), (run.bonus ? '완료 +' + run.bonus : ''), (run.questExtra ? '퀘스트 보너스 +' + run.questExtra : '')].filter(Boolean).join(' · ') + ' XP</p>';
   var spent = Math.max(0, ((run.endedAt || Date.now()) - (run.startedAt || Date.now())) / 1000);
+  /* v1.125 (Nam): 퀴즈를 통과해 티켓이 생기면 결과 화면에서 티켓이 날아와 꽂히는 움직임 */
+  if(run.ticketGain && window.KGTicket){ try{
+    var _tf = KGTicket.fifths(), _tg = run.ticketGain, _tw = _tg >= 5;
+    var _bits = '';
+    if(!_tw){ var _r = _tf % 5 || 5; for(var _bi = 1; _bi <= 5; _bi++) _bits += '<i class="' + (_bi < _r ? 'on' : _bi === _r ? 'on is-new' : '') + '"></i>'; }
+    h += '<div class="sk-tkg' + (_tw ? ' is-whole' : ' is-bit') + '" role="status" aria-label="' + (_tw ? '티켓 1장을 받았어요' : '티켓 5분의 1장을 받았어요') + '. 지금 ' + KGTicket.plain(_tf) + '"><span class="sk-tkg-ic" aria-hidden="true">' + KGTicket.svg(48) + '<i class="sk-tkg-shine"></i></span><span class="sk-tkg-tx"><b>' + (_tw ? '티켓 +1장' : '티켓 조각 +1/5') + '</b><em>' + (_tw ? '지금 ' + KGTicket.plain(_tf) : (_tf % 5 ? '5조각이면 1장 · 지금 ' + KGTicket.plain(_tf) : '조각 5개가 모여 1장이 됐어요 · 지금 ' + KGTicket.plain(_tf))) + '</em>' + (_tw ? '' : '<span class="sk-tkg-bits" aria-hidden="true">' + _bits + '</span>') + '</span></div>';
+  }catch(e){} }
   if(run.dia) h += '<div class="sk-dia-split"><span class="sk-dia-badge" aria-label="다이아 ' + run.dia + '개 획득">💎 다이아 +' + run.dia + '</span><button type="button" class="sk-dia-shopbtn" data-sk="shop-char" aria-label="상점 열기">상점 가기 ›</button></div>';
   if(!stopped){
     var _rMsg;
@@ -1293,6 +1316,8 @@ function view(){
     if(state.sheet && state.sheet.type === 'stage') h += stageSheet(state.sheet.stage);
     else if(SK.sheet === 'topic') h += topicSheet();
     else if(SK.sheet === 'round') h += roundSheet();
+    else if(SK.sheet === 'regroup') h += regroupSheet();
+    else if(v === 'map' && !SK.sheet && /^g[789]$/.test(course()) && regroupNeeded()){ SK.sheet = 'regroup'; h += regroupSheet(); }
   }
   return h;
 }
