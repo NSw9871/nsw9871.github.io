@@ -13,7 +13,7 @@
     ['expr', '문장 표현', '표', '#F5A9CC', '#D67CA6'], ['mk', '중세 국어', '옛', '#D7BE9E', '#B39574'], ['norm', '맞춤법', '맞', '#F4DC86', '#D2B653'],
     ['g7', '7학년 어휘', '7', '#CBE69A', '#A2C46B'], ['g8', '8학년 어휘', '8', '#AFBCF3', '#8292D6'], ['g9', '9학년 어휘', '9', '#E2B4EA', '#C287CC'], ['hanja', '한자', '漢', '#9EC0D9', '#6F98B8']
   ].map(function (a, i) { return { id: a[0], name: a[1], icon: a[2], c: a[3], d: a[4], app: i < 9 ? 'grammar' : 'vocab' }; }); /* v1.101: 과목마다 다른 파스텔 색 (Nam) */
-  var TOTAL = { g7: 41, g8: 48, g9: 39, hanja: 351 }; /* v1.123: 교재 회별로 다시 묶은 퀴즈 수 */
+  var TOTAL = { g7: 40, g8: 47, g9: 39, hanja: 351 }; /* v1.123: 교재 회별로 다시 묶은 퀴즈 수 */
   /* v1.101: 모든 길 맵이 같이 쓰는 '지금 단계' 테두리 — 단추 윗면과 같은 기울기로 겹쳐 두고,
      단추 가장자리에서 밖으로 커졌다가 다시 가장자리로 돌아온다. 색은 과목 파스텔 색 (Nam) */
   function ring(id, total, done, L, T, w, h, kind) {
@@ -141,7 +141,6 @@
     /* v1.123: 퀴즈 번호는 g*1000 + 300 + 회*10 + 묶음(1~9) */
     for (var r = 1; r <= 30; r++) for (var k = 1; k <= 9; k++) if (parseInt(get('w.stage.' + (g * 1000 + 300 + r * 10 + k) + '.tier', '0'), 10) >= 1) n++;
     return Math.min(n, TOTAL[id] || n);
-    return n;
   }
   function doneVocab() { return done('g7') + done('g8') + done('g9') + done('hanja'); }
   function doneGrammar() { try { var p = C.getProgressSummary().grammar; return p[1] + p[2] + p[3] + p[4]; } catch (e) { return 0; } }

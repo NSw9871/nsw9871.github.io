@@ -38,7 +38,7 @@ function course(){ try{ return courseNow(); }catch(e){ return 'g9'; } }
 function cInfo(id){ return courseInfo(id); }
 function cName(id){ return String(cInfo(id).name).replace('·바른 문장', ''); }
 function stTopicOf(m){ return m.topic === 'special' ? (m.slotTopic || 'g7') : m.topic; }
-function stLabel(m){ if(m && m.hoe) return m.hoe + '-' + (m.part || 1) + '회'; return levelInfo(m.level).name + ' ' + m.order + '단계'; } /* v1.123: 교재 회-묶음 */
+function stLabel(m){ if(m && m.hoe) return m.hoe + ((m.parts || 1) > 1 ? '-' + (m.part || 1) : '') + '회'; return levelInfo(m.level).name + ' ' + m.order + '단계'; } /* v1.123: 교재 회-묶음 */
 function stTitle(m){ return specialTitle(m); }
 function spsAfter(m, c){
   return (MF.stages || []).filter(function(x){ return x.topic === 'special' && x.slotTopic === c && x.afterStageId === m.id && stageCountMeta(x).total > 0; })
@@ -95,7 +95,7 @@ function grip(){ return '<span style="display:block;margin:0 auto;width:44px;hei
 /* v1.118 (Nam): 7·8·9 어휘 길 단추 윗면에 교재 회 숫자만 */
 /* v1.123 (Nam): 숫자는 순서가 아니라 원 교재의 회. 1회의 첫 퀴즈는 1-1(앞 숫자 크게, 뒤 숫자 작게) */
 function qNo(s){ try{ return (window.KGTicket && KGTicket.isCourseStage && KGTicket.isCourseStage(s.id) && !s.sp && (s.hoe || s.order)) ? +(s.hoe || s.order) : 0; }catch(e){ return 0; } }
-function qNoHTML(s, sh){ var r = qNo(s); return '<b class="sk-qno" style="text-shadow:0 2px 0 ' + sh + '">' + r + (s.hoe ? '<small class="sk-qno-k">-' + (s.part || 1) + '</small>' : '') + '</b>'; }
+function qNoHTML(s, sh){ var r = qNo(s); return '<b class="sk-qno" style="text-shadow:0 2px 0 ' + sh + '">' + r + (s.hoe && (s.parts || 1) > 1 ? '<small class="sk-qno-k">-' + (s.part || 1) + '</small>' : '') /* v1.124 (Nam): 한 회가 퀴즈 하나면 1만 */ + '</b>'; }
 var QLOCK = '<svg class="sk-qno-lk" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 /* v1.118 (Nam): 맨 위 '회' 단추 — 회 목록을 스크롤해 고르면 길이 그 자리로 간다(잠금은 그대로) */
 function roundSheet(){
@@ -399,7 +399,7 @@ function mapView(){
       nodes += '<span style="position:absolute;left:' + (p.x - 46) + 'px;width:92px;text-align:center;top:' + (p.y + 41) + 'px"><span style="font-size:12px;font-weight:700;color:#4B3BC9;background:#EEEBFF;border-radius:99px;padding:3px 9px;white-space:nowrap">' + E(spLabel(s.sp)) + ' 스페셜</span></span>';
     } else if(done){
       var tno = tierOf(s.id), rMax = roundsOfStage(s).length, TC = tno >= 3 ? ['#FFC531', '#E0A100'] : tno === 2 ? ['#C3CAD6', '#959DAE'] : ['#E59A5C', '#B96F33']; TC = thuDoneCol('g' + Math.floor((+s.id || 0) / 1000)) || TC; /* v1.101 */
-      nodes += '<a data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + (s.hoe ? s.hoe + '-' + (s.part || 1) + '회 ' : s.order + '단계 ') + lbl + ' 완료 · ' + tno + '/' + rMax + '회차" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:' + TC[0] + ';box-shadow:0 7px 0 ' + TC[1] + ';display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff">' + (qNo(s) ? qNoHTML(s, TC[1]) : IC(49)) + '</a>';
+      nodes += '<a data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + (s.hoe ? stLabel(s) + ' ' : s.order + '단계 ') + lbl + ' 완료 · ' + tno + '/' + rMax + '회차" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:' + TC[0] + ';box-shadow:0 7px 0 ' + TC[1] + ';display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff">' + (qNo(s) ? qNoHTML(s, TC[1]) : IC(49)) + '</a>';
     } else if(now || open){
       var _NC = thuDoneCol('g' + Math.floor((+s.id || 0) / 1000)) || ['#6B5BEF', '#4F3FD0']; /* v1.110 */
       if(now){
@@ -408,12 +408,12 @@ function mapView(){
         nodes += (window.TONGHAP_UNI && TONGHAP_UNI.ring) ? TONGHAP_UNI.ring('g' + Math.floor((+s.id || 0) / 1000), rTotal, rDone, Lx, Tp, 72, 72, 'v') : '<span class="sk-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(rTotal, rDone, '#62B02A') + '</span>'; /* v1.101: 모든 길 같은 테두리 */
         nodes += '<span class="sk-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningBoltSVG() + '</span>';
       }
-      nodes += '<a' + (now ? ' class="sk-now-btn"' : '') + ' data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + (s.hoe ? s.hoe + '-' + (s.part || 1) + '회 ' : s.order + '단계 ') + lbl + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:' + _NC[0] + ';box-shadow:0 7px 0 ' + _NC[1] + ';color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer' + (now ? ';z-index:3' : '') + '">' + (qNo(s) ? qNoHTML(s, _NC[1]) : IC(50)) + '</a>';
+      nodes += '<a' + (now ? ' class="sk-now-btn"' : '') + ' data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + (s.hoe ? stLabel(s) + ' ' : s.order + '단계 ') + lbl + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:' + _NC[0] + ';box-shadow:0 7px 0 ' + _NC[1] + ';color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer' + (now ? ';z-index:3' : '') + '">' + (qNo(s) ? qNoHTML(s, _NC[1]) : IC(50)) + '</a>';
     } else {
       var lkAttr = chLock ? ('data-sk="chest-lock" data-cid="' + E(chestLockIds[s.id]) + '"') : (lvLock ? ('data-sk="lvl-lock" data-lv="' + s.level + '"') : ('data-act="open-stage" data-id="' + s.id + '"'));
-      if(!soon && window.KGTicket && KGTicket.isCourseStage(s.id)) lkAttr = 'data-sk="tk-use" data-id="' + s.id + '" data-name="' + E(s.order + '단계 ' + stTitle(s)) + '" data-why="' + (chLock ? '먼저 위 보물상자를 열어야 해요' : (lvLock ? levelInfo(Math.max(1, s.level - 1)).name + ' 핵심 단계를 80% 이상 끝내면 열려요' : '앞 칸을 통과하면 열려요')) + '"'; /* v1.114 티켓 */
+      if(!soon && window.KGTicket && KGTicket.isCourseStage(s.id)) lkAttr = 'data-sk="tk-use" data-id="' + s.id + '" data-name="' + E((s.hoe ? '' : s.order + '단계 ') + stTitle(s)) + '" data-why="' + (chLock ? '먼저 위 보물상자를 열어야 해요' : (lvLock ? levelInfo(Math.max(1, s.level - 1)).name + ' 핵심 단계를 80% 이상 끝내면 열려요' : '앞 칸을 통과하면 열려요')) + '"'; /* v1.114 티켓 */
       var lkAria = soon ? ' 준비 중' : (chLock ? ' 보물상자 개봉 후 열림' : (lvLock ? ' 수준 잠김' : ' 잠김'));
-      nodes += '<a ' + lkAttr + ' role="button" tabindex="0" aria-label="' + (s.hoe ? s.hoe + '-' + (s.part || 1) + '회 ' : s.order + '단계 ') + lbl + lkAria + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:#E4E5EE;box-shadow:0 7px 0 #CFD1DD;display:flex;align-items:center;justify-content:center;color:#A3A6B6;cursor:pointer">' + (soon ? '<b style="font-size:13px">준비 중</b>' : qNo(s) ? '<span class="sk-qno-wrap">' + qNoHTML(s, '#CFD1DD') + QLOCK + '</span>' : IC(52)) + '</a>';
+      nodes += '<a ' + lkAttr + ' role="button" tabindex="0" aria-label="' + (s.hoe ? stLabel(s) + ' ' : s.order + '단계 ') + lbl + lkAria + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:#E4E5EE;box-shadow:0 7px 0 #CFD1DD;display:flex;align-items:center;justify-content:center;color:#A3A6B6;cursor:pointer">' + (soon ? '<b style="font-size:13px">준비 중</b>' : qNo(s) ? '<span class="sk-qno-wrap">' + qNoHTML(s, '#CFD1DD') + QLOCK + '</span>' : IC(52)) + '</a>';
     }
     if(now){
       var fx = p.x < MW / 2 ? Math.min(p.x + 76, MW - 110) : Math.max(p.x - 162, 20);
