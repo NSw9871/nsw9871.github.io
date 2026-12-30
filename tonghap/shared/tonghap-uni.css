@@ -100,3 +100,5 @@ html[data-calm] .thu-ring{animation:none;transform:perspective(260px) rotateX(40
 /* v1.110: 과목 색 단추 위 아이콘이 잘 보이게 */
 #sk .sk-mapwrap .sk-node-coin>svg,#skMap a[data-act="open-stage"]>svg,.kgh-mapwrap .kgh-node{filter:drop-shadow(0 2px 0 rgba(43,46,64,.22))}
 .kgh-mapwrap .kgh-node.is-now{text-shadow:0 2px 0 rgba(43,46,64,.25)}
+/* v1.112: 문법 길에서는 길 화면 상자가 overflow:hidden이라 맨 위 과목 줄이 따라오지 않았음 (어휘·한자만 됐음) */
+#sk .sk-ph:has(> .sk-map-topbar){overflow:visible!important;overflow-x:clip!important}
