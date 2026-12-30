@@ -56,7 +56,7 @@
     var r = src.getBoundingClientRect();
     S.dx = e.clientX - r.left; S.dy = e.clientY - r.top;
     var g = src.cloneNode(true);
-    g.className = src.className + " od-ghost"; g.removeAttribute("data-act"); var _sr = src.getBoundingClientRect(); g.style.width = Math.ceil(_sr.width) + "px"; g.style.minWidth = Math.ceil(_sr.width) + "px"; g.style.height = Math.ceil(_sr.height) + "px"; g.style.whiteSpace = "nowrap"; g.style.boxSizing = "border-box"; g.style.overflow = "visible";
+    g.className = src.className + " od-ghost"; g.removeAttribute("data-act"); var _sr = r; g.style.width = Math.ceil(_sr.width) + "px"; g.style.minWidth = Math.ceil(_sr.width) + "px"; g.style.height = Math.ceil(_sr.height) + "px"; g.style.whiteSpace = "nowrap"; g.style.boxSizing = "border-box"; g.style.overflow = "visible";
     document.body.appendChild(g); S.ghost = g;
     S.hole = document.createElement("div"); S.hole.className = "od-hole";
     S.hole.style.width = r.width + "px"; S.hole.style.height = r.height + "px";
@@ -108,6 +108,7 @@
     if(e.button > 0 || !orderOn()) return;
     var el = e.target.closest && e.target.closest('#quizScreen [data-act="oplace"], #quizScreen [data-act="ocard"], #sk [data-act="oplace"], #sk [data-act="ocard"]');
     if(!el) return;
+    if(S && S.id !== e.pointerId && (S.drag || holdT)) return; /* 59회차: 누르는 중에 다른 손가락이 닿아도 처음 카드를 지킴 */
     clearHold(); killGhosts();
     S = { el: el, x: e.clientX, y: e.clientY, id: e.pointerId, drag: false,
           kind: el.getAttribute("data-act") === "oplace" ? "placed" : "pool",
@@ -130,9 +131,9 @@
     move(e);
   }, { capture: true, passive: false });
   function up(e){
+    if(!S){ clearHold(); killGhosts(); return; }
+    if(e.pointerId !== S.id) return; /* 58회차: 같은 손가락만 처리. 59회차: 다른 손가락을 떼도 길게 누르기 타이머는 그대로 */
     clearHold();
-    if(!S){ killGhosts(); return; }
-    if(e.pointerId !== S.id) return; /* 58회차: 같은 손가락만 처리 */
     var was = S.drag;
     if(was){ try{ end(); }catch(err){ killGhosts(); } }
     S = null;
