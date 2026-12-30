@@ -19,9 +19,9 @@ function calm(){ return document.documentElement.hasAttribute('data-calm'); }
 /* ---------- 물건 ---------- */
 var LOOKS = ['기본', '밤색 · 호박빛 눈', '차콜 · 잿빛 눈', '애쉬 · 올리브빛 눈'];
 var OUTFITS = ['기본색', '네이비', '세이지', '따뜻한 베이지'];
-var EXTRAS = ['둥근 안경', '사각 안경', '둥근 반투명 선글라스', '사각 반투명 선글라스', '둥근 검정 선글라스', '사각 검정 선글라스', '반짝이 안경', '별가루'];
-var CHAR_NAMES = { student: '서윤', hajun: '하준', minji: '민지', doyun: '도윤', sora: '소라', jihu: '지후', yeona: '연아', taemin: '태민' };
-var PRICE = { char: { student: 0, hajun: 0, minji: 150, doyun: 150, sora: 180, jihu: 180, yeona: 220, taemin: 220 }, look: [0, 40, 60, 80], outfit: [0, 60, 80, 100], extra: [80, 80, 100, 100, 120, 120, 150, 150], theme: { light: 0, mint: 80, dark: 120 }, item: { streak: 90, heart: 50 } };
+var EXTRAS = ['둥근 안경', '사각 안경', '둥근 반투명 선글라스', '사각 반투명 선글라스', '둥근 검정 선글라스', '사각 검정 선글라스', '반짝이 안경', '별가루', '별 머리핀', '꽃 머리핀'];
+var CHAR_NAMES = { student: '서윤', hajun: '하준', panda: '팬더', tman: '남 선생님', twoman: '여 선생님', dad: '아빠', mom: '엄마', gpa: '할아버지', gma: '할머니', squirrel: '다람쥐', dog: '강아지', cat: '고양이', quokka: '쿼카' }; /* v1.118 캐릭터 13명 */
+var PRICE = { char: { student: 0, hajun: 0, panda: 0, tman: 150, twoman: 150, dad: 150, mom: 150, gpa: 180, gma: 180, squirrel: 220, dog: 220, cat: 220, quokka: 220 }, look: [0, 40, 60, 80], outfit: [0, 60, 80, 100], extra: [80, 80, 100, 100, 120, 120, 150, 150, 100, 100], theme: { light: 0, mint: 80, dark: 120 }, item: { streak: 90, heart: 50 } };
 var THEMES = [
   { id: 'light', name: '기본 라이트', mode: 'light', c: ['#F5F6FB', '#FFFFFF', '#5B5AE6', '#1E2030', '#E5E8F1'] },
   { id: 'mint', name: '민트', mode: 'light', c: ['#EAF7F2', '#FFFFFF', '#0B7F70', '#1E2030', '#D3EBE3'] },
@@ -113,7 +113,7 @@ function sync(){
   if(ch) save(s);
   s.got = got; s.fresh = fresh; return s;
 }
-function isFree(k){ return /^(char:(student|hajun)|look:\w+:0|outfit:0|theme:light)$/.test(k); }
+function isFree(k){ return /^(char:(student|hajun|panda)|look:\w+:0|outfit:0|theme:light)$/.test(k); }
 function owns(k, s){ return isFree(k) || (s || sync()).owned.indexOf(k) >= 0; }
 function priceOf(k){ var p = k.split(':'); return p[0] === 'char' ? (PRICE.char[p[1]] || 0) : p[0] === 'look' ? PRICE.look[+p[2]] : p[0] === 'theme' ? PRICE.theme[p[1]] : p[0] === 'item' ? PRICE.item[p[1]] : PRICE[p[0]][+p[1]]; }
 /* 여러 개를 한 번에 산다. 모자라면 아무것도 바꾸지 않는다 */
@@ -185,7 +185,8 @@ var TI = {
 };
 function dia(n){ return '<span class="kgs-dia"><span aria-hidden="true">💎</span> ' + Number(n).toLocaleString('ko-KR') + '</span>'; }
 function base(g){ var a = avatar(); return { version: 2, gender: g, look: a && a.gender === g ? a.look || 0 : 0, outfit: a ? a.outfit || 0 : 0, extra: a && a.version === 2 ? (a.extra || []).slice(0, 1) : [] }; }
-function keysOf(g){ return [0, 1, 2, 3].map(function(i){ return 'look:' + g + ':' + i; }).concat([0, 1, 2, 3].map(function(i){ return 'outfit:' + i; }), EXTRAS.map(function(_, i){ return 'extra:' + i; })); }
+function keysOf(g){ var img = window.V2Avatar && V2Avatar.isImg && V2Avatar.isImg(g), ex = (window.V2Avatar && V2Avatar.extrasFor) ? V2Avatar.extrasFor(g) : EXTRAS.map(function(_, i){ return i; }); /* v1.118: 그림 캐릭터는 머리색·옷 없이 쓸 수 있는 소품만 */
+  return (img ? [] : [0, 1, 2, 3].map(function(i){ return 'look:' + g + ':' + i; }).concat([0, 1, 2, 3].map(function(i){ return 'outfit:' + i; }))).concat(ex.map(function(i){ return 'extra:' + i; })); }
 function wearing(k, g){
   var a = avatar(); if(!a) return false; var p = k.split(':');
   if(a.gender !== g) return false;

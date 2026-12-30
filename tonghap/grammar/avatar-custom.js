@@ -2,19 +2,27 @@
   'use strict';
 
   var KEY = 'kg_all_v1.v1.avatar.v1';
+  /* v1.117: 캐릭터 13명 — 사람 8명(Nam 시트) + 동물 5마리. 새 11명·하준은 그림 한 장(표정 그림이 오면 바꿈) */
   var CHAR_LIST = [
-    { id: 'student', name: '서윤', ic: '🙋‍♀️', free: true,  price: 0 },
-    { id: 'hajun',   name: '하준', ic: '🙋‍♂️', free: true,  price: 0 },
-    { id: 'panda',   name: '팬더', ic: '🐼',   free: true,  price: 0 },
-    { id: 'minji',   name: '민지', ic: '👱‍♀️', free: false, price: 150 },
-    { id: 'doyun',   name: '도윤', ic: '🧑',   free: false, price: 150 },
-    { id: 'sora',    name: '소라', ic: '🎀',   free: false, price: 180 },
-    { id: 'jihu',    name: '지후', ic: '📘',   free: false, price: 180 },
-    { id: 'yeona',   name: '연아', ic: '🌸',   free: false, price: 220 },
-    { id: 'taemin',  name: '태민', ic: '⚡',   free: false, price: 220 }
+    { id: 'student', name: '서윤',      ic: '🙋‍♀️', free: true,  price: 0 },
+    { id: 'hajun',   name: '하준',      ic: '🙋‍♂️', free: true,  price: 0 },
+    { id: 'panda',   name: '팬더',      ic: '🐼',   free: true,  price: 0 },
+    { id: 'tman',    name: '남 선생님', ic: '👨‍🏫', free: false, price: 150 },
+    { id: 'twoman',  name: '여 선생님', ic: '👩‍🏫', free: false, price: 150 },
+    { id: 'dad',     name: '아빠',      ic: '👨',   free: false, price: 150 },
+    { id: 'mom',     name: '엄마',      ic: '👩',   free: false, price: 150 },
+    { id: 'gpa',     name: '할아버지',  ic: '👴',   free: false, price: 180 },
+    { id: 'gma',     name: '할머니',    ic: '👵',   free: false, price: 180 },
+    { id: 'squirrel',name: '다람쥐',    ic: '🐿️', free: false, price: 220 },
+    { id: 'dog',     name: '강아지',    ic: '🐶',   free: false, price: 220 },
+    { id: 'cat',     name: '고양이',    ic: '🐱',   free: false, price: 220 },
+    { id: 'quokka',  name: '쿼카',      ic: '🦘',   free: false, price: 220 }
   ];
+  /* 예전 캐릭터(민지·도윤·소라·지후·연아·태민)로 저장된 모습은 서윤으로 */
+  var OLD_CHARS = { minji:1, doyun:1, sora:1, jihu:1, yeona:1, taemin:1 };
   var CHAR_IDS = CHAR_LIST.map(function(c){ return c.id; });
   function isValidChar(id){ return CHAR_IDS.indexOf(id) >= 0; }
+  var CH_DIR = '../shared/img/chars/';
   function charMeta(id){
     for(var i = 0; i < CHAR_LIST.length; i++) if(CHAR_LIST[i].id === id) return CHAR_LIST[i];
     return CHAR_LIST[0];
@@ -44,87 +52,7 @@
 
   /* M120: 캐릭터별 전용 액세서리 카탈로그 및 1:1 썸네일/SVG 렌더링 */
   var CHAR_ACCESSORIES = {
-    panda: [
-      { name: '대나무 모자', ic: '👒', kind: 'p-hat' },
-      { name: '빨간 리본', ic: '🎀', kind: 'p-ribbon' },
-      { name: '초록 나뭇잎', ic: '🍃', kind: 'p-leaf' },
-      { name: '대나무 가지', ic: '🎋', kind: 'p-bamboo' },
-      { name: '둥근 선글라스', ic: '🕶', kind: 'p-sun' },
-      { name: '꽃 핀', ic: '🌸', kind: 'p-flower' },
-      { name: '반짝이 별', ic: '✨', kind: 'p-spark' },
-      { name: '황금 별가루', ic: '🌟', kind: 'p-star' }
-    ],
     student: [
-      { name: '둥근 안경', ic: '👓', kind: 'g-0' },
-      { name: '사각 안경', ic: '🤓', kind: 'g-1' },
-      { name: '둥근 반투명 선글라스', ic: '🕶', kind: 'g-2' },
-      { name: '사각 반투명 선글라스', ic: '🕶', kind: 'g-3' },
-      { name: '둥근 검정 선글라스', ic: '🕶', kind: 'g-4' },
-      { name: '사각 검정 선글라스', ic: '🕶', kind: 'g-5' },
-      { name: '반짝이 안경', ic: '✨', kind: 'g-6' },
-      { name: '별가루', ic: '🌟', kind: 'g-7' }
-    ],
-    hajun: [
-      { name: '둥근 안경', ic: '👓', kind: 'g-0' },
-      { name: '사각 안경', ic: '🤓', kind: 'g-1' },
-      { name: '둥근 반투명 선글라스', ic: '🕶', kind: 'g-2' },
-      { name: '사각 반투명 선글라스', ic: '🕶', kind: 'g-3' },
-      { name: '둥근 검정 선글라스', ic: '🕶', kind: 'g-4' },
-      { name: '사각 검정 선글라스', ic: '🕶', kind: 'g-5' },
-      { name: '반짝이 안경', ic: '✨', kind: 'g-6' },
-      { name: '별가루', ic: '🌟', kind: 'g-7' }
-    ],
-    minji: [
-      { name: '리본 머리핀', ic: '🎀', kind: 'h-ribbon' },
-      { name: '사각 안경', ic: '🤓', kind: 'g-1' },
-      { name: '둥근 반투명 선글라스', ic: '🕶', kind: 'g-2' },
-      { name: '사각 반투명 선글라스', ic: '🕶', kind: 'g-3' },
-      { name: '둥근 검정 선글라스', ic: '🕶', kind: 'g-4' },
-      { name: '사각 검정 선글라스', ic: '🕶', kind: 'g-5' },
-      { name: '반짝이 안경', ic: '✨', kind: 'g-6' },
-      { name: '별가루', ic: '🌟', kind: 'g-7' }
-    ],
-    doyun: [
-      { name: '둥근 안경', ic: '👓', kind: 'g-0' },
-      { name: '사각 안경', ic: '🤓', kind: 'g-1' },
-      { name: '둥근 반투명 선글라스', ic: '🕶', kind: 'g-2' },
-      { name: '사각 반투명 선글라스', ic: '🕶', kind: 'g-3' },
-      { name: '둥근 검정 선글라스', ic: '🕶', kind: 'g-4' },
-      { name: '사각 검정 선글라스', ic: '🕶', kind: 'g-5' },
-      { name: '반짝이 안경', ic: '✨', kind: 'g-6' },
-      { name: '별가루', ic: '🌟', kind: 'g-7' }
-    ],
-    sora: [
-      { name: '둥근 안경', ic: '👓', kind: 'g-0' },
-      { name: '사각 안경', ic: '🤓', kind: 'g-1' },
-      { name: '둥근 반투명 선글라스', ic: '🕶', kind: 'g-2' },
-      { name: '사각 반투명 선글라스', ic: '🕶', kind: 'g-3' },
-      { name: '둥근 검정 선글라스', ic: '🕶', kind: 'g-4' },
-      { name: '사각 검정 선글라스', ic: '🕶', kind: 'g-5' },
-      { name: '반짝이 안경', ic: '✨', kind: 'g-6' },
-      { name: '별가루', ic: '🌟', kind: 'g-7' }
-    ],
-    jihu: [
-      { name: '둥근 안경', ic: '👓', kind: 'g-0' },
-      { name: '사각 안경', ic: '🤓', kind: 'g-1' },
-      { name: '둥근 반투명 선글라스', ic: '🕶', kind: 'g-2' },
-      { name: '사각 반투명 선글라스', ic: '🕶', kind: 'g-3' },
-      { name: '둥근 검정 선글라스', ic: '🕶', kind: 'g-4' },
-      { name: '사각 검정 선글라스', ic: '🕶', kind: 'g-5' },
-      { name: '반짝이 안경', ic: '✨', kind: 'g-6' },
-      { name: '별가루', ic: '🌟', kind: 'g-7' }
-    ],
-    yeona: [
-      { name: '꽃 머리핀', ic: '🌸', kind: 'h-flower' },
-      { name: '사각 안경', ic: '🤓', kind: 'g-1' },
-      { name: '둥근 반투명 선글라스', ic: '🕶', kind: 'g-2' },
-      { name: '사각 반투명 선글라스', ic: '🕶', kind: 'g-3' },
-      { name: '둥근 검정 선글라스', ic: '🕶', kind: 'g-4' },
-      { name: '사각 검정 선글라스', ic: '🕶', kind: 'g-5' },
-      { name: '반짝이 안경', ic: '✨', kind: 'g-6' },
-      { name: '별가루', ic: '🌟', kind: 'g-7' }
-    ],
-    taemin: [
       { name: '둥근 안경', ic: '👓', kind: 'g-0' },
       { name: '사각 안경', ic: '🤓', kind: 'g-1' },
       { name: '둥근 반투명 선글라스', ic: '🕶', kind: 'g-2' },
@@ -135,25 +63,27 @@
       { name: '별가루', ic: '🌟', kind: 'g-7' }
     ]
   };
+  /* 그림 캐릭터 소품: 번호(extra 칸)는 상점 이름과 같게 — 0 둥근 안경, 4 둥근 검정 선글라스, 7 별가루, 8 별 머리핀, 9 꽃 머리핀 */
+  var IMG_ACC = [];
+  IMG_ACC[0] = { name: '둥근 안경', ic: '👓', kind: 'i-glass' };
+  IMG_ACC[4] = { name: '둥근 검정 선글라스', ic: '🕶', kind: 'i-sun' };
+  IMG_ACC[7] = { name: '별가루', ic: '🌟', kind: 'g-7' };
+  IMG_ACC[8] = { name: '별 머리핀', ic: '⭐', kind: 'i-star' };
+  IMG_ACC[9] = { name: '꽃 머리핀', ic: '🌸', kind: 'i-flower' };
+  var EXTRA_MAX = 10;
   function accListFor(charId){
+    var g = geom[charId];
+    if(g && g.style === 'img'){
+      if(!g.ownGlasses) return IMG_ACC;
+      var l = IMG_ACC.slice(); delete l[0]; return l;
+    }
     return CHAR_ACCESSORIES[charId] || CHAR_ACCESSORIES.student;
   }
-  function pandaExtraSVG(a, g, id){
-    if(!a.extra || !a.extra.length) return '';
-    var n = a.extra[0];
-    if(n === 0) return '<g class="kgav-panda-prop"><ellipse cx="120" cy="84" rx="56" ry="11" fill="#FDE68A" stroke="#B45309" stroke-width="2.4"/><path d="M74 84 Q120 34 166 84 Z" fill="#FCD34D" stroke="#B45309" stroke-width="2.4"/><path d="M84 74 Q120 66 156 74" fill="none" stroke="#16A34A" stroke-width="5" stroke-linecap="round"/></g>';
-    if(n === 1) return '<g class="kgav-panda-prop"><path d="M72 90 L52 76 Q46 90 52 104 Z M72 90 L92 76 Q98 90 92 104 Z" fill="#F43F5E" stroke="#9F1239" stroke-width="2"/><circle cx="72" cy="90" r="6" fill="#FDA4AF" stroke="#9F1239" stroke-width="2"/></g>';
-    if(n === 2) return '<g class="kgav-panda-prop"><path d="M120 76 Q116 56 128 46" fill="none" stroke="#15803D" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="136" cy="54" rx="14" ry="7" transform="rotate(-24 136 54)" fill="#4ADE80" stroke="#15803D" stroke-width="1.8"/></g>';
-    if(n === 3) return '<g class="kgav-panda-prop"><path d="M168 256 L198 176" stroke="#15803D" stroke-width="6" stroke-linecap="round"/><ellipse cx="192" cy="196" rx="13" ry="5.5" transform="rotate(-35 192 196)" fill="#4ADE80" stroke="#15803D" stroke-width="1.5"/><ellipse cx="204" cy="182" rx="11" ry="5" transform="rotate(15 204 182)" fill="#86EFAC" stroke="#15803D" stroke-width="1.5"/></g>';
-    if(n === 4) return '<g class="kgav-eyewear" data-char="panda" stroke-linecap="round"><ellipse cx="' + g.lx + '" cy="' + g.ey + '" rx="22" ry="16" fill="#1E2030" fill-opacity=".86" stroke="#11131A" stroke-width="3.2"/><ellipse cx="' + g.rx + '" cy="' + g.ey + '" rx="22" ry="16" fill="#1E2030" fill-opacity=".86" stroke="#11131A" stroke-width="3.2"/><path d="M' + (g.lx + 22) + ' ' + (g.ey - 2) + ' Q120 ' + (g.ey - 7) + ' ' + (g.rx - 22) + ' ' + (g.ey - 2) + '" fill="none" stroke="#11131A" stroke-width="3.2"/></g>';
-    if(n === 5) return '<g class="kgav-panda-prop"><circle cx="164" cy="96" r="11" fill="#F9A8D4" stroke="#BE185D" stroke-width="1.8"/><circle cx="164" cy="96" r="4.5" fill="#FDE047"/></g>';
-    if(n === 6) return '<g fill="#FFC53D" stroke="#E0A100" stroke-width="1.2"><path class="kgav-st" d="' + star(64, 52, 11) + '"/><path class="kgav-st" d="' + star(178, 56, 12) + '"/></g>';
-    if(n === 7) return stardust(a, g);
-    return '';
-  }
+  function extrasFor(charId){ var l = accListFor(charId), out = []; for(var i = 0; i < l.length; i++) if(l[i]) out.push(i); return out; }
+  function isImg(charId){ var g = geom[charId]; return !!(g && g.style === 'img'); }
 
 
-  /* 캐릭터별 개별 소품 좌표/크기 보정 맵 (총 8종) */
+  /* 캐릭터별 소품 좌표 (서윤은 예전 그림 위에, 나머지는 280×280 그림 위에) */
   var geom = {
     student: {
       w:251, h:300, cx:145, lx:109, rx:171, ey:140, lensW:21, lensH:17, hatX:123, earY:158, ex1:71, ex2:196,
@@ -163,23 +93,23 @@
       cloth:'M0 216L77 205L111 207L125 222L140 226L158 222L165 211L190 207L251 222V300H0Z',
       clothing:['','hue-rotate(203deg) saturate(.66) brightness(.82)','hue-rotate(100deg) saturate(.55) brightness(1.12)','sepia(.50) saturate(.78) brightness(1.30)']
     },
-    hajun: {
-      w:229, h:300, cx:117, lx:83, rx:151, ey:136, lensW:22, lensH:17, hatX:111, earY:155, ex1:50, ex2:184,
-      iris:[[83,139],[152,136]],
-      /* 옆머리·뒷머리 아래쪽까지 확장해 머리색 미적용 구간 제거 */
-      hair:'M0 0H229V168H182Q182 142 174 116L152 84L130 66L121 76L122 108L110 103L91 80Q74 108 58 124L50 156L46 168H0Z',
-      cloth:'M0 205L81 194L93 201L91 214L98 221L119 229L144 216L148 200L169 202L229 224V300H0Z',
-      clothing:['','hue-rotate(43deg) saturate(.73) brightness(.82)','hue-rotate(250deg) saturate(.72) brightness(1.07)','sepia(.50) saturate(.66) brightness(1.35)']
-    },
-    minji:  { w:240, h:300, cx:120, lx:90,  rx:150, ey:136, lensW:20, lensH:16, hatX:120, svg:true, style:'ponytail' },
-    doyun:  { w:240, h:300, cx:120, lx:89,  rx:151, ey:134, lensW:21, lensH:16, hatX:120, svg:true, style:'wavy' },
-    sora:   { w:240, h:300, cx:120, lx:92,  rx:148, ey:140, lensW:19, lensH:15, hatX:120, svg:true, style:'twintail' },
-    jihu:   { w:240, h:300, cx:120, lx:88,  rx:152, ey:133, lensW:21, lensH:16, hatX:120, svg:true, style:'dandy' },
-    yeona:  { w:240, h:300, cx:120, lx:91,  rx:149, ey:138, lensW:20, lensH:16, hatX:120, svg:true, style:'long' },
-    taemin: { w:240, h:300, cx:120, lx:87,  rx:153, ey:132, lensW:21, lensH:16, hatX:120, svg:true, style:'sporty' },
-    panda:  { w:240, h:300, cx:120, lx:88,  rx:152, ey:138, lensW:22, lensH:17, hatX:120, svg:true, style:'panda' }
+    /* v1.117 그림 캐릭터(280×280 얼굴 그림). eye = 두 눈 가운데, pin = 왼쪽 별핀·오른쪽 꽃핀 자리 */
+    hajun:   { style:'img', src:'img/poses/hajun_talk_face.webp', eye:[[105,138],[170,138]], pin:[[64,96],[196,92]] },
+    tman:    { style:'img', src:CH_DIR+'tman_face.webp',     eye:[[108,128],[162,128]], pin:[[68,92],[192,90]], ownGlasses:true },
+    twoman:  { style:'img', src:CH_DIR+'twoman_face.webp',   eye:[[108,135],[160,135]], pin:[[70,98],[190,96]] },
+    dad:     { style:'img', src:CH_DIR+'dad_face.webp',      eye:[[108,125],[168,125]], pin:[[68,86],[196,84]] },
+    mom:     { style:'img', src:CH_DIR+'mom_face.webp',      eye:[[113,133],[175,133]], pin:[[72,94],[196,90]] },
+    gpa:     { style:'img', src:CH_DIR+'gpa_face.webp',      eye:[[105,110],[162,110]], pin:[[66,74],[196,72]] },
+    gma:     { style:'img', src:CH_DIR+'gma_face.webp',      eye:[[112,122],[170,122]], pin:[[60,92],[206,88]] },
+    panda:   { style:'img', src:CH_DIR+'panda_face.webp',    eye:[[85,128],[165,128]],  pin:[[52,78],[200,76]], animal:true },
+    squirrel:{ style:'img', src:CH_DIR+'squirrel_face.webp', eye:[[57,133],[115,133]],  pin:[[34,72],[150,66]], animal:true },
+    dog:     { style:'img', src:CH_DIR+'dog_face.webp',      eye:[[82,123],[137,123]],  pin:[[62,48],[158,44]], animal:true },
+    cat:     { style:'img', src:CH_DIR+'cat_face.webp',      eye:[[98,125],[175,125]],  pin:[[76,72],[198,72]], animal:true },
+    quokka:  { style:'img', src:CH_DIR+'quokka_face.webp',   eye:[[85,128],[162,128]],  pin:[[60,62],[186,60]], animal:true }
   };
 
+  Object.keys(geom).forEach(function(k){ var g = geom[k]; if(g.style !== 'img') return;
+    g.w = 280; g.h = 280; g.lx = g.eye[0][0]; g.rx = g.eye[1][0]; g.ey = Math.round((g.eye[0][1] + g.eye[1][1]) / 2); g.hatX = Math.round((g.lx + g.rx) / 2); });
   var draft = null, session = null, host = null, opener = null, onSave = null, serial = 0;
   var curTab = 1, TABS = [['캐릭터','🙋'],['외모','🎨'],['옷','👕'],['소품','✨']];
   var hist = [], hi = -1, onlyOwned = false;
@@ -188,11 +118,15 @@
     return Number.isInteger(n) && n >= 0 && n < max ? n : fallback;
   }
   function clean(a) {
-    if (!a || typeof a !== 'object' || (a.version !== 1 && a.version !== 2) || !isValidChar(a.gender)) return null;
+    if (!a || typeof a !== 'object' || (a.version !== 1 && a.version !== 2)) return null;
+    var gender = OLD_CHARS[a.gender] ? 'student' : a.gender;
+    if (!isValidChar(gender)) return null;
     var extras=Array.isArray(a.extra)?a.extra:[];
     if(a.version===1) extras=extras.filter(function(n){return n===1||n===2;}).map(function(n){return n-1;});
-    extras=extras.filter(function(n){return bounded(n,8,-1)!==-1;}).slice(0,1);
-    return {version:2,gender:a.gender,look:bounded(a.look,4,0),outfit:bounded(a.outfit,4,0),extra:extras};
+    var ok=extrasFor(gender);
+    extras=extras.filter(function(n){return bounded(n,EXTRA_MAX,-1)!==-1 && ok.indexOf(n)>=0;}).slice(0,1);
+    var img=isImg(gender);
+    return {version:2,gender:gender,look:img?0:bounded(a.look,4,0),outfit:img?0:bounded(a.outfit,4,0),extra:extras};
   }
   /* 저장은 상점과 같은 길로 */
   function getRaw(){ return window.KGShop ? KGShop.get(KEY) : window.localStorage.getItem(KEY); }
@@ -203,102 +137,6 @@
       if(profile && raw.version===1){ putRaw(JSON.stringify(profile)); }
       return profile||session;
     } catch (_) { return session; }
-  }
-
-  /* 신규 6종 캐릭터 벡터 일러스트 — 모든 머리 부위(data-hair="1")가 단일 hairGrad 사용 */
-  function drawSvgChar(a, g, id, mood) {
-    var hp = HAIR_PAL[a.look] || HAIR_PAL[0];
-    var op = OUTFIT_PAL[a.outfit] || OUTFIT_PAL[0];
-    var skin = '#FFE1CB', skinShade = '#F2C3A5', line = '#4A3A36';
-    var grad = '<linearGradient id="' + id + 'hg" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" stop-color="' + hp.top + '"/>' +
-      '<stop offset="55%" stop-color="' + hp.mid + '"/>' +
-      '<stop offset="100%" stop-color="' + hp.bot + '"/>' +
-      '</linearGradient>';
-    var hf = 'url(#' + id + 'hg)';
-    var backHair = '', frontHair = '';
-    if (g.style === 'ponytail') {
-      backHair = '<path data-hair="1" d="M168 84 Q212 72 216 128 Q218 168 192 198 Q186 164 176 144 Q170 124 162 104 Z" fill="' + hf + '" stroke="' + line + '" stroke-width="2.4" stroke-linejoin="round"/>' +
-        '<ellipse cx="176" cy="96" rx="10" ry="12" fill="#F46E7D" stroke="' + line + '" stroke-width="2"/>' +
-        '<path data-hair="1" d="M58 148 Q56 90 120 62 Q184 90 182 148 Q182 196 166 204 H74 Q58 196 58 148 Z" fill="' + hf + '" stroke="' + line + '" stroke-width="2.4"/>';
-      frontHair = '<path data-hair="1" d="M62 122 Q68 62 120 56 Q172 62 178 122 Q158 96 140 108 Q128 90 112 108 Q96 92 78 118 Z" fill="' + hf + '" stroke="' + line + '" stroke-width="2.4" stroke-linejoin="round"/>' +
-        '<path data-hair="1" d="M114 57 Q122 36 134 52" fill="none" stroke="' + hp.mid + '" stroke-width="5" stroke-linecap="round"/>';
-    } else if (g.style === 'wavy') {
-      backHair = '<path data-hair="1" d="M52 138 Q50 72 120 58 Q190 72 188 138 Q188 176 168 184 H72 Q52 176 52 138 Z" fill="' + hf + '" stroke="' + line + '" stroke-width="2.4"/>';
-      frontHair = '<path data-hair="1" d="M56 124 Q58 64 120 52 Q182 64 184 124 Q168 94 150 110 Q134 86 116 112 Q98 88 82 110 Q70 98 56 124 Z" fill="' + hf + '" stroke="' + line + '" stroke-width="2.4" stroke-linejoin="round"/>' +
-        '<path data-hair="1" d="M84 74 Q120 62 154 74" fill="none" stroke="' + hp.hi + '" stroke-width="4" stroke-linecap="round" opacity=".55"/>';
-    } else if (g.style === 'twintail') {
-      backHair = '<path data-hair="1" d="M64 114 Q28 112 24 166 Q22 204 48 220 Q58 192 64 168 Z" fill="' + hf + '" stroke="' + line + '" stroke-width="2.4" stroke-linejoin="round"/>' +
-        '<path data-hair="1" d="M176 114 Q212 112 216 166 Q218 204 192 220 Q182 192 176 168 Z" fill="' + hf + '" stroke="' + line + '" stroke-width="2.4" stroke-linejoin="round"/>' +
-        '<circle cx="60" cy="116" r="9" fill="#FFC531" stroke="' + line + '" stroke-width="2"/><circle cx="180" cy="116" r="9" fill="#FFC531" stroke="' + line + '" stroke-width="2"/>' +
-        '<path data-hair="1" d="M58 148 Q58 76 120 62 Q182 76 182 148 Q182 194 164 202 H76 Q58 194 58 148 Z" fill="' + hf + '" stroke="' + line + '" stroke-width="2.4"/>';
-      frontHair = '<path data-hair="1" d="M64 128 Q68 68 120 60 Q172 68 176 128 Q160 104 142 114 Q128 96 112 114 Q92 98 78 122 Z" fill="' + hf + '" stroke="' + line + '" stroke-width="2.4" stroke-linejoin="round"/>';
-    } else if (g.style === 'dandy') {
-      backHair = '<path data-hair="1" d="M54 134 Q54 68 120 56 Q186 68 186 134 Q186 172 170 182 H70 Q54 172 54 134 Z" fill="' + hf + '" stroke="' + line + '" stroke-width="2.4"/>';
-      frontHair = '<path data-hair="1" d="M58 122 Q64 58 120 52 Q178 58 182 122 Q166 96 146 102 Q130 92 108 106 Q86 98 72 118 Z" fill="' + hf + '" stroke="' + line + '" stroke-width="2.4" stroke-linejoin="round"/>' +
-        '<path data-hair="1" d="M126 55 Q150 66 164 88" fill="none" stroke="' + hp.hi + '" stroke-width="3.5" stroke-linecap="round" opacity=".5"/>';
-    } else if (g.style === 'long') {
-      backHair = '<path data-hair="1" d="M50 132 Q48 64 120 54 Q192 64 190 132 L198 250 Q178 264 156 254 L144 206 H96 L84 254 Q62 264 42 250 Z" fill="' + hf + '" stroke="' + line + '" stroke-width="2.4" stroke-linejoin="round"/>';
-      frontHair = '<path data-hair="1" d="M62 124 Q64 62 120 54 Q176 62 178 124 Q162 100 144 108 Q128 88 112 108 Q96 96 76 118 Z" fill="' + hf + '" stroke="' + line + '" stroke-width="2.4" stroke-linejoin="round"/>' +
-        '<path d="M150 96 L160 88 L168 96 L160 104 Z" fill="#F9A8D4" stroke="' + line + '" stroke-width="1.6"/>';
-    } else {
-      /* sporty */
-      backHair = '<path data-hair="1" d="M54 132 Q54 68 120 56 Q186 68 186 132 Q184 166 168 176 H72 Q56 166 54 132 Z" fill="' + hf + '" stroke="' + line + '" stroke-width="2.4"/>';
-      frontHair = '<path data-hair="1" d="M56 122 L66 74 L84 82 L98 48 L118 68 L138 44 L156 76 L176 68 L184 122 Q168 94 148 106 Q130 84 114 106 Q92 86 72 114 Z" fill="' + hf + '" stroke="' + line + '" stroke-width="2.4" stroke-linejoin="round"/>' +
-        '<path data-hair="1" d="M98 78 Q120 66 144 76" fill="none" stroke="' + hp.hi + '" stroke-width="3.6" stroke-linecap="round" opacity=".5"/>';
-    }
-
-    var eyes = '';
-    if (mood === 'joy') {
-      eyes = '<path d="M' + (g.lx - 11) + ' ' + g.ey + ' Q' + g.lx + ' ' + (g.ey - 12) + ' ' + (g.lx + 11) + ' ' + g.ey + '" fill="none" stroke="' + line + '" stroke-width="3.6" stroke-linecap="round"/>' +
-        '<path d="M' + (g.rx - 11) + ' ' + g.ey + ' Q' + g.rx + ' ' + (g.ey - 12) + ' ' + (g.rx + 11) + ' ' + g.ey + '" fill="none" stroke="' + line + '" stroke-width="3.6" stroke-linecap="round"/>';
-    } else if (mood === 'sad') {
-      eyes = '<circle cx="' + g.lx + '" cy="' + g.ey + '" r="8.5" fill="' + hp.eye + '"/><circle cx="' + g.rx + '" cy="' + g.ey + '" r="8.5" fill="' + hp.eye + '"/>' +
-        '<circle cx="' + (g.lx - 3) + '" cy="' + (g.ey - 3) + '" r="2.6" fill="#fff"/><circle cx="' + (g.rx - 3) + '" cy="' + (g.ey - 3) + '" r="2.6" fill="#fff"/>' +
-        '<path d="M' + (g.lx - 4) + ' ' + (g.ey + 11) + ' Q' + (g.lx - 6) + ' ' + (g.ey + 22) + ' ' + (g.lx - 2) + ' ' + (g.ey + 26) + '" fill="none" stroke="#72BDEA" stroke-width="3.2" stroke-linecap="round"/>' +
-        '<path d="M' + (g.rx + 4) + ' ' + (g.ey + 11) + ' Q' + (g.rx + 6) + ' ' + (g.ey + 22) + ' ' + (g.rx + 2) + ' ' + (g.ey + 26) + '" fill="none" stroke="#72BDEA" stroke-width="3.2" stroke-linecap="round"/>';
-    } else {
-      eyes = '<ellipse cx="' + g.lx + '" cy="' + g.ey + '" rx="8.5" ry="9.5" fill="' + hp.eye + '"/><ellipse cx="' + g.rx + '" cy="' + g.ey + '" rx="8.5" ry="9.5" fill="' + hp.eye + '"/>' +
-        '<circle cx="' + (g.lx - 3) + '" cy="' + (g.ey - 3.5) + '" r="3" fill="#fff"/><circle cx="' + (g.rx - 3) + '" cy="' + (g.ey - 3.5) + '" r="3" fill="#fff"/>' +
-        '<circle cx="' + (g.lx + 2.5) + '" cy="' + (g.ey + 3.5) + '" r="1.4" fill="#fff" opacity=".8"/><circle cx="' + (g.rx + 2.5) + '" cy="' + (g.ey + 3.5) + '" r="1.4" fill="#fff" opacity=".8"/>';
-    }
-
-    var mouth = mood === 'joy'
-      ? '<path d="M106 168 Q120 186 134 168 Z" fill="#E36D75" stroke="' + line + '" stroke-width="2.4" stroke-linejoin="round"/>'
-      : mood === 'glad'
-      ? '<path d="M108 168 Q120 180 132 168" fill="none" stroke="' + line + '" stroke-width="2.8" stroke-linecap="round"/>'
-      : mood === 'sad'
-      ? '<path d="M109 177 Q120 167 131 177" fill="none" stroke="' + line + '" stroke-width="2.8" stroke-linecap="round"/>'
-      : '<path d="M111 172 H129" fill="none" stroke="' + line + '" stroke-width="2.6" stroke-linecap="round"/>';
-
-    var brow = (mood === 'down' || mood === 'sad')
-      ? '<path d="M' + (g.lx - 10) + ' ' + (g.ey - 17) + ' L' + (g.lx + 9) + ' ' + (g.ey - 22) + ' M' + (g.rx - 9) + ' ' + (g.ey - 22) + ' L' + (g.rx + 10) + ' ' + (g.ey - 17) + '" fill="none" stroke="' + hp.bot + '" stroke-width="2.6" stroke-linecap="round"/>'
-      : '<path d="M' + (g.lx - 9) + ' ' + (g.ey - 19) + ' Q' + g.lx + ' ' + (g.ey - 23) + ' ' + (g.lx + 9) + ' ' + (g.ey - 19) + ' M' + (g.rx - 9) + ' ' + (g.ey - 19) + ' Q' + g.rx + ' ' + (g.ey - 23) + ' ' + (g.rx + 9) + ' ' + (g.ey - 19) + '" fill="none" stroke="' + hp.bot + '" stroke-width="2.4" stroke-linecap="round"/>';
-
-    var body = '<path d="M38 298 Q42 232 94 214 L120 226 L146 214 Q198 232 202 298 Z" fill="' + op[0] + '" stroke="' + line + '" stroke-width="2.6" stroke-linejoin="round"/>' +
-      '<path d="M90 214 L120 244 L150 214 L142 204 H98 Z" fill="#FFFFFF" stroke="' + line + '" stroke-width="2.2" stroke-linejoin="round"/>' +
-      '<path d="M120 244 V298" fill="none" stroke="' + op[2] + '" stroke-width="2.4" opacity=".6"/>' +
-      '<path d="M94 214 L108 242 M146 214 L132 242" fill="none" stroke="' + op[1] + '" stroke-width="3" stroke-linecap="round"/>';
-
-    var sweat = (mood === 'plain' || mood === 'down')
-      ? '<g transform="translate(174 128)"><g class="score-drop score-sweat"><path d="M0 1c2 5 5 8 5 12a5 5 0 0 1-10 0c0-4 3-7 5-12Z" fill="#72bdea" stroke="#4e91c7" stroke-width="1"/></g></g>'
-      : '';
-
-    return '<svg class="pose-art" viewBox="0 0 ' + g.w + ' ' + g.h + '" width="' + g.w + '" height="' + g.h + '" aria-hidden="true">' +
-      '<defs>' + grad + '</defs>' +
-      backHair +
-      '<rect x="106" y="182" width="28" height="34" rx="10" fill="' + skinShade + '" stroke="' + line + '" stroke-width="2.2"/>' +
-      body +
-      '<circle cx="62" cy="146" r="11" fill="' + skin + '" stroke="' + line + '" stroke-width="2.2"/>' +
-      '<circle cx="178" cy="146" r="11" fill="' + skin + '" stroke="' + line + '" stroke-width="2.2"/>' +
-      '<path d="M64 134 Q64 78 120 78 Q176 78 176 134 Q176 196 120 198 Q64 196 64 134 Z" fill="' + skin + '" stroke="' + line + '" stroke-width="2.5"/>' +
-      '<ellipse cx="82" cy="158" rx="10" ry="5.5" fill="#F99AA6" opacity=".45"/>' +
-      '<ellipse cx="158" cy="158" rx="10" ry="5.5" fill="#F99AA6" opacity=".45"/>' +
-      brow + eyes + mouth +
-      frontHair +
-      eyewear(a, g, id) +
-      sweat +
-      '</svg>';
   }
 
   function artLayer(a, g, id, base) {
@@ -367,87 +205,53 @@
       (tint?'<path class="kgav-right-glint" d="M'+(l+7)+' '+(y-10)+'q5 1 8 5 M'+(r+7)+' '+(y-10)+'q5 1 8 5" fill="none" stroke="#e3e1ee" opacity="'+(tint===2?'.55':'.37')+'" stroke-width="2.3"/>':'')+'</g>';
   }
 
-  /* M118: 팬더 캐릭터 전용 SVG — 팬더 비율(귀·눈 패치·통통한 몸·스카프/대나무 소품) */
-  function drawPandaChar(a, g, id, mood) {
-    var PANDA_LOOK = [
-      { ear: '#2A2D34', patch: '#2D3138', body: '#FFFFFF', shade: '#E7EBF0', cheek: '#F9A8B8', line: '#262930' },
-      { ear: '#5C3B28', patch: '#6B442D', body: '#FFF9F2', shade: '#EFE2D3', cheek: '#F6A69A', line: '#3F271B' },
-      { ear: '#5A4154', patch: '#6A4C63', body: '#FFF8FB', shade: '#F2E0E8', cheek: '#F48FB1', line: '#422E3D' },
-      { ear: '#2F4F44', patch: '#385E51', body: '#F7FFFB', shade: '#DDEEE6', cheek: '#F7B2B7', line: '#213830' }
-    ];
-    var PANDA_OUTFIT = ['#34D399', '#EF4444', '#3B82F6', '#FBBF24'];
-    var pk = PANDA_LOOK[a.look] || PANDA_LOOK[0];
-    var sc = PANDA_OUTFIT[a.outfit] || PANDA_OUTFIT[0];
-    var eyes = '';
-    if (mood === 'joy') {
-      eyes = '<path d="M' + (g.lx - 10) + ' ' + g.ey + ' Q' + g.lx + ' ' + (g.ey - 10) + ' ' + (g.lx + 10) + ' ' + g.ey + '" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>' +
-        '<path d="M' + (g.rx - 10) + ' ' + g.ey + ' Q' + g.rx + ' ' + (g.ey - 10) + ' ' + (g.rx + 10) + ' ' + g.ey + '" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>';
-    } else if (mood === 'sad') {
-      eyes = '<circle cx="' + g.lx + '" cy="' + g.ey + '" r="7.5" fill="#181A20"/><circle cx="' + g.rx + '" cy="' + g.ey + '" r="7.5" fill="#181A20"/>' +
-        '<circle cx="' + (g.lx - 2.5) + '" cy="' + (g.ey - 2.5) + '" r="2.8" fill="#FFFFFF"/><circle cx="' + (g.rx - 2.5) + '" cy="' + (g.ey - 2.5) + '" r="2.8" fill="#FFFFFF"/>' +
-        '<path d="M' + (g.lx - 5) + ' ' + (g.ey + 11) + ' Q' + (g.lx - 7) + ' ' + (g.ey + 22) + ' ' + (g.lx - 3) + ' ' + (g.ey + 26) + '" fill="none" stroke="#72BDEA" stroke-width="3.2" stroke-linecap="round"/>' +
-        '<path d="M' + (g.rx + 5) + ' ' + (g.ey + 11) + ' Q' + (g.rx + 7) + ' ' + (g.ey + 22) + ' ' + (g.rx + 3) + ' ' + (g.ey + 26) + '" fill="none" stroke="#72BDEA" stroke-width="3.2" stroke-linecap="round"/>';
-    } else {
-      eyes = '<circle cx="' + g.lx + '" cy="' + g.ey + '" r="7.5" fill="#14161B"/><circle cx="' + g.rx + '" cy="' + g.ey + '" r="7.5" fill="#14161B"/>' +
-        '<circle cx="' + (g.lx - 2.8) + '" cy="' + (g.ey - 3) + '" r="3" fill="#FFFFFF"/><circle cx="' + (g.rx - 2.8) + '" cy="' + (g.ey - 3) + '" r="3" fill="#FFFFFF"/>' +
-        '<circle cx="' + (g.lx + 2.2) + '" cy="' + (g.ey + 2.6) + '" r="1.4" fill="#FFFFFF" opacity=".85"/><circle cx="' + (g.rx + 2.2) + '" cy="' + (g.ey + 2.6) + '" r="1.4" fill="#FFFFFF" opacity=".85"/>';
+  /* v1.117: 그림 캐릭터 — 얼굴 그림 한 장 + 우리가 그린 소품(안경·선글라스·별핀·꽃핀) + 땀·눈물 */
+  var OL = '#4a3630';
+  function imgAccSVG(a, g, id){
+    if(!a.extra || !a.extra.length) return '';
+    var n = a.extra[0], it = accListFor(a.gender)[n];
+    if(!it) return '';
+    var L = g.eye[0], R = g.eye[1], lx = L[0], ly = L[1], rx = R[0], ry = R[1], k = it.kind;
+    var sc = Math.max(.8, Math.min(1.25, (rx - lx) / 60)), r = Math.round(19 * sc);
+    if(k === 'i-glass'){
+      return '<g class="kgav-eyewear kgav-iacc" data-kind="i-glass"><g fill="none" stroke="' + OL + '" stroke-width="3" stroke-linecap="round">' +
+        '<circle cx="' + lx + '" cy="' + ly + '" r="' + r + '" fill="#fff" fill-opacity=".14"/><circle cx="' + rx + '" cy="' + ry + '" r="' + r + '" fill="#fff" fill-opacity=".14"/>' +
+        '<path d="M' + (lx + r) + ' ' + (ly - 2) + 'Q' + ((lx + rx) / 2) + ' ' + (ly - 9) + ' ' + (rx - r) + ' ' + (ry - 2) + '"/>' +
+        (g.animal ? '' : '<path d="M' + (lx - r) + ' ' + (ly - 3) + 'L' + (lx - r - 14) + ' ' + (ly - 6) + 'M' + (rx + r) + ' ' + (ry - 3) + 'L' + (rx + r + 14) + ' ' + (ry - 6) + '"/>') + '</g>' +
+        '<path d="M' + (lx - 9) + ' ' + (ly - 9) + 'l6 -4M' + (rx - 9) + ' ' + (ry - 9) + 'l6 -4" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/></g>';
     }
-    var mouth = mood === 'joy'
-      ? '<path d="M107 166 Q120 184 133 166 Z" fill="#F07A8B" stroke="' + pk.line + '" stroke-width="2.2" stroke-linejoin="round"/>'
-      : mood === 'sad'
-      ? '<path d="M110 176 Q120 166 130 176" fill="none" stroke="' + pk.line + '" stroke-width="2.6" stroke-linecap="round"/>'
-      : '<path d="M109 167 Q115 174 120 167 Q125 174 131 167" fill="none" stroke="' + pk.line + '" stroke-width="2.6" stroke-linecap="round"/>';
-    var prop = '';
-    if (a.outfit === 0) {
-      /* 대나무 잎 목걸이/소품 */
-      prop = '<path d="M74 236 L120 222 L166 236" fill="none" stroke="' + pk.line + '" stroke-width="2" opacity=".45"/>' +
-        '<path d="M168 242 Q192 212 206 184" fill="none" stroke="#16A34A" stroke-width="5" stroke-linecap="round"/>' +
-        '<ellipse cx="192" cy="196" rx="14" ry="6" transform="rotate(-30 192 196)" fill="#4ADE80" stroke="#15803D" stroke-width="1.6"/>' +
-        '<ellipse cx="204" cy="182" rx="12" ry="5" transform="rotate(18 204 182)" fill="#86EFAC" stroke="#15803D" stroke-width="1.6"/>';
-    } else if (a.outfit === 1) {
-      /* 빨간 스카프 */
-      prop = '<path d="M70 214 Q120 238 170 214 L176 234 Q120 258 64 234 Z" fill="' + sc + '" stroke="' + pk.line + '" stroke-width="2.2" stroke-linejoin="round"/>' +
-        '<path d="M144 236 L158 278 L138 274 L132 238 Z" fill="' + sc + '" stroke="' + pk.line + '" stroke-width="2.2" stroke-linejoin="round"/>';
-    } else if (a.outfit === 2) {
-      /* 파란 리본 */
-      prop = '<path d="M120 228 L94 214 Q86 228 94 242 Z M120 228 L146 214 Q154 228 146 242 Z" fill="' + sc + '" stroke="' + pk.line + '" stroke-width="2.2" stroke-linejoin="round"/>' +
-        '<circle cx="120" cy="228" r="8" fill="#60A5FA" stroke="' + pk.line + '" stroke-width="2.2"/>';
-    } else {
-      /* 노란 우비 */
-      prop = '<path d="M52 296 Q58 228 120 220 Q182 228 188 296 Z" fill="' + sc + '" stroke="' + pk.line + '" stroke-width="2.4" stroke-linejoin="round"/>' +
-        '<path d="M120 220 V296" stroke="#D97706" stroke-width="2.4"/><circle cx="120" cy="244" r="3.5" fill="#FFF"/><circle cx="120" cy="264" r="3.5" fill="#FFF"/>';
+    if(k === 'i-sun'){
+      var w = Math.round(21 * sc);
+      var lens = function(x, y){ return '<path d="M' + (x - w) + ' ' + (y - 9) + 'Q' + x + ' ' + (y - 13) + ' ' + (x + w) + ' ' + (y - 9) + 'Q' + (x + w - 1) + ' ' + (y + 13) + ' ' + x + ' ' + (y + 14) + 'Q' + (x - w + 1) + ' ' + (y + 13) + ' ' + (x - w) + ' ' + (y - 9) + 'Z" fill="url(#' + id + 'sg)" stroke="' + OL + '" stroke-width="2.6"/>'; };
+      return '<g class="kgav-eyewear kgav-iacc" data-kind="i-sun"><defs><linearGradient id="' + id + 'sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3640"/><stop offset="1" stop-color="#6c6270"/></linearGradient></defs>' +
+        lens(lx, ly) + lens(rx, ry) + '<path d="M' + (lx + w) + ' ' + (ly - 7) + 'Q' + ((lx + rx) / 2) + ' ' + (ly - 12) + ' ' + (rx - w) + ' ' + (ry - 7) + '" fill="none" stroke="' + OL + '" stroke-width="2.6"/>' +
+        '<path d="M' + (lx - 12) + ' ' + (ly - 5) + 'l8 -3M' + (rx - 12) + ' ' + (ry - 5) + 'l8 -3" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".55"/></g>';
     }
-    var sweat = (mood === 'plain' || mood === 'down')
-      ? '<g transform="translate(174 128)"><g class="score-drop score-sweat"><path d="M0 1c2 5 5 8 5 12a5 5 0 0 1-10 0c0-4 3-7 5-12Z" fill="#72bdea" stroke="#4e91c7" stroke-width="1"/></g></g>'
-      : '';
-    return '<svg class="pose-art kg-panda-char" viewBox="0 0 ' + g.w + ' ' + g.h + '" width="' + g.w + '" height="' + g.h + '" aria-hidden="true">' +
-      '<g class="kg-panda-ears">' +
-        '<circle cx="64" cy="92" r="26" fill="' + pk.ear + '" stroke="' + pk.line + '" stroke-width="2.6"/>' +
-        '<circle cx="64" cy="92" r="12" fill="#4B4F5A" opacity=".35"/>' +
-        '<circle cx="176" cy="92" r="26" fill="' + pk.ear + '" stroke="' + pk.line + '" stroke-width="2.6"/>' +
-        '<circle cx="176" cy="92" r="12" fill="#4B4F5A" opacity=".35"/>' +
-      '</g>' +
-      '<path d="M46 296 Q50 218 120 210 Q190 218 194 296 Z" fill="' + pk.ear + '" stroke="' + pk.line + '" stroke-width="2.6" stroke-linejoin="round"/>' +
-      '<ellipse cx="120" cy="262" rx="46" ry="36" fill="' + pk.body + '"/>' +
-      '<ellipse cx="120" cy="144" rx="76" ry="66" fill="' + pk.body + '" stroke="' + pk.line + '" stroke-width="2.6"/>' +
-      '<ellipse cx="120" cy="186" rx="56" ry="18" fill="' + pk.shade + '" opacity=".45"/>' +
-      '<ellipse cx="' + g.lx + '" cy="' + (g.ey + 2) + '" rx="23" ry="19" transform="rotate(-14 ' + g.lx + ' ' + (g.ey + 2) + ')" fill="' + pk.patch + '"/>' +
-      '<ellipse cx="' + g.rx + '" cy="' + (g.ey + 2) + '" rx="23" ry="19" transform="rotate(14 ' + g.rx + ' ' + (g.ey + 2) + ')" fill="' + pk.patch + '"/>' +
-      eyes +
-      '<ellipse cx="70" cy="160" rx="11" ry="6" fill="' + pk.cheek + '" opacity=".62"/>' +
-      '<ellipse cx="170" cy="160" rx="11" ry="6" fill="' + pk.cheek + '" opacity=".62"/>' +
-      '<ellipse cx="120" cy="158" rx="9" ry="6.5" fill="' + pk.line + '"/>' +
-      mouth +
-      prop +
-      pandaExtraSVG(a, g, id) +
-      sweat +
-      '</svg>';
+    if(k === 'i-star'){
+      var x = g.pin[0][0], y = g.pin[0][1], pts = [];
+      for(var i = 0; i < 10; i++){ var an = (-90 + i * 36) * Math.PI / 180, rr = i % 2 ? 7 : 16; pts.push((x + Math.cos(an) * rr).toFixed(1) + ',' + (y + Math.sin(an) * rr).toFixed(1)); }
+      return '<g class="kgav-hairpin kgav-iacc" data-kind="i-star"><defs><radialGradient id="' + id + 'st" cx=".4" cy=".35"><stop offset="0" stop-color="#ffe89a"/><stop offset="1" stop-color="#e9b43c"/></radialGradient></defs><polygon points="' + pts.join(' ') + '" fill="url(#' + id + 'st)" stroke="#9a6a2a" stroke-width="2" stroke-linejoin="round"/></g>';
+    }
+    if(k === 'i-flower'){
+      var fx = g.pin[1][0], fy = g.pin[1][1], pe = '';
+      for(var j = 0; j < 5; j++){ var b = j * 72, px = (fx + Math.cos(b * Math.PI / 180) * 9).toFixed(1), py = (fy + Math.sin(b * Math.PI / 180) * 9).toFixed(1); pe += '<ellipse cx="' + px + '" cy="' + py + '" rx="7.5" ry="6" transform="rotate(' + b + ' ' + px + ' ' + py + ')"/>'; }
+      return '<g class="kgav-hairpin kgav-iacc" data-kind="i-flower"><g fill="#f6b6c8" stroke="#a5546a" stroke-width="1.8">' + pe + '</g><circle cx="' + fx + '" cy="' + fy + '" r="5" fill="#ffd970" stroke="#a5546a" stroke-width="1.6"/></g>';
+    }
+    if(k === 'g-7') return stardust(a, g);
+    return '';
   }
-
+  function drawImgChar(a, g, id, mood){
+    var drop = '<path d="M0 1c2 5 5 8 5 12a5 5 0 0 1-10 0c0-4 3-7 5-12Z" fill="#72bdea" stroke="#4e91c7" stroke-width="1"/>';
+    function dl(x, y, kind){ return '<g transform="translate(' + x + ' ' + y + ')"><g class="score-drop score-' + kind + '">' + drop + '</g></g>'; }
+    var fx = '';
+    if(mood === 'sad') fx = dl(g.eye[0][0] - 4, g.eye[0][1] + 14, 'tear') + dl(g.eye[1][0] + 4, g.eye[1][1] + 14, 'tear-late');
+    else if(mood === 'plain' || mood === 'down') fx = dl(Math.min(262, g.eye[1][0] + 34), g.eye[1][1] - 16, 'sweat');
+    return '<svg class="pose-art kgav-img" data-char="' + a.gender + '" viewBox="0 0 280 280" width="280" height="280" aria-hidden="true">' +
+      '<image href="' + g.src + (window.MG_VER || '') + '" width="280" height="280"/>' + imgAccSVG(a, g, id) + fx + '</svg>';
+  }
   function art(a,p) {
     var g=geom[a.gender] || geom.student, id='kgav'+(++serial);
-    if (g.style === 'panda') return drawPandaChar(a, g, id, p || 'glad');
-    if (g.svg) return drawSvgChar(a, g, id, p || 'glad');
+    if (g.style === 'img') return drawImgChar(a, g, id, p || 'glad');
     if (typeof poseSVG !== 'function') return '';
     return poseSVG(a.gender,p,id).replace(/<image\b[^>]*\/>/,function(base){return artLayer(a,g,id,base);})
       .replace('</svg>',eyewear(a,g,id)+(p==='plain'?
@@ -495,7 +299,8 @@
     if(tab===0) items=CHAR_LIST.map(function(c,i){ return ['gender',i,c.name,'ch:'+c.id]; });
     else if(tab===1) items=looks[g].map(function(n,i){ return ['look',i,n,'sw:g'+g+'-'+i]; });
     else if(tab===2) items=outfits.map(function(n,i){ return ['outfit',i,n,'sw:o-'+i]; });
-    else items=[{name:'소품 없음',ic:'∅'}].concat(accListFor(a.gender)).map(function(it,i){ return ['extra',i,it.name,it.ic]; });
+    else { items=[['extra',0,'소품 없음','∅']]; var al=accListFor(a.gender); for(var ai=0; ai<al.length; ai++) if(al[ai]) items.push(['extra',ai+1,al[ai].name,al[ai].ic]); }
+    if(isImg(a.gender) && (tab===1 || tab===2)) items=items.slice(0,1); /* 그림 캐릭터는 머리색·옷 바꾸기 없음 */
     var cards=items.filter(function(it){
       if(!onlyOwned) return true;
       if(it[0]==='extra'&&!it[1]) return true;
@@ -514,7 +319,7 @@
         : '<span class="kgav-ic" aria-hidden="true">'+vis+'</span>';
       var free=(key==='extra'&&!idx)||(key==='gender'&&CHAR_LIST[idx].free);
       var sk=free?'':keyOf(key,key==='extra'?idx-1:idx,a.gender);
-      var own=free||owned(sk), mv=key==='extra'&&idx>=7;
+      var own=free||owned(sk), mv=key==='extra'&&(idx===7||idx===8)&&!isImg(a.gender)||key==='extra'&&idx===8&&isImg(a.gender);
       return '<button type="button" role="option" aria-selected="'+on+'" class="kgav-card'+(on?' on':'')+(own?'':' lock')+'" data-av-act="avatar-'+key+'" data-choice="'+idx+'">'+
         (on?'<span class="kgav-chk" aria-hidden="true">✓</span>':'')+(mv?'<span class="kgav-dot" role="img" aria-label="움직임 있음"></span>':'')+
         '<span class="kgav-thumb">'+icon+'</span><span class="kgav-name">'+name+'</span><span class="kgav-own">'+(own?(on||!window.KGShop?'':KGShop.hanger+' ')+'보유중':'💎 '+KGShop.price(sk))+'</span></button>';
@@ -594,8 +399,9 @@
     if(act==='avatar-rand'){
       draft.look=Math.floor(Math.random()*4);
       draft.outfit=Math.floor(Math.random()*4);
-      var rr=Math.floor(Math.random()*9);
-      draft.extra=rr?[rr-1]:[];
+      var ex=extrasFor(draft.gender), rr=Math.floor(Math.random()*(ex.length+1));
+      draft.extra=rr?[ex[rr-1]]:[];
+      if(isImg(draft.gender)){ draft.look=0; draft.outfit=0; }
       pushHist(); refresh(t); return true;
     }
     if(act==='avatar-only'){ onlyOwned=!onlyOwned; refresh(t); return true; }
@@ -609,10 +415,12 @@
     }
     if(act==='avatar-gender'&&bounded(n,CHAR_LIST.length,-1)!==-1) {
       var cid = CHAR_IDS[n];
-      if(draft.gender!==cid){ draft.gender=cid; }
+      if(draft.gender!==cid){ draft.gender=cid;
+        if(draft.extra && draft.extra.length && extrasFor(cid).indexOf(draft.extra[0])<0) draft.extra=[];
+        if(isImg(cid)){ draft.look=0; draft.outfit=0; } }
     } else if(act==='avatar-look'&&bounded(n,4,-1)!==-1) draft.look=n;
     else if(act==='avatar-outfit'&&bounded(n,4,-1)!==-1) draft.outfit=n;
-    else if(act==='avatar-extra'&&bounded(n,9,-1)!==-1) draft.extra=n?[n-1]:[];
+    else if(act==='avatar-extra'&&bounded(n,EXTRA_MAX+1,-1)!==-1&&(!n||extrasFor(draft.gender).indexOf(n-1)>=0)) draft.extra=n?[n-1]:[];
     pushHist(); refresh(t);return true;
   }
   function artHTML(mood){ var a=read(); return a? art(a, mood||'glad') : ''; }
@@ -622,7 +430,7 @@
   }
   function wear(a){ var c=clean(a); if(!c) return false; session=c; putRaw(JSON.stringify(c)); if(draft){ draft=clean(c); pushHist(); } return true; }
   window.V2Avatar={
-    CHARS:CHAR_LIST, GEOM:geom, HAIR_PAL:HAIR_PAL,
+    CHARS:CHAR_LIST, GEOM:geom, HAIR_PAL:HAIR_PAL, extrasFor:extrasFor, isImg:isImg, accFor:accListFor,
     thumbHTML:thumbHTML, wear:wear, isOpen:function(){return !!(host&&!host.hidden&&draft);},
     reload:function(){refresh();}, open:open, renderEditor:renderEditor, handleAction:handleAction,
     hasSaved:function(){return !!read();}, renderResult:renderResult, artHTML:artHTML, art:art

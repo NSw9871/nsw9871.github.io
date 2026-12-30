@@ -138,3 +138,5 @@ html[data-theme="dark"] .thu-ring path[stroke="#4A4E62"]{stroke:#C9CCDA}
 .sk-chest-btn.is-claimed,.sk-chest.is-claimed,.kgh-chest.is-claimed{opacity:1!important;filter:none!important}
 .sk-chest-btn .sk-chest-badge.is-claimed{top:2px;bottom:auto}
 html[data-theme="dark"] #sk .sk-mg-lockmsg{color:#B4B8CC!important}
+/* v1.118: 어두운 화면에서 이미 연 푸른 상자의 테두리가 바탕에 묻히지 않게 (대비 3:1 이상) */
+html[data-theme="dark"] svg.thu-chest [stroke="#2F5577"]{stroke:#A9C6E3}

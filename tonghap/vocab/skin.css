@@ -1401,3 +1401,27 @@ html:not([data-theme="dark"]) .skx-kick{color:#5A4AE0}
 @media (max-width:340px){#sk .sk-map-topbar{padding-left:8px!important;padding-right:8px!important;gap:4px!important}#sk .sk-map-topbar>.tk-pill,#sk .sk-map-topbar>span.sk-card{padding:0 5px!important}#sk .sk-map-topbar>.sk-tb-topic{padding:0 6px!important}}
 @media (max-width:400px){#sk .sk-map-topbar>.sk-tb-topic{padding:0 6px!important;gap:3px!important;letter-spacing:-.3px}}
 @media (max-width:340px){#sk .sk-map-topbar>.sk-tb-topic{font-size:13px!important}#sk .sk-map-topbar>.sk-tb-topic>svg:last-child{display:none}}
+
+/* v1.118 (Nam): 7·8·9 어휘 길 단추 윗면의 교재 회 숫자, 맨 위 '회' 단추와 회 목록 */
+#sk .sk-qno{font-size:30px;font-weight:900;line-height:1;letter-spacing:-1px;color:#fff;pointer-events:none;font-variant-numeric:tabular-nums}
+#sk .sk-qno-wrap{display:flex;align-items:center;gap:3px;color:#A3A6B6}
+#sk .sk-qno-wrap .sk-qno{color:#A3A6B6;font-size:26px}
+#sk .sk-qno-lk{flex:none;margin-top:2px}
+#sk .sk-qflash{animation:sk-qflash .7s ease-in-out 2}
+@keyframes sk-qflash{0%,100%{filter:none}50%{filter:brightness(1.18) drop-shadow(0 0 10px rgba(107,91,239,.7))}}
+html[data-calm] #sk .sk-qflash{animation:none}
+#sk .sk-tb-round{flex:0 0 auto;height:44px;padding:0 9px;border:0;border-radius:14px;display:flex;align-items:center;gap:2px;font:inherit;font-size:14px;font-weight:800;color:#1E2030;cursor:pointer;white-space:nowrap}
+#sk .sk-rs-list{display:flex;flex-direction:column;gap:6px}
+#sk .sk-rs-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;border:2px solid transparent;border-radius:16px;background:#F4F5F9;font:inherit;color:#1E2030;text-align:left;cursor:pointer}
+#sk .sk-rs-row.is-cur{border-color:#6B5BEF;background:#F4F2FF}
+#sk .sk-rs-no{flex:none;width:40px;height:40px;border-radius:50%;background:#E4E5EE;color:#5B5F73;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900}
+#sk .sk-rs-no.is-done{background:#6B5BEF;color:#fff}
+#sk .sk-rs-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
+#sk .sk-rs-tx b{font-size:15px;font-weight:900}
+#sk .sk-rs-tx i{font-style:normal;font-size:12.5px;color:#6A6E82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme="dark"] #sk .sk-tb-round{color:#ECEDF6}
+html[data-theme="dark"] #sk .sk-rs-row{background:#22243A;color:#ECEDF6}
+html[data-theme="dark"] #sk .sk-rs-row.is-cur{background:#2A2650;border-color:#8E80FF}
+html[data-theme="dark"] #sk .sk-rs-no{background:#33364A;color:#C9CCDA}
+html[data-theme="dark"] #sk .sk-rs-tx i{color:#AEB2C4}
+@media (max-width:360px){#sk .sk-tb-round{padding:0 6px;font-size:13px}}
