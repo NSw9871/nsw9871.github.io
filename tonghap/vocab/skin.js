@@ -297,7 +297,7 @@ function mapView(){
   });
   /* v1.116: 티켓으로 연 칸과, 그 칸부터 차례로 통과해 이어진 다음 칸은 수준·상자 잠금을 넘는다 */
   var tkChain = {};
-  try{ if(window.KGTicket){ var _pc = false, _pd = false; list.forEach(function(st){ if(st.sp) return; var ch = KGTicket.opened(st.id) || (_pc && _pd); if(ch) tkChain[st.id] = true; _pc = ch; _pd = isDone(st.id); }); } }catch(e){}
+  try{ if(window.KGTicket){ var _pc = false, _pd = false; list.forEach(function(st){ if(st.sp){ if(KGTicket.opened(st.id)) tkChain[st.id] = true; return; } var ch = KGTicket.opened(st.id) || (_pc && _pd); if(ch) tkChain[st.id] = true; _pc = ch; _pd = isDone(st.id); }); } }catch(e){}
   var cur = null;
   try{ for(var ci0 = 0; ci0 < list.length; ci0++){ var cm = list[ci0]; if(cm.status === 'ready' && (tkChain[cm.id] || (levelUnlocked(cm.level) && !chestLockIds[cm.id])) && isStageOpen(cm) && !isDone(cm.id)){ cur = cm; break; } } }catch(e){}
   SK.roundNow = cur ? cur.id : '';
