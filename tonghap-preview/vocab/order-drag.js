@@ -17,7 +17,11 @@
   setInterval(function(){ if((!S || !S.drag) && document.querySelector(".od-ghost")) killGhosts(); }, 400);
   window.addEventListener("blur", function(){ clearHold(); if(S && S.drag){ S.over = "out"; S.overPool = false; try{ end(); }catch(e){} } S = null; killGhosts(); });
   document.addEventListener("visibilitychange", function(){ if(document.hidden){ clearHold(); S = null; killGhosts(); } });
-  function tray(){ return document.querySelector("#quizScreen .tray, #sk .sk-tray"); } /* 12-25: 새 화면(#sk)에서도 끌어 옮기기 */
+  /* v1.136: 새 화면(#sk)이 켜져 있으면 숨은 옛 화면(#app 안 #quizScreen)의 칸이 아니라 #sk 칸을 써야 한다.
+     전에는 문서 순서상 숨은 옛 칸을 먼저 집어서, 끌어도 자리가 바뀌지 않고 끌던 그림만 남았다 */
+  function skOn(){ return document.documentElement.hasAttribute("data-sk") && !!document.querySelector("#sk .sk-tray"); }
+  function tray(){ return skOn() ? document.querySelector("#sk .sk-tray") : document.querySelector("#quizScreen .tray"); }
+  function poolBox(){ return skOn() ? document.querySelector("#sk .sk-chips") : document.querySelector("#quizScreen .chips"); }
   function orderOn(){ var it = window.currentItem && currentItem(); return it && it.type === "order" && run && run.draft && Array.isArray(run.draft.placed); }
   function slots(tr){ return Array.prototype.slice.call(tr.querySelectorAll('[data-act="oplace"], .od-hole')); }
   function insertIndex(tr, x, y){
@@ -121,7 +125,7 @@
       if(start(e) === false) return;
     }
     e.preventDefault();
-    var pool = document.querySelector("#quizScreen .chips, #sk .sk-chips");
+    var pool = poolBox();
     if(pool){ var pr = pool.getBoundingClientRect(); S.overPool = e.clientY > pr.top - 10 && e.clientY < pr.bottom + 10; }
     move(e);
   }, { capture: true, passive: false });
