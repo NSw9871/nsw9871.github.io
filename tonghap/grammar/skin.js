@@ -831,7 +831,7 @@ function recordView(){
     var heatBody = (KGLook.heatHTML ? KGLook.heatHTML(Lg, days) : '');
     h += '<div class="sk-card" style="margin:12px 18px 0;padding:16px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">공부한 날</b><span class="sk-sub" style="font-size:12px">최근 18주 · ' + days + '일 연속</span></div>' + heatBody + '<p class="sk-sub" style="font-size:12px;margin-top:8px">날짜별 기록은 ' + E(String(Lg.since).replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$2월 $3일')) + '부터 모으고 있어요.</p></div>';
   }
-  h += '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 18px 0">' + [['모은 XP', totalXP().toLocaleString('ko-KR'), '#9D6700'], ['끝낸 단계', doneN, '#4B3BC9'], ['최고 연속 정답', bestS + '문제', '#C9661A']].map(function(x){
+  h += '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 18px 0">' + [['모은 XP', totalXP().toLocaleString('ko-KR'), '#9D6700'], ['끝낸 단계·퀴즈', doneN, '#4B3BC9'], ['최고 연속 정답', bestS + '문제', '#C9661A']].map(function(x){
     return '<div class="sk-card" style="padding:12px 8px;text-align:center"><p class="sk-sub" style="font-size:12px">' + x[0] + '</p><p style="font-size:20px;font-weight:900;color:' + x[2] + ';margin-top:2px">' + x[1] + '</p></div>';
   }).join('') + '</div>';
   var crow = '';
@@ -842,7 +842,7 @@ function recordView(){
     crow += '<div style="display:flex;align-items:center;gap:10px"><span style="width:70px;font-size:13.5px;font-weight:700">' + E(cName(c.id)) + '</span><span style="flex:1;height:10px;border-radius:99px;background:#ECEDF3;overflow:hidden"><i style="display:block;height:100%;width:' + Math.round(dn * 100 / list.length) + '%;border-radius:99px;background:' + c.c + '"></i></span><span style="width:52px;text-align:right;font-size:13px;font-weight:700">' + dn + '/' + list.length + '</span></div>';
   });  crow += TONGHAP_UNI.progRows();
 
-  h += '<div class="sk-card" style="margin:12px 18px 0;padding:16px"><b style="font-size:15px">과목별로 끝낸 단계</b><div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">' + crow + '</div></div>';
+  h += '<div class="sk-card" style="margin:12px 18px 0;padding:16px"><b style="font-size:15px">과목별 진도</b><div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">' + crow + '</div></div>';
   h += tabs(3) + '</div>';
   return h;
 }

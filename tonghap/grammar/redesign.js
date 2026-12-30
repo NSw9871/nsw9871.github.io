@@ -165,10 +165,10 @@
     return '<div class="rd-head"><h2>학습 기록</h2><button type="button" class="rd-link lk-rrank" data-x="rank" data-rd="close">🏆 순위표</button><button type="button" class="rd-x" data-rd="close" aria-label="닫기">✕</button></div>' + extra +
       '<div class="rd-stats" style="margin-top:12px">' +
         '<div class="rd-stat"><small>모은 XP</small><b style="color:#9D6700">' + xpv + '</b></div>' +
-        '<div class="rd-stat"><small>끝낸 단계</small><b style="color:#4B3BC9">' + done + '</b></div>' +
+        '<div class="rd-stat"><small>끝낸 단계·퀴즈</small><b style="color:#4B3BC9">' + done + '</b></div>' +
         '<div class="rd-stat"><small>연속 학습</small><b style="color:#C9661A">' + days + '일</b></div>' +
       '</div>' +
-      '<p class="rd-lbl">과목별로 끝낸 단계</p><div class="rd-group">' + rows + '</div>' +
+      '<p class="rd-lbl">과목별 진도</p><div class="rd-group">' + rows + '</div>' +
       '<p class="rd-lbl">최고 연속 정답</p><div class="rd-group">' + row(best + '문제', '한 번도 틀리지 않고 이어서 맞힌 가장 긴 기록', '') + '</div>' +
       '<div style="display:flex;gap:10px;margin-top:16px"><button type="button" class="btn ghost" data-x="rank" data-rd="close">순위표 보기</button></div>';
   }

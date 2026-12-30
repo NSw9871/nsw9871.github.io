@@ -1229,7 +1229,7 @@ function recordView(){
       '<span>많음 (100+)</span></div>';
     h += '<div class="sk-card" style="margin:12px 18px 0;padding:16px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">공부한 날</b><span class="sk-sub" style="font-size:12px">최근 18주 · ' + days + '일 연속</span></div><div class="sk-heat" role="group" aria-label="최근 18주 동안 공부한 날 기록, ' + days + '일 연속">' + cells + '</div>' + legend + '<p id="skHeatTip" class="sk-sub" style="font-size:12px;margin-top:6px">날짜별 기록은 ' + E(String(Lg.since).replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$2월 $3일')) + '부터 모으고 있어요. 칸을 누르면 문제 수가 보여요.</p></div>';
   }
-  h += '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 18px 0">' + [['모은 XP', totalXP().toLocaleString('ko-KR'), '#9D6700'], ['끝낸 단계', doneN, '#4B3BC9'], ['최고 연속 정답', bestS + '문제', '#C9661A']].map(function(x){
+  h += '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 18px 0">' + [['모은 XP', totalXP().toLocaleString('ko-KR'), '#9D6700'], ['끝낸 퀴즈', doneN, '#4B3BC9'], ['최고 연속 정답', bestS + '문제', '#C9661A']].map(function(x){
     return '<div class="sk-card" style="padding:12px 8px;text-align:center"><p class="sk-sub" style="font-size:12px">' + x[0] + '</p><p style="font-size:20px;font-weight:900;color:' + x[2] + ';margin-top:2px">' + x[1] + '</p></div>';
   }).join('') + '</div>';
   var crow = '';
@@ -1239,7 +1239,7 @@ function recordView(){
     var dn = list.filter(function(s){ return isDone(s.id); }).length;
     crow += '<div style="display:flex;align-items:center;gap:10px"><span style="width:70px;font-size:13.5px;font-weight:700">' + E(cName(c.id)) + '</span><span style="flex:1;height:10px;border-radius:99px;background:#ECEDF3;overflow:hidden"><i style="display:block;height:100%;width:' + Math.round(dn * 100 / list.length) + '%;border-radius:99px;background:' + c.c + '"></i></span><span style="width:52px;text-align:right;font-size:13px;font-weight:700">' + dn + '/' + list.length + '</span></div>';
   });
-  h += '<div class="sk-card" style="margin:12px 18px 0;padding:16px"><b style="font-size:15px">과목별로 끝낸 단계</b><div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">' + crow + '</div></div>';
+  h += '<div class="sk-card" style="margin:12px 18px 0;padding:16px"><b style="font-size:15px">과목별로 끝낸 퀴즈</b><div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">' + crow + '</div></div>';
   h += tabs(4) + '</div>';
   return h;
 }
@@ -1281,9 +1281,9 @@ function settingsView(){
   var rbtn = function(label, act, danger){ return '<button type="button" data-sk="' + act + '" style="border:0;border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;background:' + (danger ? '#FEE2E2' : '#F3F4F6') + ';color:' + (danger ? '#B91C1C' : '#374151') + '">' + label + '</button>'; };
   h += sgroup('팬더 꾸미기', [srow('내 팬더 꾸미기', '모자·안경·스카프·소품·배경을 팬더에 맞게 꾸며요', link('꾸미기', 'data-sk="panda-open"'))]);
   h += sgroup('기록 초기화', [
-    srow('7학년 초기화', '7학년 단계 완료·점수 기록만 지워요', rbtn('초기화', 'reset-g7', false)),
-    srow('8학년 초기화', '8학년 단계 완료·점수 기록만 지워요', rbtn('초기화', 'reset-g8', false)),
-    srow('9학년 초기화', '9학년 단계 완료·점수 기록만 지워요', rbtn('초기화', 'reset-g9', false)),
+    srow('7학년 초기화', '7학년 퀴즈 완료·점수 기록만 지워요', rbtn('초기화', 'reset-g7', false)),
+    srow('8학년 초기화', '8학년 퀴즈 완료·점수 기록만 지워요', rbtn('초기화', 'reset-g8', false)),
+    srow('9학년 초기화', '9학년 퀴즈 완료·점수 기록만 지워요', rbtn('초기화', 'reset-g9', false)),
     srow('한자 초기화', '한자 급수·단계·보물상자·진단 기록만 지워요', rbtn('초기화', 'reset-hanja', false)),
     srow('전체 초기화', '문법·어휘·한자의 모든 학습 기록을 지워요', rbtn('전체 초기화', 'reset-all', true))
   ]);
@@ -2262,7 +2262,7 @@ window.KGSkin = { goTab: goTab, topicGo: topicGo, tabsHTML: tabs, meImg: functio
   function clearedCount(){
     var all = 0, done = 0, name = '', hoe = false;
     try{
-      if(typeof stagesOf !== 'function' || typeof tierOf !== 'function') return { all: 0, done: 0, name: '' };
+      if(typeof stagesOf !== 'function' || typeof tierOf !== 'function') return { all: 0, done: 0, name: '', hoe: false };
       var m = STAGE_BY_ID[run.stageId], tp = (typeof stTopicOf === 'function') ? stTopicOf(m) : m.topic;
       var list = stagesOf(m.level, tp).filter(function(x){ return x && x.status === 'ready'; });
       all = list.length; done = list.filter(function(x){ return tierOf(x.id) >= 1; }).length; hoe = !!m.hoe;

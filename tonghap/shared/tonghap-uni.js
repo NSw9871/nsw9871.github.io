@@ -189,7 +189,7 @@
   /* ---------- 초기화·버전 ---------- */
   var RESETS = [['g1', '문법 기본'], ['g2', '문법 중급'], ['g3', '문법 고급'], ['g4', '문법 최고급'], ['w7', '7학년 어휘'], ['w8', '8학년 어휘'], ['w9', '9학년 어휘'], ['hj', '한자']];
   function settingsReset() {
-    return '<p class="sk-lbl" style="padding:14px 22px 5px">학습 기록 초기화</p><div class="sk-card" style="margin:0 18px;border-radius:20px;padding:14px 16px"><p class="sk-sub" style="font-size:12.5px;line-height:1.5">고른 과목의 끝낸 단계와 점수만 지워요. XP·다이아·꾸미기와 다른 과목은 그대로 남아요.</p><div class="thu-resets">' + RESETS.map(function (r) { return '<button type="button" data-thu-reset="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div><button type="button" class="thu-all" data-thu-reset="all">전체 초기화</button></div>';
+    return '<p class="sk-lbl" style="padding:14px 22px 5px">학습 기록 초기화</p><div class="sk-card" style="margin:0 18px;border-radius:20px;padding:14px 16px"><p class="sk-sub" style="font-size:12.5px;line-height:1.5">고른 과목의 진도와 점수만 지워요. XP·다이아·꾸미기와 다른 과목은 그대로 남아요.</p><div class="thu-resets">' + RESETS.map(function (r) { return '<button type="button" data-thu-reset="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div><button type="button" class="thu-all" data-thu-reset="all">전체 초기화</button></div>';
   }
   function versionBlock() {
     return '<p class="sk-lbl" style="padding:14px 22px 5px">앱 정보</p><div class="sk-card" style="margin:0 18px;border-radius:20px;padding:4px 0">' +
@@ -206,7 +206,7 @@
   }
   function askReset(k, sure) {
     var all = k === 'all', nm = all ? '전체 기록' : (RESETS.filter(function (r) { return r[0] === k; })[0] || [])[1];
-    openBox('<h1>' + (sure ? '정말 모두 지울까요?' : esc(nm) + '을(를) 지울까요?'.replace('을(를)', all || /[가-힣]/.test(nm) && (nm.charCodeAt(nm.length - 1) - 0xAC00) % 28 ? '을' : '를')) + '</h1><p class="thu-p">' + (all ? 'XP·다이아·꾸미기·리그와 모든 과목의 기록이 지워져요. 되돌릴 수 없어요.' : '끝낸 단계와 점수가 지워져요. 되돌릴 수 없어요.') + '</p><div class="thu-two-btn"><button type="button" data-thu="close">취소</button><button type="button" class="red" data-thu-reset-ok="' + (all && !sure ? 'all1' : k) + '">' + (all && !sure ? '다음' : '지우기') + '</button></div>', '기록 지우기');
+    openBox('<h1>' + (sure ? '정말 모두 지울까요?' : esc(nm) + '을(를) 지울까요?'.replace('을(를)', all || /[가-힣]/.test(nm) && (nm.charCodeAt(nm.length - 1) - 0xAC00) % 28 ? '을' : '를')) + '</h1><p class="thu-p">' + (all ? 'XP·다이아·꾸미기·리그와 모든 과목의 기록이 지워져요. 되돌릴 수 없어요.' : '진도와 점수가 지워져요. 되돌릴 수 없어요.') + '</p><div class="thu-two-btn"><button type="button" data-thu="close">취소</button><button type="button" class="red" data-thu-reset-ok="' + (all && !sure ? 'all1' : k) + '">' + (all && !sure ? '다음' : '지우기') + '</button></div>', '기록 지우기');
   }
   function doReset(k) {
     if (k === 'all1') return askReset('all', true);

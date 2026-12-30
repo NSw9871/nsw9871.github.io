@@ -951,6 +951,9 @@ html[data-rd] #quizScreen .vp-form .btn.primary,
   #sk [data-sk-ask="1"] img, #sk [data-sk-ask="1"] svg.sk-av { width: 42px !important; height: 42px !important; }
   #sk .sk-bub { padding: 8px 12px !important; font-size: 14.5px !important; line-height: 1.35 !important; }
   #sk .sk-card { margin: 8px 14px 0 !important; padding: 12px 14px !important; border-radius: 18px !important; }
+  /* v1.131: 나란히 놓인 작은 카드(기록 화면)는 바깥 여백을 빼서 글자가 세로로 쌓이지 않게 */
+  #sk [style*="display:grid"] > .sk-card { margin: 0 !important; padding: 12px 8px !important; min-width: 0; word-break: keep-all; }
+  #sk [style*="flex-wrap:wrap"] > .sk-card, #sk span.sk-card { margin: 0 !important; padding: 0 10px !important; }
   #sk .sk-card p { font-size: 16px !important; line-height: 1.44 !important; }
   #sk .sk-opt { min-height: 44px !important; padding: 8px 11px !important; font-size: 14.5px !important; line-height: 1.28 !important; border-radius: 15px !important; gap: 9px !important; }
   #sk .sk-key { width: 25px !important; height: 25px !important; font-size: 12px !important; border-radius: 8px !important; flex: none !important; }
