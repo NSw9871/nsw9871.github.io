@@ -2135,7 +2135,7 @@ window.KGSkin = { goTab: goTab, topicGo: topicGo, tabsHTML: tabs, meImg: functio
     var cleanMeaning = function(s){
       var t = cl(s);
       /* v1.136 (Nam 12-31): 정리 목록은 '어휘: 뜻'만 — 틀린 뜻풀이 안내 문장은 빼기 */
-      t = t.replace(/^틀린 뜻풀이입니다\.\s*실제 뜻\s*[—-]\s*/, '').replace(/\s*\(제시된 뜻은 [^)]*\)\s*$/, '').trim();
+      t = t.replace(/^틀린 뜻풀이입니다\.\s*실제 뜻\s*[—–-]\s*/, '').replace(/\s*\(제시된 뜻은 [^)]*\)\.?\s*$/, '').trim();
       /* Remove trailing (예: ...) example block cleanly without leaving dangling ')' */
       t = t.replace(/\s*\(\s*예\s*[:：][\s\S]*$/, '').trim();
       /* Remove stray <유의어>/<반의어> tags while keeping word */
@@ -2329,8 +2329,8 @@ window.KGSkin = { goTab: goTab, topicGo: topicGo, tabsHTML: tabs, meImg: functio
     var b0 = snap.k === rk ? snap.done : c.done, r0 = snap.k === rk ? snap.right : now;
     var p0 = c.all ? Math.round(b0 / c.all * 100) : 0, p1 = c.all ? Math.round(c.done / c.all * 100) : 0;
     var up = c.done - b0, plus = now - r0;
-    var o = ovOpen('<p class="skx-kick">내 기록</p><h2 class="skx-h">' + (up > 0 ? (c.hoe ? '새 퀴즈를 통과했어요!' : '새 단계를 통과했어요!') : '오늘도 한 걸음 나아갔어요') + '</h2>' +
-      '<div class="skx-pg"><div class="skx-pgh"><span>' + esc2(c.name || '진도') + '</span><b>' + (c.all + '단계 중 ' + c.done + '단계') + '</b></div><div class="skx-bar" role="progressbar" aria-label="진도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p1 + '"><i style="width:' + (calm() ? p1 : p0) + '%"></i></div>' + (up > 0 ? '<p class="skx-up">+' + up + (c.hoe ? '개' : '단계') + '</p>' : '') + '</div>' +
+    var o = ovOpen('<p class="skx-kick">내 기록</p><h2 class="skx-h">' + (up > 0 ? '새 단계를 통과했어요!' : '오늘도 한 걸음 나아갔어요') + '</h2>' +
+      '<div class="skx-pg"><div class="skx-pgh"><span>' + esc2(c.name || '진도') + '</span><b>' + (c.all + '단계 중 ' + c.done + '단계') + '</b></div><div class="skx-bar" role="progressbar" aria-label="진도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p1 + '"><i style="width:' + (calm() ? p1 : p0) + '%"></i></div>' + (up > 0 ? '<p class="skx-up">+' + up + '단계' + '</p>' : '') + '</div>' +
       '<div class="skx-rec"><p class="skx-big">' + now.toLocaleString('ko-KR') + '</p><p class="skx-sub">지금까지 맞힌 문항' + (plus > 0 ? ' · 이번에 +' + plus : '') + '</p></div>',
       function(){ b.__skxGo = true; try{ if(b.isConnected && !b.disabled) b.click(); }catch(x){} finally{ b.__skxGo = false; } }, '내 기록');
     if(!o || calm()) return;

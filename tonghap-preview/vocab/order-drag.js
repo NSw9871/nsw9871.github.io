@@ -11,6 +11,7 @@
     var gs = document.querySelectorAll(".od-ghost"); for(var i = 0; i < gs.length; i++) gs[i].remove();
     var ls = document.querySelectorAll(".od-lifted"); for(var j = 0; j < ls.length; j++) ls[j].classList.remove("od-lifted");
     var ov = document.querySelectorAll(".od-over"); for(var k = 0; k < ov.length; k++) ov[k].classList.remove("od-over");
+    var hs = document.querySelectorAll(".od-hole"); for(var h = 0; h < hs.length; h++) hs[h].remove(); /* 58회차: 빈 점선 칸도 지움 */
     document.documentElement.classList.remove("od-dragging");
   }
   function clearHold(){ if(holdT){ clearTimeout(holdT); holdT = 0; } }
@@ -49,14 +50,13 @@
   }
   function start(e){
     var tr = tray(), src = S.el;
-    if(!tr || !src || !src.isConnected){ S = null; killGhosts(); return false; }
+    if(!orderOn() || !tr || !src || !src.isConnected){ S = null; killGhosts(); return false; }
     killGhosts();
     S.drag = true;
     var r = src.getBoundingClientRect();
     S.dx = e.clientX - r.left; S.dy = e.clientY - r.top;
     var g = src.cloneNode(true);
     g.className = src.className + " od-ghost"; g.removeAttribute("data-act"); var _sr = src.getBoundingClientRect(); g.style.width = Math.ceil(_sr.width) + "px"; g.style.minWidth = Math.ceil(_sr.width) + "px"; g.style.height = Math.ceil(_sr.height) + "px"; g.style.whiteSpace = "nowrap"; g.style.boxSizing = "border-box"; g.style.overflow = "visible";
-    g.style.width = r.width + "px"; g.style.height = r.height + "px";
     document.body.appendChild(g); S.ghost = g;
     S.hole = document.createElement("div"); S.hole.className = "od-hole";
     S.hole.style.width = r.width + "px"; S.hole.style.height = r.height + "px";
@@ -132,14 +132,14 @@
   function up(e){
     clearHold();
     if(!S){ killGhosts(); return; }
-    if(e.pointerId !== S.id && S.drag) return;
-    var was = S.drag, held = S.held;
+    if(e.pointerId !== S.id) return; /* 58회차: 같은 손가락만 처리 */
+    var was = S.drag;
     if(was){ try{ end(); }catch(err){ killGhosts(); } }
     S = null;
     if(was) lastDrop = Date.now();
   }
   document.addEventListener("pointerup", up, true);
-  document.addEventListener("pointercancel", function(e){ clearHold(); if(S && S.drag){ S.over = "out"; S.overPool = false; try{ end(); }catch(err){} } S = null; killGhosts(); }, true);
+  document.addEventListener("pointercancel", function(e){ if(S && e.pointerId !== S.id) return; clearHold(); if(S && S.drag){ S.over = "out"; S.overPool = false; try{ end(); }catch(err){} } S = null; killGhosts(); }, true);
   /* 끈 뒤에 따라오는 클릭은 막아서, 놓자마자 카드가 빠지지 않게 */
   document.addEventListener("click", function(e){
     if(Date.now() - lastDrop < 450 && e.target.closest && e.target.closest('[data-act="oplace"], [data-act="ocard"]')){ e.stopPropagation(); e.preventDefault(); }

@@ -79,8 +79,9 @@ function display(it,prev){
       it2.options=p.map(function(i){return it.options[i];});
       if(sourceLabels)it2._quizSourceLabels=true;
     }
-    /* v1.136: 어휘 문제은행(bankType)과 사전식 뜻풀이(‘낱말: ① …’)의 ①②③은 보기 번호가 아니라 뜻 번호라서 바꾸지 않는다 (전에는 보기를 섞을 때 ①이 ②로 바뀌어 보였음) */
-    if(!sourceLabels&&!(it.bankType||/:\s*①/.test(String(it.exp||""))))it2.exp=renumber(it.exp,p);
+    if(Array.isArray(it.wrongExp)&&it.wrongExp.length===it.options.length)it2.wrongExp=p.map(function(i){return it.wrongExp[i];}); /* v1.136: 보기별 해설도 보기와 함께 섞음 (어휘 담당 방 후보에서 찾은 오류) */
+    /* v1.136: 어휘 문제은행(bankType) 해설의 ①②③은 보기 번호가 아니라 뜻 번호라서 바꾸지 않는다 (전에는 보기를 섞을 때 ①이 ②로 바뀌어 보였음) */
+    if(!sourceLabels&&!it.bankType)it2.exp=renumber(it.exp,p);
   }else if(it.type==="stack"&&it.options?.length>1){
     it2=Object.assign({},it);p=permutation(it.options.length,prev);it2.options=p.map(function(i){return it.options[i];});
   }else if((f={match:"pairs",blank:"chips",order:"cards"}[it.type])&&it[f]?.length>1){
