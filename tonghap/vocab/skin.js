@@ -218,6 +218,7 @@ function lightningBoltSVG(){
 }
 function chestSVG(mode){
   var m = mode || 'locked';
+  if(window.TONGHAP_UNI && TONGHAP_UNI.chest) return TONGHAP_UNI.chest(m, 'sk-chest-img is-' + m); /* v1.113: 단추 질감 상자 */
   var src = (m === 'claimed') ? 'img/treasure_chest_open.webp?v=1.100' : 'img/treasure_chest.webp?v=1.100';
   return '<img class="sk-chest-img is-' + m + '" src="' + src + '" width="56" height="56" alt="" draggable="false" decoding="async">';
 }
@@ -353,11 +354,12 @@ function mapView(){
         var _nextX = Math.round(XS[pxi % XS.length] * KX);
         var cxChest = Math.round((x + _nextX) / 2);
         /* 3D 기울임 버튼(시각 높이 75.93px, 엣지 간격 0.07px)과 상·하 여백 동일화 */
-        var _cyChest = y + 38;
+        var _cyChest = y + 33; /* v1.113: 상자도 단추와 같은 간격 */
         pts.push({ chest: true, cid: 'chest_' + c + '_lv' + seg.lv + '_' + (i + 1), prevId: s.id, x: cxChest, y: _cyChest });
-        y += 76;
+        y += 100;
       }
-      (spots[i] || []).forEach(function(g){ pts.push({ g: g, y: y + 29, at: i, lv: seg.lv, llist: seg.list }); y += 90; });
+      /* v1.113: 게임 자리는 길 간격에 넣지 않는다 */
+      (spots[i] || []).forEach(function(g){ pts.push({ g: g, y: y - 17, at: i, lv: seg.lv, llist: seg.list }); });
     });
   });
   /* 게임 자리는 앞뒤 버튼 사이, 길 옆에(Nam 12-26: 길 위가 아니라 옆) */

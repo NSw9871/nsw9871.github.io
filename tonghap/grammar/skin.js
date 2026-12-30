@@ -189,11 +189,12 @@ function mapView(){
       var x = Math.round(XS[pxi % XS.length] * KX); pxi++;
       pts.push({ x: x, y: y + 33, s: s });
       y += 100; /* v1.110: 단추 간격 넓힘 (Nam) */
-      (spots[i] || []).forEach(function(g){ pts.push({ g: g, y: y + 29, at: i, lv: seg.lv, llist: seg.list }); y += 90; });
+      /* v1.113: 게임 자리는 길 간격에 넣지 않고 앞뒤 칸 사이 옆에만 둔다 (Nam: 한자처럼 고른 간격) */
+      (spots[i] || []).forEach(function(g){ pts.push({ g: g, y: y - 17, at: i, lv: seg.lv, llist: seg.list }); });
       if(i % 3 === 1 && i < seg.list.length - 1){
         var _cx = Math.round(XS[pxi % XS.length] * KX); pxi++;
-        pts.push({ x: _cx, y: y + 37, chest: true, prevStage: s, lv: seg.lv, idx: i });
-        y += 84; /* M117: 버튼(h=66)-상자(h=58)-버튼 엣지 간격 10px 동일화 */
+        pts.push({ x: _cx, y: y + 33, chest: true, prevStage: s, lv: seg.lv, idx: i });
+        y += 100; /* v1.113: 상자도 단추와 같은 간격 */ /* M117: 버튼(h=66)-상자(h=58)-버튼 엣지 간격 10px 동일화 */
       }
     });
   });
@@ -256,7 +257,7 @@ function mapView(){
         ? '<span class="sk-chest-badge is-claimed" aria-hidden="true">✓</span>'
         : (_locked ? '<span class="sk-chest-badge is-locked" aria-hidden="true">🔒</span>' : '');
       var _csrc = _got ? 'img/map/chest_open.webp' : 'img/map/chest.webp';
-      var _svg = '<img class="sk-chest-img" src="' + _csrc + (window.MG_VER || '?v=1229m117') + '" alt="" draggable="false">' + _badge;
+      var _svg = (window.TONGHAP_UNI && TONGHAP_UNI.chest ? TONGHAP_UNI.chest(_got ? 'claimed' : (_locked ? 'locked' : 'ready'), 'sk-chest-img') : '<img class="sk-chest-img" src="' + _csrc + (window.MG_VER || '?v=1229m117') + '" alt="" draggable="false">') + _badge; /* v1.113: 단추 질감 상자 */
       var _cls = 'sk-chest-btn' + (_got ? ' is-claimed' : (_locked ? ' is-locked' : ' is-ready'));
       var _aria = _got ? '이미 연 보물 상자' : (_locked ? '잠긴 보물 상자 (앞 단계를 완료하면 열려요)' : '보물 상자 열기 (+15 XP, +5 다이아)');
       nodes += '<button type="button" class="' + _cls + '" data-sk="claim-chest" data-chest="' + E(_ck) + '" data-stage-id="' + E(_sid) + '"' + (_locked ? ' data-locked="1" aria-disabled="true"' : '') + (_got ? ' disabled' : '') + ' aria-label="' + _aria + '" style="position:absolute;left:' + (p.x - 30) + 'px;top:' + (p.y - 29) + 'px;width:60px;height:58px;border:none;border-radius:16px;background:transparent;box-shadow:none;padding:0;display:flex;align-items:center;justify-content:center;cursor:' + (_got ? 'default' : 'pointer') + ';z-index:2">' + _svg + '</button>';

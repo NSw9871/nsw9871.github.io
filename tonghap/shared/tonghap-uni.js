@@ -62,6 +62,30 @@
       }
     } catch (e) {}
   }
+  /* v1.113: 길 위 보물 상자를 단추와 같은 질감으로 (Nam) — 납작한 우리 상자 그림: 아랫면 두께(진한 색), 윗면 흰 광택 두 줄.
+     mode: ready(열 수 있음)·locked(잠김)·claimed(이미 엶) */
+  function chest(mode, cls) {
+    var m = mode === 'openable' ? 'ready' : (mode || 'locked');
+    var C = m === 'locked' ? { lid: '#E4E5EE', body: '#D9DBE5', side: '#C3C6D3', band: '#C9CCD8', latch: '#AEB2C2', key: '#8E93A6' }
+      : m === 'claimed' ? { lid: '#FBE3A6', body: '#F6D48A', side: '#DDB466', band: '#EEC877', latch: '#FFF4D6', key: '#D9A84A' }
+      : { lid: '#FFCF55', body: '#F7BC3B', side: '#D9962A', band: '#E8A833', latch: '#FFF6DC', key: '#C98420' };
+    var lidY = m === 'claimed' ? -3 : 0, lidR = m === 'claimed' ? ' rotate(-14 58 24)' : '';
+    var gloss = m === 'locked' ? '' : '<path d="M17 30 L27 22 L31 22 L21 30 Z M25 30 L35 22 L37 22 L27 30 Z" fill="#fff" opacity=".45"/>';
+    return '<svg class="thu-chest is-' + m + (cls ? ' ' + cls : '') + '" viewBox="0 0 64 60" width="60" height="56" overflow="visible" aria-hidden="true" focusable="false">'
+      /* 아랫면 두께 */
+      + '<rect x="6" y="28" width="52" height="28" rx="9" fill="' + C.side + '"/>'
+      /* 몸통 */
+      + '<rect x="6" y="24" width="52" height="27" rx="9" fill="' + C.body + '"/>'
+      + (m === 'claimed' ? '<rect x="12" y="25" width="40" height="7" rx="3.5" fill="#B07A1E" opacity=".55"/><circle cx="24" cy="27" r="2.2" fill="#fff"/><circle cx="40" cy="26" r="1.6" fill="#fff"/>' : '')
+      /* 뚜껑 (반달) */
+      + '<g transform="translate(0 ' + lidY + ')' + lidR + '"><path d="M6 27 V22 C6 10 18 5 32 5 C46 5 58 10 58 22 V27 Z" fill="' + C.side + '"/>'
+      + '<path d="M6 24 V20 C6 9 18 4 32 4 C46 4 58 9 58 20 V24 Z" fill="' + C.lid + '"/>' + gloss.replace('M17 30', 'M15 20').replace('L27 22 L31 22 L21 30', 'L27 9 L32 9 L20 20').replace('M25 30', 'M23 20').replace('L35 22 L37 22 L27 30', 'L35 9 L38 9 L26 20') + '</g>'
+      /* 띠와 잠금쇠 */
+      + '<rect x="6" y="25" width="52" height="5" fill="' + C.band + '"/>'
+      + (m === 'claimed' ? '' : '<rect x="26" y="22" width="12" height="15" rx="4" fill="' + C.latch + '"/><circle cx="32" cy="28" r="2.4" fill="' + C.key + '"/><rect x="31" y="29" width="2" height="4" rx="1" fill="' + C.key + '"/>')
+      + gloss.replace('M17 30', 'M14 48').replace('L27 22 L31 22 L21 30', 'L24 34 L28 34 L18 48').replace('M25 30', 'M21 48').replace('L35 22 L37 22 L27 30', 'L31 34 L33 34 L23 48')
+      + '</svg>';
+  }
   /* v1.110: 지금 과목의 색을 화면 전체 변수로 (말풍선 카드 등) */
   function paint(id) { var s = info(id); if (!s) return; try { var r = document.documentElement.style; r.setProperty('--thu-c', s.c); r.setProperty('--thu-d', s.d); } catch (e) {} }
   /* v1.101: 길 맵에서 깬 단계 색 = 홈 과목 색 */
@@ -214,7 +238,7 @@
   }
   if (APP === 'grammar') refundOldChars();
 
-  window.TONGHAP_UNI = { SUBJ: SUBJ, col: col, ring: ring, paint: paint, quizFit: quizFit, info: info, last: last, remember: remember, enter: enter, realTab: realTab, go: go, tab: tab, openSheet: openSheet, homeExtra: homeExtra, homeCont: homeCont, homeVersion: homeVersion, gamesExtra: gamesExtra, accRows: accRows, progRows: progRows, settingsReset: settingsReset, versionBlock: versionBlock, doneAll: doneAll, doneVocab: doneVocab, hanjaTop: hanjaTop, hanjaTabs: hanjaTabs, hanjaMe: hanjaMe, embedded: !!HOST, APP: APP };
+  window.TONGHAP_UNI = { SUBJ: SUBJ, col: col, ring: ring, paint: paint, quizFit: quizFit, chest: chest, info: info, last: last, remember: remember, enter: enter, realTab: realTab, go: go, tab: tab, openSheet: openSheet, homeExtra: homeExtra, homeCont: homeCont, homeVersion: homeVersion, gamesExtra: gamesExtra, accRows: accRows, progRows: progRows, settingsReset: settingsReset, versionBlock: versionBlock, doneAll: doneAll, doneVocab: doneVocab, hanjaTop: hanjaTop, hanjaTabs: hanjaTabs, hanjaMe: hanjaMe, embedded: !!HOST, APP: APP };
   try { paint(last()); } catch (e) {}
   /* 앱 밖에서 과목 화면 주소를 바로 열어도 통합 화면으로 모은다 */
   if (window.parent === window && !/[?&]solo=1/.test(location.search)) location.replace('../index.html' + location.search);

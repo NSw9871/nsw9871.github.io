@@ -220,6 +220,7 @@
   }
   function chestImgHTML(mode) {
     var m = mode || 'locked';
+    if (window.TONGHAP_UNI && TONGHAP_UNI.chest) return TONGHAP_UNI.chest(m, 'kgh-chest-img is-' + m); /* v1.113 */
     var src = (m === 'claimed') ? 'img/treasure_chest_open.webp?v=1.100' : 'img/treasure_chest.webp?v=1.100';
     return '<img class="kgh-chest-img is-' + m + '" src="' + src + '" width="56" height="56" alt="" draggable="false" decoding="async">';
   }
@@ -501,11 +502,11 @@
         if ((i + 1) % 5 === 0 && i < sts.length - 1) {
           var nextX = Math.round(XS[pxi % XS.length] * KX);
           var cxChest = Math.round((x + nextX) / 2);
-          var cyChest = y + 38;
+          var cyChest = y + 33; /* v1.113: 상자도 단추와 같은 간격 */
           var cid = 'hchest_g' + g.id + '_' + (i + 1);
           pts.push({ chest: true, cid: cid, prevId: st.id, x: cxChest, y: cyChest });
           prevChestCid = cid;
-          y += 76;
+          y += 100;
         }
       });
       y += 16;

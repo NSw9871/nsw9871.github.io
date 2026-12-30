@@ -108,3 +108,7 @@ html[data-calm] .thu-ring{animation:none;transform:perspective(260px) rotateX(40
 #sk .sk-oxbtn > span[style*="right:10px"]{top:-11px!important;right:10px!important}
 /* 아래 시간 막대 높이만큼의 여백은 TONGHAP_UNI.quizFit()이 맞추므로, O/X 밑에 따로 붙던 빈 칸(168~176px)은 뺀다 */
 #sk .sk-ox-spacer{display:none!important}
+/* v1.113: 길 위 상자 = 단추 같은 납작한 상자(그림자·흑백 처리 없이 색으로 상태 구분) */
+svg.thu-chest{filter:none!important;opacity:1!important;overflow:visible;display:block}
+.sk-chest-btn.is-locked,.kgh-chest.is-locked,#sk .sk-chest-btn.is-locked{filter:none!important;opacity:1!important}
+#sk .sk-chest-stage svg.thu-chest{width:96px;height:90px}
