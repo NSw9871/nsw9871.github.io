@@ -875,3 +875,7 @@
 .kgh-hdr { gap: 6px !important; padding: 10px 12px !important; }
 .kgh-hdr-title { flex: 1 1 auto !important; min-width: 0 !important; white-space: nowrap !important; font-size: 15px !important; }
 .kgh-back, .kgh-hdr-pill { flex: 0 0 auto !important; white-space: nowrap !important; }
+/* v1.112: 한자 길 '내 위치' 단추 (문법·어휘와 같은 모양) */
+.kgh-mypos{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:60;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 18px;border:0;border-radius:999px;background:#6B5BEF;color:#fff;font:inherit;font-size:14px;font-weight:800;box-shadow:0 6px 18px rgba(75,59,201,.35);cursor:pointer}
+.kgh-mypos[hidden]{display:none}
+.kgh-mypos-a{font-size:16px;line-height:1}

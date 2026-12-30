@@ -2087,7 +2087,8 @@ window.KGSkin = { goTab: goTab, topicGo: topicGo, tabsHTML: tabs, meImg: functio
     var btn = document.querySelector('#sk .sk-mypos'); if(!btn) return;
     if(!window.state || state.view !== 'map' || !document.getElementById('skMap')){ btn.hidden = true; return; }
     var id = btn.getAttribute('data-id');
-    var nd = document.querySelector('#sk .sk-mapwrap [data-act="open-stage"][data-id="' + id + '"]');
+    /* v1.112: 지금 단계 단추는 말풍선 단추(pop-toggle)라서 예전 선택자로는 못 찾아 '내 위치'가 안 떴음 */
+    var nd = document.querySelector('#sk .sk-mapwrap [data-id="' + id + '"][data-sk="pop-toggle"], #sk .sk-mapwrap [data-act="open-stage"][data-id="' + id + '"]');
     if(!nd){ btn.hidden = true; return; }
     var r = nd.getBoundingClientRect(), vh = window.innerHeight || 844;
     var above = r.bottom < 58, below = r.top > vh - 110;

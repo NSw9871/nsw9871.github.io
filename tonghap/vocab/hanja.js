@@ -1021,4 +1021,39 @@
     radicalSVGFor: radicalSVGFor,
     buzz: buzz
   };
+
+  /* v1.112: 한자 길에도 '내 위치' 단추 — 지금 단계 단추가 화면 밖이면 위·아래 화살표로 띄우고, 누르면 그 단추로 이동 (문법·어휘 길과 같게) */
+  (function () {
+    var raf = 0;
+    function btnOf(ov) {
+      var b = ov.querySelector('.kgh-mypos');
+      if (!b) {
+        b = document.createElement('button'); b.type = 'button'; b.className = 'kgh-mypos'; b.hidden = true;
+        b.innerHTML = '<span class="kgh-mypos-a" aria-hidden="true">↓</span><span>내 위치</span>';
+        b.addEventListener('click', function () {
+          var nd = ov.querySelector('.kgh-mapwrap .kgh-node.is-now'), body = ov.querySelector('.kgh-body');
+          if (!nd || !body) return;
+          var top = nd.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - body.clientHeight * 0.42;
+          try { body.scrollTo({ top: Math.max(0, top), behavior: document.documentElement.hasAttribute('data-calm') ? 'auto' : 'smooth' }); } catch (e) { body.scrollTop = Math.max(0, top); }
+        });
+        ov.appendChild(b);
+      }
+      return b;
+    }
+    function upd() {
+      raf = 0;
+      var ov = document.querySelector('.kgh-ov'); if (!ov) return;
+      var body = ov.querySelector('.kgh-body'), nd = ov.querySelector('.kgh-mapwrap .kgh-node.is-now'), b = btnOf(ov);
+      if (!body || !nd) { b.hidden = true; return; }
+      var r = nd.getBoundingClientRect(), br = body.getBoundingClientRect();
+      var above = r.bottom < br.top + 20, below = r.top > br.bottom - 40;
+      if (!above && !below) { b.hidden = true; return; }
+      var a = b.querySelector('.kgh-mypos-a'), want = above ? '↑' : '↓'; if (a.textContent !== want) a.textContent = want;
+      b.hidden = false;
+    }
+    function soon() { if (!raf) raf = (window.requestAnimationFrame || function (f) { return setTimeout(f, 80); })(upd); }
+    document.addEventListener('scroll', soon, true);
+    window.addEventListener('resize', soon);
+    setInterval(soon, 1200);
+  })();
 })();
