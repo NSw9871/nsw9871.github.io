@@ -167,7 +167,7 @@
 
   /* ---------- 홈 ---------- */
   function card(s, on) {
-    return '<a data-thu-go="' + s.id + '" role="button" tabindex="0" class="sk-card sk-topic-card' + (on ? ' is-on' : '') + '"><span class="sk-topic-ic" style="background:' + s.c + '">' + esc(s.icon) + '</span><span class="sk-topic-nm">' + esc(s.name) + '</span><span class="sk-topic-ct">' + done(s.id) + '/' + TOTAL[s.id] + '단계</span></a>';
+    return '<a data-thu-go="' + s.id + '" role="button" tabindex="0" class="sk-card sk-topic-card' + (on ? ' is-on' : '') + '"><span class="sk-topic-ic" style="background:' + s.c + '">' + esc(s.icon) + '</span><span class="sk-topic-nm">' + esc(s.name) + '</span><span class="sk-topic-ct">' + done(s.id) + '/' + TOTAL[s.id] + (s.id === 'hanja' ? '단계' : '개') + '</span></a>';
   }
   function homeExtra() {
     var cur = last();
@@ -177,7 +177,7 @@
   function homeCont(play) {
     var s = info(last()); if (!s || s.app !== 'vocab') return '';
     var d = done(s.id), t = TOTAL[s.id], n = Math.min(t, d + 1);
-    return '<a data-thu-go="' + s.id + '" role="button" tabindex="0" class="thu-cont"><i></i><span class="thu-cont-tag">' + (d ? '이어서 하기' : '여기서 시작') + '</span><p class="a">' + (s.id === 'hanja' ? '8급~1급 · 10자씩 한 단계' : '교재 회 순서') + '</p><p class="b">' + esc(s.name) + (d >= t ? ' 모두 끝!' : ' ' + n + (s.id === 'hanja' ? '단계' : '번째 퀴즈')) + '</p><div><span><em style="width:' + Math.round(d * 100 / t) + '%"></em></span><b>' + d + '/' + t + '단계</b></div><u>' + (play || '▶') + '</u></a>';
+    return '<a data-thu-go="' + s.id + '" role="button" tabindex="0" class="thu-cont"><i></i><span class="thu-cont-tag">' + (d ? '이어서 하기' : '여기서 시작') + '</span><p class="a">' + (s.id === 'hanja' ? '8급~1급 · 10자씩 한 단계' : '교재 회 순서') + '</p><p class="b">' + esc(s.name) + (d >= t ? ' 모두 끝!' : ' ' + n + (s.id === 'hanja' ? '단계' : '번째 퀴즈')) + '</p><div><span><em style="width:' + Math.round(d * 100 / t) + '%"></em></span><b>' + d + '/' + t + (s.id === 'hanja' ? '단계' : '개') + '</b></div><u>' + (play || '▶') + '</u></a>';
   }
   function gamesExtra() { return '<div class="sk-card thu-duel"><span><b>어휘로 겨루기</b><small>7·8·9학년 어휘로 친구와 대결해요</small></span><button type="button" data-thu="vocab-games">열기</button></div>'; }
 
@@ -272,7 +272,7 @@
   function refundOldChars() {
     try {
       var k = NS + 'v1.shop.v1', s = JSON.parse(localStorage.getItem(k) || 'null'); if (!s || !s.paid) return;
-      var n = 0; ['rabbit', 'mole', 'cat', 'squirrel', 'fox', 'panda'].forEach(function (c) { var q = 'char:' + c; if (q in s.paid) { n += +s.paid[q] || 0; delete s.paid[q]; } if (Array.isArray(s.owned)) s.owned = s.owned.filter(function (o) { return o !== q; }); });
+      var n = 0; ['rabbit', 'mole', 'fox'] /* v1.127: cat·squirrel·panda 는 새 캐릭터와 이름이 같아 뺌(산 캐릭터가 사라지던 오류) */.forEach(function (c) { var q = 'char:' + c; if (q in s.paid) { n += +s.paid[q] || 0; delete s.paid[q]; } if (Array.isArray(s.owned)) s.owned = s.owned.filter(function (o) { return o !== q; }); });
       if (n) { s.dia = (+s.dia || 0) + n; localStorage.setItem(k, JSON.stringify(s)); }
     } catch (e) {}
   }

@@ -728,3 +728,6 @@ html.kg-dark #sk .sk-map-topic,
   color: #F1F3FA;
 }
 html:not([data-theme="dark"]) .skx-kick{color:#5A4AE0}
+
+/* v1.129: '핵심 정리' 창이 덮고 있는 동안에는 결과 화면의 움직임(점수·회차 표시)을 멈춰 두고, '결과 보기'를 누르면 처음부터 시작 */
+#sk[aria-hidden="true"] .sk-result,#sk[aria-hidden="true"] .sk-result *{animation:none!important}

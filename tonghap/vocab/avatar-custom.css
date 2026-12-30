@@ -95,3 +95,6 @@
 #sk .sk-avhome svg{width:100%;height:100%;display:block}
 @media (prefers-reduced-motion:reduce){.kgav-studio *{animation:none!important;transition:none!important}}
 html[data-calm] .kgav-studio *{animation:none!important;transition:none!important}
+
+/* v1.127: 꾸미기 그림은 타원으로 자르지 않음(예전 디자인 규칙이 서윤 어깨를 잘랐음) */
+html .kgav-preview svg.pose-art,html .kgav-mini svg.pose-art,html .kgav-result svg.pose-art{border-radius:0}

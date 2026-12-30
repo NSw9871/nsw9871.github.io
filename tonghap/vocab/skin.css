@@ -1441,10 +1441,10 @@ html[data-theme="dark"] #sk .sk-mapwrap .sk-qno-wrap,html[data-theme="dark"] #sk
 #sk .sk-tkg-shine{position:absolute;top:-10px;left:-30px;width:18px;height:60px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.85),rgba(255,255,255,0));transform:rotate(20deg);animation:sk-tkg-shine .7s ease-in-out 1.45s both}
 #sk .sk-tkg-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
 #sk .sk-tkg-tx b{font-size:17px;font-weight:900;animation:sk-tkg-pop .5s cubic-bezier(.3,1.6,.5,1) 1.2s both}
-#sk .sk-tkg-tx em{font-style:normal;font-size:13px;font-weight:600;color:#9E4F0B;opacity:.9}
+#sk .sk-tkg-tx em{font-style:normal;font-size:13px;font-weight:600;color:#8A3F05}
 #sk .sk-tkg-bits{display:flex;gap:4px;margin-top:4px}
-#sk .sk-tkg-bits i{width:18px;height:7px;border-radius:99px;background:#F3D9BE}
-#sk .sk-tkg-bits i.on{background:#FFA548}
+#sk .sk-tkg-bits i{width:18px;height:8px;border-radius:99px;box-sizing:border-box;background:#fff;border:1.5px solid #A8703A}
+#sk .sk-tkg-bits i.on{background:#B8560A;border-color:#B8560A}
 #sk .sk-tkg-bits i.is-new{animation:sk-tkg-bit .55s cubic-bezier(.3,1.7,.5,1) 1.35s both}
 @keyframes sk-tkg-box{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes sk-tkg-fly{0%{opacity:0;transform:translate(70px,-90px) rotate(-35deg) scale(.4)}60%{opacity:1;transform:translate(-4px,4px) rotate(8deg) scale(1.15)}80%{transform:translate(0,0) rotate(-3deg) scale(.96)}100%{opacity:1;transform:none}}
@@ -1453,6 +1453,10 @@ html[data-theme="dark"] #sk .sk-mapwrap .sk-qno-wrap,html[data-theme="dark"] #sk
 @keyframes sk-tkg-bit{0%{transform:scale(0);background:#fff}60%{transform:scale(1.5)}100%{transform:none}}
 html[data-theme="dark"] #sk .sk-tkg{background:#3A2A1C;border-color:#7A4A1F;color:#FFD3A3}
 html[data-theme="dark"] #sk .sk-tkg-tx em{color:#F0B57A}
-html[data-theme="dark"] #sk .sk-tkg-bits i{background:#5A4230}
-html[data-theme="dark"] #sk .sk-tkg-bits i.on{background:#FFA548}
-@media (prefers-reduced-motion: reduce){#sk .sk-tkg,#sk .sk-tkg-ic,#sk .sk-tkg-shine,#sk .sk-tkg-tx b,#sk .sk-tkg-bits i.is-new{animation:none}}
+html[data-theme="dark"] #sk .sk-tkg-bits i{background:#3A2A1C;border-color:#C08A55}
+html[data-theme="dark"] #sk .sk-tkg-bits i.on{background:#FFA548;border-color:#FFA548}
+@media (prefers-reduced-motion: reduce){#sk .sk-tkg,#sk .sk-tkg-ic,#sk .sk-tkg-shine,#sk .sk-tkg-tx b,#sk .sk-tkg-bits i.is-new{animation:none}#sk .sk-tkg-shine{display:none}}
+/* v1.129: '핵심 정리' 창이 덮고 있는 동안에는 결과 화면의 움직임(티켓·점수·회차 표시)을 멈춰 두고, '결과 보기'를 눌러 결과가 보일 때 처음부터 시작 */
+#sk[aria-hidden="true"] .sk-result,#sk[aria-hidden="true"] .sk-result *{animation:none!important}
+html[data-calm] #sk .sk-tkg,html[data-calm] #sk .sk-tkg *{animation:none}
+html[data-calm] #sk .sk-tkg-shine{display:none}
