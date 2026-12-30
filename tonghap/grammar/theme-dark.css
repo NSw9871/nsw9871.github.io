@@ -1161,3 +1161,4 @@ html[data-theme="dark"] .lk-tile{background:#232736!important;border-color:#353b
 html[data-theme="dark"] .lk-tile:active{transform:translateY(3px)!important;box-shadow:0 1px 0 #131622,0 2px 6px rgba(0,0,0,.35)!important}
 html[data-theme="dark"] .lk-tile.lk-on,html[data-theme="dark"] .lk-tile[aria-current="true"]{border-color:#8b7cff!important;box-shadow:0 4px 0 #4f42cc,0 8px 18px rgba(99,85,230,.28)!important}
 html[data-theme="dark"] .lk-tile .lk-ts{color:#9ca3b8!important}
+html[data-theme="dark"] .skx-ov{background:rgba(18,20,31,.97)}

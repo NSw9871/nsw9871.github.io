@@ -30,7 +30,7 @@
     w = w || 30;
     return '<svg class="tk-svg" width="' + w + '" height="' + Math.round(w * 0.72) + '" viewBox="0 0 40 29" aria-hidden="true">' +
       '<path d="M4 6.5a3 3 0 0 1 3-3h26a3 3 0 0 1 3 3v3.2a4.3 4.3 0 0 0 0 8.6v3.2a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-3.2a4.3 4.3 0 0 0 0-8.6z" transform="translate(0 2.6)" fill="#E07B1F"/>' +
-      '<path d="M4 6.5a3 3 0 0 1 3-3h26a3 3 0 0 1 3 3v3.2a4.3 4.3 0 0 0 0 8.6v3.2a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-3.2a4.3 4.3 0 0 0 0-8.6z" fill="#FFA548"/>' +
+      '<path d="M4 6.5a3 3 0 0 1 3-3h26a3 3 0 0 1 3 3v3.2a4.3 4.3 0 0 0 0 8.6v3.2a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-3.2a4.3 4.3 0 0 0 0-8.6z" fill="#FFA548" stroke="#A8500F" stroke-width="1.5"/>' +
       '<path d="M8 6.4h17" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>' +
       '<path d="M27 5v17" stroke="#C9661A" stroke-width="1.6" stroke-dasharray="2.2 2.2"/>' +
       '<path d="M15.5 8.6l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fff"/>' +
@@ -49,14 +49,17 @@
     setTimeout(function(){ say((g === 5 ? '티켓 1장을 받았어요' : '티켓 1/5장을 받았어요') + ' · 지금 ' + plain(v.f)); }, 900);
     return g;
   }
-  function forget(ids){ /* ids: {단계id:true} — 과목 초기화 때 그 과목의 연 칸을 지움 */
-    var v = read(), n = v.open.length; v.open = v.open.filter(function(x){ return !ids[x]; });
-    if(v.open.length !== n) write(v);
-  }
   function spend(id){
     var v = read(); id = String(id);
     if(v.f < 5 || v.open.indexOf(id) >= 0) return false;
     v.f -= 5; v.open.push(id); write(v); return true;
+  }
+  /* 학년 기록을 지울 때 그 학년에서 연 칸만 지운다 */
+  function forget(c){
+    if(!isCourse(c)) return;
+    var v = read(), g = +String(c).slice(1), n = v.open.length;
+    v.open = v.open.filter(function(id){ return Math.floor(+id / 1000) !== g; });
+    if(v.open.length !== n) write(v);
   }
   var box = null;
   function close(){ if(box){ box.remove(); box = null; } }

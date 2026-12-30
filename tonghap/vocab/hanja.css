@@ -879,3 +879,42 @@
 .kgh-mypos{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:60;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 18px;border:0;border-radius:999px;background:#6B5BEF;color:#fff;font:inherit;font-size:14px;font-weight:800;box-shadow:0 6px 18px rgba(75,59,201,.35);cursor:pointer}
 .kgh-mypos[hidden]{display:none}
 .kgh-mypos-a{font-size:16px;line-height:1}
+
+/* v1.115: 어두운 화면 — 문법·어휘 길과 같은 색으로 맞춘다 */
+html[data-theme="dark"] .kgh-ov{background:#12141F;color:#ECEDF6}
+html[data-theme="dark"] .kgh-hdr,html[data-theme="dark"] .kgh-cta-bar{background:#1B1D2A;border-color:#34374A}
+html[data-theme="dark"] .kgh-back{background:#262939;color:#ECEDF6}
+html[data-theme="dark"] .kgh-hdr-pill{background:#3A3115;color:#FFDF7A}
+html[data-theme="dark"] .kgh-body p[style*="#686C7E"],html[data-theme="dark"] .kgh-qsub,html[data-theme="dark"] .kgh-rsub,html[data-theme="dark"] .kgh-rrule,html[data-theme="dark"] .kgh-rs-lbl{color:#B4B8CC!important}
+html[data-theme="dark"] .kgh-mapwrap>svg path[stroke="#E6E3FA"]{stroke:#2C2B45}
+html[data-theme="dark"] .kgh-chip{background:#1F2130;border-color:#3A3D52;color:#D5D7E6;box-shadow:0 2.5px 0 #0D0E16!important}
+html[data-theme="dark"] .kgh-chip.is-placed,html[data-theme="dark"] .kgh-tag,html[data-theme="dark"] .kgh-rad-chip,html[data-theme="dark"] .kgh-rule-tbl tr.is-me td{background:#34305F;border-color:#7C6DF2;color:#D6D0FF}
+html[data-theme="dark"] .kgh-mapwrap .kgh-node.is-lock{background:#2C2F41!important;box-shadow:0 7px 0 #1C1E2B!important;color:#8D92A8!important}
+html[data-theme="dark"] .kgh-mapwrap .kgh-node-lbl,html[data-theme="dark"] .kgh-node-lbl{background:#262939;color:#D5D7E6}
+html[data-theme="dark"] .kgh-mapwrap .kgh-node-lbl.is-done{background:#3A3115;color:#FFDF7A}
+html[data-theme="dark"] .kgh-qcard,html[data-theme="dark"] .kgh-rstat{background:#1F2130;box-shadow:none}
+html[data-theme="dark"] .kgh-big-ch,html[data-theme="dark"] .kgh-rtitle,html[data-theme="dark"] .kgh-qtitle{color:#ECEDF6}
+html[data-theme="dark"] .kgh-qtitle[style*="#4E3CC9"]{color:#C6BEFF!important}
+html[data-theme="dark"] .kgh-rad-box{background:#262939;color:#C6BEFF}
+html[data-theme="dark"] .kgh-prog-bar{background:#34374A}
+html[data-theme="dark"] .kgh-opt,html[data-theme="dark"] .kgh-cell,html[data-theme="dark"] .kgh-mcell{background:#1F2130;border-color:#3A3D52;color:#ECEDF6;box-shadow:0 3px 0 #0D0E16}
+html[data-theme="dark"] .kgh-opt.is-sel,html[data-theme="dark"] .kgh-cell.is-sel,html[data-theme="dark"] .kgh-mcell.is-sel{background:#34305F;border-color:#9A8DFF}
+html[data-theme="dark"] .kgh-opt.is-ok,html[data-theme="dark"] .kgh-cell.is-ok,html[data-theme="dark"] .kgh-mcell.is-done{background:#12372A;border-color:#2BC48A;color:#9BF0CB}
+html[data-theme="dark"] .kgh-opt.is-no,html[data-theme="dark"] .kgh-cell.is-no{background:#40290F;border-color:#F0A04B;color:#FFD3A0}
+html[data-theme="dark"] .kgh-mcell.is-err{background:#451D22;border-color:#F07A7E}
+html[data-theme="dark"] .kgh-cta-bar.is-ok{background:#12372A;border-top-color:#1F5C46}
+html[data-theme="dark"] .kgh-cta-bar.is-no{background:#40290F;border-top-color:#6B4619}
+html[data-theme="dark"] .kgh-cta-bar .kgh-fb-msg{color:#ECEDF6!important}
+html[data-theme="dark"] .kgh-cta:disabled{background:#34374A;color:#A9ADC2;box-shadow:0 4px 0 #20222F}
+html[data-theme="dark"] .kgh-rule-tbl th,html[data-theme="dark"] .kgh-rule-tbl td{border-color:#34374A}
+html[data-theme="dark"] .kgh-rstreak{background:#40290F;color:#FFC68A}
+html[data-theme="dark"] .kgh-rdia{background:#12324A;color:#9AD7FF}
+html[data-theme="dark"] .kgh-rs-val{color:#ECEDF6!important}
+html[data-theme="dark"] .kgh-cta.kgh-cta-ghost{background:#1F2130;color:#C6BEFF;border-color:#4A4680;box-shadow:0 3px 0 #0D0E16}
+/* v1.115: 흰 글씨가 흐리던 단추를 짙게 */
+.kgh-cta-bar.is-ok .kgh-cta{background:#0B7A51;box-shadow:0 4px 0 #075A3B}
+.kgh-cta-bar.is-no .kgh-cta{background:#B45309;box-shadow:0 4px 0 #843C05}
+html:not([data-theme="dark"]) .kgh-cta:disabled{color:#4A4E62}
+.kgh-lvs-prog{background:rgba(20,12,70,.28)}
+.kgh-mapwrap .kgh-node.is-now{color:#16324A!important}
+html[data-theme="dark"] .kgh-rs-ic{background:#34374A!important}

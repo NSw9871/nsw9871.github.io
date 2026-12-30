@@ -18,7 +18,7 @@
      단추 가장자리에서 밖으로 커졌다가 다시 가장자리로 돌아온다. 색은 과목 파스텔 색 (Nam) */
   function ring(id, total, done, L, T, w, h, kind) {
     /* v1.110: 단추 전체(윗면+옆면)를 가운데에 두고 일정한 간격으로 둘러싼 고리. 끝낸 회차는 과목 색, 남은 회차는 연한 회색.
-       고리는 단추와 같은 기울기로 겹쳐 두고 1.12배~1.36배 사이에서 커졌다 작아진다 (Nam) */
+       고리는 단추와 같은 기울기로 겹쳐 두고 1.3배~1.5배 사이에서 커졌다 작아진다 (Nam) */
     var s = info(id), c = s ? s.c : '#9FD46E', d = s ? s.d : '#62B02A';
     var n = Math.max(1, total || 1), k = Math.max(0, Math.min(n, done || 0)), out = '', cx = 50, cy = 50, r = 46;
     /* v1.112: 회차가 하나뿐인 단계도 고리를 칸으로 나눠 보이게 (3칸, 끝내면 모두 채움). 안 끝낸 칸은 늘 회색 (Nam) */
@@ -27,7 +27,9 @@
       var gap = 16, step = 360 / n;
       for (var i = 0; i < n; i++) {
         var a0 = (-90 + i * step + gap / 2) * Math.PI / 180, a1 = (-90 + (i + 1) * step - gap / 2) * Math.PI / 180;
-        out += '<path d="M ' + (cx + r * Math.cos(a0)).toFixed(2) + ' ' + (cy + r * Math.sin(a0)).toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + ((step - gap) > 180 ? 1 : 0) + ' 1 ' + (cx + r * Math.cos(a1)).toFixed(2) + ' ' + (cy + r * Math.sin(a1)).toFixed(2) + '" fill="none" stroke="' + (i < k ? d : '#D3D6DF') + '" stroke-width="7" stroke-linecap="round"/>';
+        var arc = 'M ' + (cx + r * Math.cos(a0)).toFixed(2) + ' ' + (cy + r * Math.sin(a0)).toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + ((step - gap) > 180 ? 1 : 0) + ' 1 ' + (cx + r * Math.cos(a1)).toFixed(2) + ' ' + (cy + r * Math.sin(a1)).toFixed(2) ;
+        /* v1.113: 칸마다 짙은 테두리를 둘러 밝은 바탕에서도 끝낸 칸·남은 칸이 뚜렷하게 */
+        out += '<path d="' + arc + '" fill="none" stroke="' + (i < k ? '#4A4E62' : '#787D90') + '" stroke-width="9.6" stroke-linecap="round"/><path d="' + arc + '" fill="none" stroke="' + (i < k ? d : '#E4E6EC') + '" stroke-width="6.4" stroke-linecap="round"/>';
       }
     }
     return '<span class="thu-ring" aria-hidden="true" style="left:' + L + 'px;top:' + T + 'px;width:' + w + 'px;height:' + (h + 7) + 'px;--thu-rd:' + d + '"><svg viewBox="0 0 100 100" preserveAspectRatio="none">' + out + '</svg></span>';
@@ -40,19 +42,26 @@
   try { ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, function () { _touchT = Date.now(); }, { passive: true, capture: true }); }); } catch (e) {}
   try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
   function toTop() { try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) {} }
+  /* v1.113: 아래 막대 높이는 움직임(transform)에 흔들리지 않는 offsetHeight로 잰다.
+     해설 창이 화면 절반보다 길 때도 빠뜨리지 않고, 시간 막대가 아직 안 떴을 때는 그 자리를 미리 비워 둔다 */
+  var _fbsRO = null, _fbsEl = null;
+  function quizPad() {
+    var fx = document.querySelector('#sk .sk-fxb'), fb = document.querySelector('#sk .sk-fbs'), tm = document.querySelector('.skx-tmr'), p = 24;
+    function low(el) { var c = window.getComputedStyle(el); return c.position === 'fixed' && c.display !== 'none' && c.visibility !== 'hidden' ? el.offsetHeight + Math.max(0, parseFloat(c.bottom) || 0) : 0; }
+    if (fb) p = Math.max(p, low(fb) + 16);
+    if (fx) p = Math.max(p, low(fx) + (window.last ? 0 : (tm ? tm.offsetHeight : 0) || 44) + 26);
+    return Math.round(p);
+  }
   function quizFit(first) {
     try {
       var ph = document.querySelector('#sk .sk-ph'); if (!ph) return;
-      var vh = window.innerHeight || document.documentElement.clientHeight || 700, minTop = vh;
-      var c = document.querySelectorAll('#sk .sk-fxb, #sk .sk-fbs, [role="timer"], body > *, #sk > *, #sk .sk-ph > *');
-      for (var i = 0; i < c.length; i++) {
-        var el = c[i], cs = window.getComputedStyle(el);
-        if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') continue;
-        var r = el.getBoundingClientRect(); if (r.height <= 0 || r.width <= 0) continue;
-        if (r.top > vh * 0.45 && r.top < vh) minTop = Math.min(minTop, r.top);
+      var set = function () { try { if (ph.isConnected) ph.style.setProperty('padding-bottom', quizPad() + 'px', 'important'); } catch (e) {} };
+      set();
+      var fb = document.querySelector('#sk .sk-fbs');
+      if (fb !== _fbsEl) { /* 해설을 펼치거나 글꼴이 늦게 떠서 창 높이가 달라져도 따라간다 */
+        if (_fbsRO) { _fbsRO.disconnect(); _fbsRO = null; } _fbsEl = fb;
+        if (fb && window.ResizeObserver) { _fbsRO = new ResizeObserver(set); _fbsRO.observe(fb); }
       }
-      var pad = Math.max(24, Math.round(vh - minTop + 16));
-      ph.style.setProperty('padding-bottom', pad + 'px', 'important');
       ph.style.setProperty('overflow-anchor', 'none', 'important');
       if (first) {
         var t0 = Date.now();
@@ -62,26 +71,53 @@
       }
     } catch (e) {}
   }
+  /* v1.115: 보물 상자를 열 때 나오는 보상 창 — 문법·어휘·한자가 같은 창을 쓴다. o = { gem, xp, title, onClose } */
+  function chestFX(o) {
+    o = o || {};
+    var calm = document.documentElement.hasAttribute('data-calm'); try { calm = calm || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    var old = document.getElementById('thu-cx'); if (old) old.remove();
+    var got = [o.gem ? '다이아 +' + o.gem : '', o.xp ? 'XP +' + o.xp : ''].filter(Boolean).join(' · ');
+    var ov = document.createElement('div'); ov.id = 'thu-cx'; ov.className = calm ? 'is-calm is-open' : '';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '보물 상자 보상');
+    ov.innerHTML = '<div class="thu-cx-card"><div class="thu-cx-stage">' + chest(calm ? 'open' : 'ready') + '</div><b class="thu-cx-got">' + got + '</b><h2>' + (o.title || '보물 상자를 열었어요!') + '</h2><p>받은 보상은 바로 저장됐어요.</p><button type="button">확인</button></div>';
+    document.body.appendChild(ov);
+    var back = document.activeElement, bt = ov.querySelector('button');
+    function close() { if (!ov.parentNode) return; ov.remove(); document.removeEventListener('keydown', key, true); try { if (o.onClose) o.onClose(); } catch (e) {} try { if (back && back.isConnected) back.focus({ preventScroll: true }); } catch (e) {} }
+    function key(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } else if (e.key === 'Tab') { e.preventDefault(); bt.focus(); } }
+    document.addEventListener('keydown', key, true);
+    ov.addEventListener('click', function (e) { e.stopPropagation(); if (e.target === ov || e.target === bt) close(); });
+    try { bt.focus({ preventScroll: true }); } catch (e) {}
+    if (!calm) setTimeout(function () { ov.classList.add('is-shake'); setTimeout(function () { ov.classList.remove('is-shake'); ov.classList.add('is-open'); ov.querySelector('.thu-cx-stage').innerHTML = chest('open'); }, 420); }, 60);
+  }
   /* v1.113: 길 위 보물 상자를 단추와 같은 질감으로 (Nam) — 납작한 우리 상자 그림: 아랫면 두께(진한 색), 윗면 흰 광택 두 줄.
      mode: ready(열 수 있음)·locked(잠김)·claimed(이미 엶) */
+  /* v1.114: 길 옆 미니게임 자리(폭 76px). 앞뒤 단추(반지름 36px)와 가장 넓게 벌어지는 쪽을 고른다 */
+  function mgPlace(a, b, MW, force) {
+    var xs = [a, b].filter(Boolean).map(function (p) { return p.x; }), lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs), L = 38, R = MW - 38;
+    var side = force || ((lo - L) >= (R - hi) ? -1 : 1);
+    return { side: side, x: side < 0 ? Math.max(L, lo - 112) : Math.min(R, hi + 112) };
+  }
   function chest(mode, cls) {
-    var m = mode === 'openable' ? 'ready' : (mode || 'locked');
-    var C = m === 'locked' ? { lid: '#E4E5EE', body: '#D9DBE5', side: '#C3C6D3', band: '#C9CCD8', latch: '#AEB2C2', key: '#8E93A6' }
-      : m === 'claimed' ? { lid: '#FBE3A6', body: '#F6D48A', side: '#DDB466', band: '#EEC877', latch: '#FFF4D6', key: '#D9A84A' }
-      : { lid: '#FFCF55', body: '#F7BC3B', side: '#D9962A', band: '#E8A833', latch: '#FFF6DC', key: '#C98420' };
-    var lidY = m === 'claimed' ? -3 : 0, lidR = m === 'claimed' ? ' rotate(-14 58 24)' : '';
+    var shine = mode === 'open', m = mode === 'openable' ? 'ready' : shine ? 'claimed' : (mode || 'locked'); /* open: 막 연 금빛 상자(보상 창), claimed: 길에 남는 빈 상자 */
+    var C = m === 'locked' ? { lid: '#E4E5EE', body: '#D9DBE5', side: '#C3C6D3', band: '#C9CCD8', latch: '#AEB2C2', key: '#8E93A6', line: '#787D90' }
+      /* v1.115: 이미 연 상자는 푸른빛으로 — 아직 안 연 금색 상자와 한눈에 구별되게 */
+      : m === 'claimed' && !shine ? { lid: '#B7D0E8', body: '#8DB4D8', side: '#6A93BA', band: '#7FA8CE', latch: '#E8F1FA', key: '#6A93BA', line: '#2F5577' }
+      : m === 'claimed' ? { lid: '#FBE3A6', body: '#F6D48A', side: '#DDB466', band: '#EEC877', latch: '#FFF4D6', key: '#D9A84A', line: '#94661C' }
+      : { lid: '#FFCF55', body: '#F7BC3B', side: '#D9962A', band: '#E8A833', latch: '#FFF6DC', key: '#C98420', line: '#94611A' };
+    var lidY = m === 'claimed' ? -3 : 0, lidR = m === 'claimed' ? ' rotate(14 58 24)' : '';
     var gloss = m === 'locked' ? '' : '<path d="M17 30 L27 22 L31 22 L21 30 Z M25 30 L35 22 L37 22 L27 30 Z" fill="#fff" opacity=".45"/>';
     return '<svg class="thu-chest is-' + m + (cls ? ' ' + cls : '') + '" viewBox="0 0 64 60" width="60" height="56" overflow="visible" aria-hidden="true" focusable="false">'
       /* 아랫면 두께 */
-      + '<rect x="6" y="28" width="52" height="28" rx="9" fill="' + C.side + '"/>'
+      + '<rect x="6" y="28" width="52" height="28" rx="9" fill="' + C.side + '" stroke="' + C.line + '" stroke-width="2.4"/>'
       /* 몸통 */
       + '<rect x="6" y="24" width="52" height="27" rx="9" fill="' + C.body + '"/>'
-      + (m === 'claimed' ? '<rect x="12" y="25" width="40" height="7" rx="3.5" fill="#B07A1E" opacity=".55"/><circle cx="24" cy="27" r="2.2" fill="#fff"/><circle cx="40" cy="26" r="1.6" fill="#fff"/>' : '')
-      /* 뚜껑 (반달) */
-      + '<g transform="translate(0 ' + lidY + ')' + lidR + '"><path d="M6 27 V22 C6 10 18 5 32 5 C46 5 58 10 58 22 V27 Z" fill="' + C.side + '"/>'
-      + '<path d="M6 24 V20 C6 9 18 4 32 4 C46 4 58 9 58 20 V24 Z" fill="' + C.lid + '"/>' + gloss.replace('M17 30', 'M15 20').replace('L27 22 L31 22 L21 30', 'L27 9 L32 9 L20 20').replace('M25 30', 'M23 20').replace('L35 22 L37 22 L27 30', 'L35 9 L38 9 L26 20') + '</g>'
-      /* 띠와 잠금쇠 */
+      + (m === 'claimed' ? '<rect x="12" y="25" width="40" height="7" rx="3.5" fill="' + (shine ? '#B07A1E' : '#2F5577') + '" opacity=".55"/><circle cx="24" cy="27" r="2.2" fill="#fff"/><circle cx="40" cy="26" r="1.6" fill="#fff"/>' : '')
+      /* 띠는 뚜껑보다 아래에 그려 열린 뚜껑을 가리지 않는다 */
       + '<rect x="6" y="25" width="52" height="5" fill="' + C.band + '"/>'
+      /* 뚜껑 (반달) */
+      + '<g transform="translate(0 ' + lidY + ')' + lidR + '"><path d="M6 27 V22 C6 10 18 5 32 5 C46 5 58 10 58 22 V27 Z" fill="' + C.side + '" stroke="' + C.line + '" stroke-width="2.4" stroke-linejoin="round"/>'
+      + '<path d="M6 24 V20 C6 9 18 4 32 4 C46 4 58 9 58 20 V24 Z" fill="' + C.lid + '"/>' + gloss.replace('M17 30', 'M15 20').replace('L27 22 L31 22 L21 30', 'L27 9 L32 9 L20 20').replace('M25 30', 'M23 20').replace('L35 22 L37 22 L27 30', 'L35 9 L38 9 L26 20') + '</g>'
+      /* 잠금쇠 */
       + (m === 'claimed' ? '' : '<rect x="26" y="22" width="12" height="15" rx="4" fill="' + C.latch + '"/><circle cx="32" cy="28" r="2.4" fill="' + C.key + '"/><rect x="31" y="29" width="2" height="4" rx="1" fill="' + C.key + '"/>')
       + gloss.replace('M17 30', 'M14 48').replace('L27 22 L31 22 L21 30', 'L24 34 L28 34 L18 48').replace('M25 30', 'M21 48').replace('L35 22 L37 22 L27 30', 'L31 34 L33 34 L23 48')
       + '</svg>';
@@ -238,7 +274,7 @@
   }
   if (APP === 'grammar') refundOldChars();
 
-  window.TONGHAP_UNI = { SUBJ: SUBJ, col: col, ring: ring, paint: paint, quizFit: quizFit, chest: chest, info: info, last: last, remember: remember, enter: enter, realTab: realTab, go: go, tab: tab, openSheet: openSheet, homeExtra: homeExtra, homeCont: homeCont, homeVersion: homeVersion, gamesExtra: gamesExtra, accRows: accRows, progRows: progRows, settingsReset: settingsReset, versionBlock: versionBlock, doneAll: doneAll, doneVocab: doneVocab, hanjaTop: hanjaTop, hanjaTabs: hanjaTabs, hanjaMe: hanjaMe, embedded: !!HOST, APP: APP };
+  window.TONGHAP_UNI = { SUBJ: SUBJ, col: col, ring: ring, paint: paint, quizFit: quizFit, chest: chest, chestFX: chestFX, mgPlace: mgPlace, info: info, last: last, remember: remember, enter: enter, realTab: realTab, go: go, tab: tab, openSheet: openSheet, homeExtra: homeExtra, homeCont: homeCont, homeVersion: homeVersion, gamesExtra: gamesExtra, accRows: accRows, progRows: progRows, settingsReset: settingsReset, versionBlock: versionBlock, doneAll: doneAll, doneVocab: doneVocab, hanjaTop: hanjaTop, hanjaTabs: hanjaTabs, hanjaMe: hanjaMe, embedded: !!HOST, APP: APP };
   try { paint(last()); } catch (e) {}
   /* 앱 밖에서 과목 화면 주소를 바로 열어도 통합 화면으로 모은다 */
   if (window.parent === window && !/[?&]solo=1/.test(location.search)) location.replace('../index.html' + location.search);

@@ -169,7 +169,7 @@ function mapView(){
   var reg = list.filter(function(s){ return s.status === 'ready'; }), dn = reg.filter(function(s){ return isDone(s.id); }).length;
   var need = 0, lockNext = 0;
   try{ for(var Ln = 2; Ln <= 4; Ln++){ if(!levelUnlocked(Ln)){ lockNext = Ln; break; } } if(lockNext){ var core = levelStages(lockNext - 1).filter(function(s){ return CORE3[s.topic]; }); need = Math.max(0, Math.ceil(core.length * 0.8) - levelCoreDone(lockNext - 1)); } }catch(e){}
-  var h = '<div class="sk-ph sk-scr" style="overflow:hidden">';
+  var h = '<div class="sk-ph sk-scr" style="overflow:visible;overflow-x:clip">';
   h += '<div class="sk-map-topbar"><button type="button" data-sk="topic-sheet" class="sk-card sk-map-topic"><span class="sk-map-topic-ic" style="background:' + t.c + '">' + E(t.icon) + '</span><span class="sk-map-topic-tx">' + E(cName(c)) + ' · 전체 길' + '</span>' + IC(48) + '</button><span class="sk-card sk-map-xp">' + IC(33) + totalXP().toLocaleString('ko-KR') + '</span><a data-act="winter-quest-open" role="button" tabindex="0" class="sk-card sk-ib sk-map-quest" aria-label="오늘의 퀘스트">' + IC(44) + '</a></div>';
   h += '<p style="position:relative;text-align:center;margin-top:10px;z-index:3" class="sk-lbl">기본~최고급 ' + reg.length + '단계 중 ' + dn + '단계 완료' + (need ? ' · ' + E(levelInfo(lockNext).name) + '까지 ' + need + '단계' : '') + '</p>';
   if(!list.length){
@@ -202,7 +202,7 @@ function mapView(){
     });
   });
   /* 게임 자리는 앞뒤 버튼 사이, 길 옆에(Nam 12-26: 길 위가 아니라 옆) */
-  var gside = 0;
+  var gside = 0, lastG = null;
   pts.forEach(function(p, k){
     if(!p.g) return;
     var a = null, b = null, j;
@@ -210,9 +210,11 @@ function mapView(){
     for(j = k + 1; j < pts.length; j++) if(!pts[j].g){ b = pts[j]; break; }
     var mid = Math.round(b ? (a.x + b.x) / 2 : a.x), sd = mid >= MW / 2 ? -1 : 1;
     if(pts[k - 1] && pts[k - 1].g) sd = -gside; /* 한 자리에 둘이면 반대쪽 */
-    var cx = Math.max(62, Math.min(MW - 62, mid + sd * 120));
-    if(Math.abs(cx - mid) < 84){ sd = -sd; cx = Math.max(62, Math.min(MW - 62, mid + sd * 120)); }
-    p.x = cx; gside = sd;
+    /* v1.114: 게임을 누르려다 옆 단추가 눌리지 않게, 앞뒤 단추 둘 다와 떨어진 쪽에 둔다 */
+    /* v1.118: 바로 앞 게임과 세로로 120px 안이면(이웃한 자리) 반대쪽에 둬서 겹치지 않게 */
+    var _f = (pts[k - 1] && pts[k - 1].g) ? sd : (lastG && p.y - lastG.y < 120 ? -lastG.side : 0);
+    var _mp = TONGHAP_UNI.mgPlace(a, b, MW, _f);
+    p.x = _mp.x; gside = _mp.side; lastG = { y: p.y, side: _mp.side };
   });
   var road = pts.filter(function(p){ return !p.g; });
   var H = y + 40;
@@ -244,7 +246,7 @@ function mapView(){
   pts.forEach(function(p){
     if(p.g){
       var gi = MGT.filter(function(x){ return x[0] === p.g; })[0], gOpen = mgSpotOpenIn(p.llist, p.g), t = mgTier(p.g, p.lv, gtp);
-      var gbox = 'position:absolute;left:' + (p.x - 54) + 'px;top:' + (p.y - 44) + 'px;width:108px;padding:4px 2px 2px;border:none;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;cursor:pointer;z-index:3;';
+      var gbox = 'position:absolute;left:' + (p.x - 38) + 'px;top:' + (p.y - 44) + 'px;width:76px;padding:4px 2px 2px;border:none;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;cursor:pointer;z-index:3;';
       var lockMsg = p.llist.length < 3 ? '모두 깨면 열려요' : '버튼 3개 깨면 열려요';
       if(gOpen) nodes += '<a class="kgm-mg-slot is-open" data-act="mg2-open" data-game="' + p.g + '" data-lv="' + p.lv + '" data-tp="' + gtp + '" role="button" tabindex="0" aria-label="' + gi[3] + ' 게임 · 난이도 ' + t + '/5 클리어" style="' + gbox + 'color:#1E2030">' + (window.KGMapFx ? KGMapFx.mascotImgHTML(true, p.g) : '<span class="sk-gicon" style="display:flex;width:40px;height:40px;overflow:visible;align-items:center;justify-content:center">' + mgIc(p.g, 42, gi[2]) + '</span>') + '<b style="font-size:11px;white-space:nowrap">' + gi[3] + '</b>' + mgStars(t, 9) + '</a>';
       else nodes += '<a class="kgm-mg-slot is-lock" data-sk="mg-lock" role="button" tabindex="0" aria-label="' + gi[3] + ' 게임 잠김 · ' + lockMsg + '" style="' + gbox + 'color:#5B5F73">' + (window.KGMapFx ? KGMapFx.mascotImgHTML(false, p.g) + KGMapFx.emptyStarsHTML() : '<span class="sk-gicon" style="display:flex;width:40px;height:40px;overflow:visible;align-items:center;justify-content:center;filter:grayscale(1);opacity:.62">' + mgIc(p.g, 42, gi[2]) + '</span>') + '<b style="font-size:11px;white-space:nowrap">' + gi[3] + '</b><span style="max-width:100%;font-size:10.5px;font-weight:700;line-height:1.2;text-align:center;white-space:normal;word-break:keep-all">' + lockMsg + '</span></a>';
@@ -1075,8 +1077,10 @@ function skAct(a, el){
           localStorage.setItem('kg_all_v1.g.claimedChests', JSON.stringify(_cl));
           if(typeof addXP === 'function') addXP(15);
           if(window.KGShop && typeof KGShop.grant === 'function') KGShop.grant(5);
-          if(typeof toast === 'function') toast('보물 상자! +15 XP · +5 다이아');
           skDraw();
+          try{ window.KGSfx && KGSfx.play && KGSfx.play('right'); }catch(e){}
+          if(window.TONGHAP_UNI && TONGHAP_UNI.chestFX) TONGHAP_UNI.chestFX({ gem: 5, xp: 15 });
+          else if(typeof toast === 'function') toast('보물 상자! +15 XP · +5 다이아');
         }
       }catch(e){}
       return;
@@ -2029,7 +2033,7 @@ window.KGSkin = { goTab: goTab, topicGo: topicGo, tabsHTML: tabs, meImg: functio
     var fr = fx.getBoundingClientRect();
     bar.style.left = fr.left + 'px'; bar.style.width = fr.width + 'px'; bar.style.top = 'auto'; bar.style.bottom = Math.max(0, Math.round(window.innerHeight - fr.top + 4)) + 'px'; bar.style.transform = 'none';
     /* Nam 12-26: 시간 막대가 보기 카드 위에 겹치지 않게 — 막대 뒤를 바탕색으로 덮고, 문제 화면 아래 여백을 막대만큼 늘려 끝까지 올려 볼 수 있게 */
-    try{ var ph = fx.closest('.sk-ph') || document.querySelector('#sk .sk-ph'), need = Math.ceil(fr.height + bar.offsetHeight + 48); if(ph && ph.__tmPad !== need){ ph.__tmPad = need; ph.style.paddingBottom = 'calc(' + need + 'px + env(safe-area-inset-bottom))'; } var bgc = getComputedStyle(ph || document.body).backgroundColor; if(/^rgba\(.*,\s*0(\.0+)?\)$/.test(bgc) || bgc === 'transparent') bgc = getComputedStyle(document.body).backgroundColor; var bgk = (root.getAttribute('data-theme') || '') + '|' + bgc; if(bar.__bg !== bgk){ bar.style.background = 'linear-gradient(' + tmFade(bgc) + ',' + bgc + ' 40%)'; bar.style.paddingTop = '10px'; bar.__bg = bgk; } }catch(x){}
+    try{ var ph = fx.closest('.sk-ph') || document.querySelector('#sk .sk-ph'), need = Math.ceil(fr.height + bar.offsetHeight + 48); if(ph && ph.__tmPad !== need){ ph.__tmPad = need; if(window.TONGHAP_UNI && TONGHAP_UNI.quizFit) TONGHAP_UNI.quizFit(); else ph.style.paddingBottom = 'calc(' + need + 'px + env(safe-area-inset-bottom))'; } var bgc = getComputedStyle(ph || document.body).backgroundColor; if(/^rgba\(.*,\s*0(\.0+)?\)$/.test(bgc) || bgc === 'transparent') bgc = getComputedStyle(document.body).backgroundColor; var bgk = (root.getAttribute('data-theme') || '') + '|' + bgc; if(bar.__bg !== bgk){ bar.style.background = 'linear-gradient(' + tmFade(bgc) + ',' + bgc + ' 40%)'; bar.style.paddingTop = '10px'; bar.__bg = bgk; } }catch(x){}
     bar.classList.toggle('late', late); bar.classList.toggle('low', !late && left <= 5); bar.classList.toggle('wait', TM.t0 === null);
     bar.querySelector('.skx-tmr-bar i').style.width = (late ? 0 : left / lim * 100) + '%';
     bar.querySelector('.a').textContent = TM.t0 === null ? (it && it.type === 'dialog' ? '대사를 다 보면 시작해요' : '곧 시작해요') : late ? '시간이 지났어요 · 계속 풀어도 돼요' : Math.ceil(left) + '초 남음';

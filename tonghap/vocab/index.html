@@ -2024,7 +2024,8 @@ function finishRun(reason){
     if(!run.redo){ addXP(20); run.bonus = 20; kqGrant(run, 20, m, null); }
     soundFinish(pct === 100);
   }
-  if(reason === "done" && run.passed && !run._tkAwarded){ run._tkAwarded = true; try{ if(window.KGTicket) run.ticketGain = KGTicket.award(run.stageId, tkWas); }catch(e){} }
+  /* v1.116: 틀린 문제만 다시 푸는 복습은 그 덕분에 '처음 통과'했을 때만 1장(이미 통과한 회차의 복습은 0장). 한 판에 한 번만 준다 */
+  if(reason === "done" && run.passed && !run.tkDone && !(run.review && tkWas)){ run.tkDone = true; try{ if(window.KGTicket) run.ticketGain = KGTicket.award(run.stageId, tkWas); }catch(e){} }
   state.resultCtx = { level: m.level, topic: m.topic };
   state.view = "result";
   state.sheet = null;

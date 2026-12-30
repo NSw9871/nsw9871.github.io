@@ -491,27 +491,14 @@ html[data-calm] #sk *{animation:none!important;transition:none!important}
 .sk-btn { transition: transform .16s cubic-bezier(.22,1,.36,1), filter .16s ease; }
 
 /* Fullscreen Chest Opening Overlay */
-.sk-chest-ov { position: fixed; inset: 0; z-index: 9999; background: radial-gradient(circle at 50% 42%, rgba(99,76,224,.94), rgba(24,20,58,.96)); display: flex; align-items: center; justify-content: center; padding: 20px; }
-.sk-chest-card { position: relative; width: 100%; max-width: 320px; background: rgba(255,255,255,.1); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.22); border-radius: 28px; padding: 28px 22px 22px; text-align: center; color: #fff; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
-.sk-chest-rays { position: absolute; left: 50%; top: 34%; width: 280px; height: 280px; margin: -140px 0 0 -140px; border-radius: 50%; background: conic-gradient(from 0deg, rgba(255,230,128,.35) 0deg 20deg, transparent 20deg 45deg, rgba(140,238,255,.28) 45deg 65deg, transparent 65deg 90deg, rgba(255,230,128,.35) 90deg 110deg, transparent 110deg 135deg, rgba(140,238,255,.28) 135deg 155deg, transparent 155deg 180deg, rgba(255,230,128,.35) 180deg 200deg, transparent 200deg 225deg, rgba(140,238,255,.28) 225deg 245deg, transparent 245deg 270deg, rgba(255,230,128,.35) 270deg 290deg, transparent 290deg 315deg, rgba(140,238,255,.28) 315deg 335deg, transparent 335deg 360deg); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
-.sk-chest-ov.is-open .sk-chest-rays { opacity: 1; animation: sk-rays-spin 9s linear infinite; }
-.sk-chest-slot { position: relative; height: 112px; display: flex; align-items: center; justify-content: center; z-index: 2; }
-.sk-chest-stage svg { width: 96px; height: 84px; }
-.sk-chest-ov.is-shaking .sk-chest-stage { animation: sk-chest-shake .42s ease-in-out both; }
-.sk-chest-reward-pop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, 10px) scale(.7); opacity: 0; padding: 6px 14px; border-radius: 99px; background: #FFF7D6; color: #7C4A00; font-size: 18px; font-weight: 900; box-shadow: 0 6px 18px rgba(0,0,0,.28); pointer-events: none; }
-.sk-chest-ov.is-open .sk-chest-reward-pop { margin-left: -48px; animation: sk-reward-rise .55s cubic-bezier(.22,1.25,.36,1) forwards; }
-.sk-chest-title { position: relative; z-index: 2; font-size: 22px; font-weight: 900; margin-top: 8px; }
-.sk-chest-sub { position: relative; z-index: 2; font-size: 14px; color: rgba(255,255,255,.88); margin-top: 4px; }
 
 @media (prefers-reduced-motion: reduce) {
   .sk-res-mascot, .sk-rhero-win::after, .sk-rt-pop, .sk-streak-pill,
   .sk-qbar-fill, .sk-quest-complete, .sk-quest-cta-pulse,
-  .sk-bolt-spark, .sk-fbok, .sk-chest-ov.is-open .sk-chest-rays,
-  .sk-chest-ov.is-shaking .sk-chest-stage, .sk-chest-ov.is-open .sk-chest-reward-pop {
+  .sk-bolt-spark, .sk-fbok {
     animation: none !important;
     transition: none !important;
   }
-  .sk-chest-ov.is-open .sk-chest-reward-pop { opacity: 1; transform: translate(-50%, -22px) scale(1); margin-left: 0; }
 }
 
 
@@ -1007,7 +994,6 @@ html[data-rd] #quizScreen .vp-form .btn.primary,
   filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.22));
 }
 #sk .sk-chest-img.is-claimed { opacity: 0.72; filter: saturate(0.75) drop-shadow(0 2px 4px rgba(15, 23, 42, 0.14)); }
-#sk .sk-chest-stage .sk-chest-img { width: 96px; height: 96px; }
 @media (prefers-reduced-motion: reduce) {
   #sk .sk-map-pop { transition: none !important; }
 }
@@ -1403,14 +1389,15 @@ html, body, #sk, #sk .sk-ph, #app {
 .tk-b-pri{background:#C25A12;color:#fff;box-shadow:0 4px 0 #8F400B}
 @keyframes tk-pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.tk-card{animation:none}}
-html.thu-calm .tk-card{animation:none}
-
-/* v1.116 어두운 화면: 티켓·결과 목록 펼친 뜻 */
-html[data-theme="dark"] #sk .tk-pill{color:#F4F5F9}
-html[data-theme="dark"] .tk-frac{color:#FFB86B}
-html[data-theme="dark"] .tk-card{background:#20232F;color:#F4F5F9;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-html[data-theme="dark"] .tk-card p{color:#D5D8E4}
-html[data-theme="dark"] .tk-card .tk-sub{color:#AEB2C4}
-html[data-theme="dark"] .tk-b{background:#2E3242;color:#E6E8F0;box-shadow:0 4px 0 #1A1C26}
-html[data-theme="dark"] .tk-b-pri{background:#C25A12;color:#fff;box-shadow:0 4px 0 #8F400B}
-html[data-theme="dark"] .skx-row .skx-full{color:#DDE0EA}
+html[data-calm] .tk-card{animation:none}
+/* v1.115: 어두운 화면에서 티켓 수와 티켓 창이 보이게 */
+html[data-theme="dark"] #sk .tk-pill,html[data-theme="dark"] #sk .tk-pill .tk-num,html[data-theme="dark"] #sk .tk-pill .tk-whole{color:#ECEDF6!important}
+html[data-theme="dark"] .tk-frac{color:#FFC68A!important}
+html[data-theme="dark"] .tk-card{background:#1B1D2A;color:#ECEDF6}html[data-theme="dark"] .tk-card p{color:#D5D7E6}html[data-theme="dark"] .tk-card .tk-sub{color:#B4B8CC}
+html[data-theme="dark"] .tk-b:not(.tk-b-pri){background:#2C2F41;color:#ECEDF6;box-shadow:0 4px 0 #0D0E16}
+.tk-way{font-style:normal}@media (max-width:400px){.tk-way{display:none}}
+html[data-theme="dark"] .skx-row .skx-full{color:#D5D7E6}
+html:not([data-theme="dark"]) .skx-kick{color:#5A4AE0}
+@media (max-width:340px){#sk .sk-map-topbar{padding-left:8px!important;padding-right:8px!important;gap:4px!important}#sk .sk-map-topbar>.tk-pill,#sk .sk-map-topbar>span.sk-card{padding:0 5px!important}#sk .sk-map-topbar>.sk-tb-topic{padding:0 6px!important}}
+@media (max-width:400px){#sk .sk-map-topbar>.sk-tb-topic{padding:0 6px!important;gap:3px!important;letter-spacing:-.3px}}
+@media (max-width:340px){#sk .sk-map-topbar>.sk-tb-topic{font-size:13px!important}#sk .sk-map-topbar>.sk-tb-topic>svg:last-child{display:none}}

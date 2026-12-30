@@ -282,7 +282,7 @@
     seen[target.ch] = true;
     seen[target.hun + '|' + target.eum] = true;
     var cands = shuffle(pool).filter(function (x) {
-      if (!x || seen[x.ch] || seen[x.hun + '|' + x.eum]) return false;
+      if (!x || seen[x.ch] || seen[x.hun + '|' + x.eum] || sameMeaning(target, x)) return false;
       seen[x.ch] = true;
       seen[x.hun + '|' + x.eum] = true;
       return true;
@@ -376,6 +376,61 @@
     return steps;
   }
 
+  /* v1.102: 레벨 테스트 오답을 헷갈리는 것으로 — 급수가 높아질수록 헷갈리는 오답 1→2→3개 (선생님 12-25 원칙)
+     헷갈리는 오답: 부수가 같거나 음이 같거나 훈에 같은 말이 들어 있는 글자. 훈·음이 같은 글자는 절대 넣지 않는다(정답이 둘이 되지 않게). */
+  var DIAG_NEAR = { '8': 1, '7': 1, '6': 2, '5': 2, '4': 3, '3': 3, '2': 3, '1': 3 };
+  function nearPoolOf(gid) {
+    var gIdx = -1;
+    for (var i = 0; i < DATA.grades.length; i++) if (String(DATA.grades[i].id) === String(gid)) { gIdx = i; break; }
+    var out = [];
+    for (var j = gIdx - 1; j <= gIdx + 1; j++) {
+      if (j < 0 || j >= DATA.grades.length) continue;
+      (DATA.grades[j].items || []).forEach(function (x) { out.push({ x: x, same: j === gIdx }); });
+    }
+    return out;
+  }
+  /* '밝을/환할'처럼 뜻이 여럿인 글자는 낱말로 나눠 견준다 */
+  function hunWords(x) { return String((x && x.hun) || '').split(/[\/,]/).map(function (w) { return w.replace(/\s/g, ''); }).filter(Boolean); }
+  /* 음이 같고 뜻도 하나라도 같으면 둘 다 답이 될 수 있으므로 한 문제에 함께 내지 않는다 */
+  function sameMeaning(a, b) { if (!a || !b || a.eum !== b.eum) return false; var h = hunWords(a); return hunWords(b).some(function (w) { return h.indexOf(w) >= 0; }); }
+  function confuseScore(t, x, charMode) {
+    var s = 0;
+    var sameRad = t.radical && x.radical && t.radical === x.radical && t.radical !== t.ch && x.radical !== x.ch;
+    var sameEum = t.eum === x.eum;
+    var hunShare = false;
+    var th = hunWords(t); hunWords(x).forEach(function (w) { if (w.length > 1 && th.indexOf(w) >= 0) hunShare = true; }); /* 글자 하나가 아니라 뜻 낱말이 같을 때만 */
+    if (charMode) { if (sameEum) s += 4; if (sameRad) s += 3; }
+    else { if (sameRad) s += 4; if (sameEum) s += 3; if (hunShare) s += 1; }
+    if (s > 0 && Math.abs((t.totalStrokes || 0) - (x.totalStrokes || 0)) <= 2) s += 1;
+    return s;
+  }
+  function pickConfusable(target, gid, charMode, nNear) {
+    var seen = {};
+    seen[target.ch] = true;
+    seen[target.hun + '|' + target.eum] = true;
+    var cands = shuffle(nearPoolOf(gid)).map(function (o) {
+      return { x: o.x, sc: confuseScore(target, o.x, charMode) + (o.same ? 0.5 : 0) };
+    }).filter(function (o) { return o.x && o.sc >= 3; });
+    cands.sort(function (a, b) { return b.sc - a.sc; });
+    var near = [];
+    cands.forEach(function (o) {
+      if (near.length >= nNear) return;
+      var x = o.x;
+      if (seen[x.ch] || seen[x.hun + '|' + x.eum] || sameMeaning(target, x)) return;
+      seen[x.ch] = true; seen[x.hun + '|' + x.eum] = true;
+      near.push(x);
+    });
+    var rest = shuffle(allPool(gid)).filter(function (x) {
+      if (!x || seen[x.ch] || seen[x.hun + '|' + x.eum]) return false;
+      if (sameMeaning(target, x)) return false;
+      seen[x.ch] = true; seen[x.hun + '|' + x.eum] = true;
+      return true;
+    });
+    /* 나머지 자리는 덜 헷갈리는 글자부터 채워, 쉬운 급수가 뜻밖에 어려워지지 않게 한다 */
+    var easy = rest.filter(function (x) { return confuseScore(target, x, charMode) < 3; });
+    return near.concat(easy, rest.filter(function (x) { return easy.indexOf(x) < 0; })).slice(0, 3);
+  }
+
   /* 최초 1회 40문제 급수 레벨 테스트: 급수별 가장 어려운 20자 풀에서 각 5문제 랜덤 추출 (총 40문항) */
   function buildDiagnosticSteps() {
     var steps = [];
@@ -384,7 +439,6 @@
     gOrder.forEach(function (gid, qi) {
       var g = gradeObj(gid);
       if (!g) return;
-      var pool = allPool(gid);
       var hard20 = hardPoolOfGrade(g);
       var picks = shuffle(hard20).filter(function (x) {
         if (!x || used[x.ch]) return false;
@@ -392,8 +446,8 @@
         return true;
       }).slice(0, 5);
       picks.forEach(function (it, idx) {
-        var dist = pickDistractors(it, pool, 3);
         var isCharMode = ((qi + idx) % 2 === 1);
+        var dist = pickConfusable(it, gid, isCharMode, DIAG_NEAR[gid] || 3);
         var opts = shuffle([it].concat(dist)).map(function (x) {
           return { label: isCharMode ? x.ch : (x.hun + ' ' + x.eum), ch: x.ch };
         });
@@ -823,9 +877,10 @@
     if (act === 'chest-claim') {
       var cid = btn.getAttribute('data-cid');
       var res = claimChest(cid);
-      if (res.ok) toastMsg('보물 상자 오픈! 다이아 +' + res.reward + '개');
-      else toastMsg('이미 받은 보물 상자예요.');
       render();
+      if (!res.ok) toastMsg('이미 받은 보물 상자예요.');
+      else if (window.TONGHAP_UNI && TONGHAP_UNI.chestFX) TONGHAP_UNI.chestFX({ gem: res.reward });
+      else toastMsg('보물 상자 오픈! 다이아 +' + res.reward + '개');
       return;
     }
     if (act === 'chest-claimed') { toastMsg('이미 받은 보물 상자예요.'); return; }
@@ -1055,6 +1110,9 @@
     function soon() { if (!raf) raf = (window.requestAnimationFrame || function (f) { return setTimeout(f, 80); })(upd); }
     document.addEventListener('scroll', soon, true);
     window.addEventListener('resize', soon);
-    setInterval(soon, 1200);
+    /* 한자 길이 떠 있는 동안에만 돈다 */
+    var iv = 0;
+    function watch() { var on = !!document.querySelector('.kgh-ov'); if (on && !iv) { iv = setInterval(soon, 1200); soon(); } else if (!on && iv) { clearInterval(iv); iv = 0; } }
+    new MutationObserver(watch).observe(document.body, { childList: true }); watch();
   })();
 })();
