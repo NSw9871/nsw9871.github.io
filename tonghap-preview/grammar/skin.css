@@ -737,3 +737,7 @@ html:not([data-theme="dark"]) .skx-kick{color:#5A4AE0}
 
 /* v1.137 Nam: 결과 화면은 아래 탭이 없어 마지막 단추 뒤 여백만 조금 둔다 (#sk .sk-ph 공통 240px 여백 덮기) */
 #sk .sk-ph.sk-result{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}
+/* v1.137 Nam "결과 외에 다른 화면들도": 화면마다 아래 여백을 아래 탭 높이에 맞춤.
+   문제 화면(.sk-qtop·고정 단추 막대·채점 시트가 있는 화면)은 그대로 둔다. */
+#sk .sk-ph:has(> .sk-tabs):not(:has(.sk-qtop)):not(:has(.sk-fxb)):not(:has(.sk-fbs)):not(:has(.sk-mypos)){padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+#sk .sk-ph:not(:has(> .sk-tabs)):not(:has(.sk-qtop)):not(:has(.sk-fxb)):not(:has(.sk-fbs)):not(:has(.sk-mypos)){padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}
