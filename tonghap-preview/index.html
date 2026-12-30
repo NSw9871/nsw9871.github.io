@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F5F9">
+<title>통합앱 — 국어 문법·어휘·한자</title>
+<link rel="manifest" href="./manifest.json">
+<style>
+html,body{margin:0;height:100%;background:#F4F5F9;overflow:hidden;font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',system-ui,sans-serif;color:#1E2030}
+html[data-theme="dark"],html[data-theme="dark"] body{background:#14151F;color:#ECEDF6}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;visibility:hidden;opacity:0;pointer-events:none;background:transparent}
+iframe.on{visibility:visible;opacity:1;pointer-events:auto}
+#wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700}
+#wait i{width:44px;height:44px;border-radius:50%;border:5px solid #DAD6FB;border-top-color:#6B5BEF;animation:r 1s linear infinite}
+#wait button{min-height:44px;padding:0 18px;border:0;border-radius:14px;background:#6B5BEF;color:#fff;font:inherit;cursor:pointer}
+#wait[hidden]{display:none}
+@keyframes r{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#wait i{animation-duration:4s}}
+#msg{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);max-width:320px;background:#1E2030;color:#fff;border-radius:16px;padding:12px 18px;font-size:14px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;z-index:9}
+#msg.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="wait"><i aria-hidden="true"></i><span role="status">불러오는 중이에요</span><button type="button" hidden>다시 불러오기</button></div>
+<iframe id="f-grammar" title="통합앱 학습 화면" allow="autoplay; microphone"></iframe>
+<iframe id="f-vocab" title="어휘·한자 학습 화면" allow="autoplay; microphone"></iframe>
+<div id="msg" role="status" aria-live="polite"></div>
+<script src="./shared/tonghap-version.js?v=1.135a"></script>
+<script src="./shared/tonghap-core.js?v=1.135a"></script>
+<script src="./shared/tonghap-host.js?v=1.135a"></script>
+</body>
+</html>

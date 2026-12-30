@@ -1,0 +1,142 @@
+/* 통합앱 공통 조각 — 색·모서리·그림자는 학습 화면(skin.css)과 같은 값 */
+.thu-ov{position:fixed;inset:0;z-index:100050;display:flex;align-items:flex-end;justify-content:center;font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',system-ui,sans-serif;color:#1E2030}
+.thu-bg{position:absolute;inset:0;background:rgba(30,32,48,.45)}
+.thu-sheet{position:relative;width:100%;max-width:480px;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;background:#F4F5F9;border-radius:28px 28px 0 0;padding:12px 18px calc(24px + env(safe-area-inset-bottom,0px));box-sizing:border-box;animation:thuUp .22s ease-out}
+@keyframes thuUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.thu-sheet{animation:none}}
+.thu-grip{display:block;width:44px;height:5px;border-radius:99px;background:#DCDDE6;margin:0 auto 12px}
+.thu-sheet h1{font-size:20px;font-weight:900;margin:0 0 6px;line-height:1.4}
+.thu-sheet h2{font-size:13px;font-weight:700;color:#5F6375;margin:14px 2px 8px!important}
+.thu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.thu-grid.two{grid-template-columns:repeat(4,minmax(0,1fr))}
+.thu-subj{min-height:82px;border:2px solid transparent;border-radius:20px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:inherit;color:inherit;padding:8px 4px;box-shadow:0 4px 14px rgba(30,32,48,.06);cursor:pointer}
+.thu-subj>span,.thu-top button>span{width:34px;height:34px;border-radius:12px;color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;flex:none}
+.thu-subj>b{font-size:13px;font-weight:700;line-height:1.25;word-break:keep-all;text-align:center}
+.thu-subj[aria-current="true"]{border-color:#6B5BEF;background:#F4F2FF}
+.thu-sec{padding:20px 22px 0}
+#sk .sk-topic-grid.thu-two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+.thu-cont{margin:14px 18px 0;border-radius:26px;background:#6B5BEF;color:#fff!important;padding:18px 20px;text-decoration:none;position:relative;overflow:hidden;box-shadow:0 6px 0 #4F3FD0;display:block;cursor:pointer}
+.thu-cont>i{position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08)}
+.thu-cont-tag{display:inline-flex;height:26px;align-items:center;padding:0 10px;border-radius:99px;background:rgba(255,255,255,.18);font-size:12.5px;font-weight:700}
+.thu-cont .a{font-size:13px;opacity:.9;margin:10px 0 0}.thu-cont .b{font-size:21px;font-weight:900;margin:2px 0 0;padding-right:64px}
+.thu-cont>div{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px}.thu-cont>div>span{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}.thu-cont em{display:block;height:100%;min-width:6px;background:#FFC531;border-radius:99px}
+.thu-cont>u{position:absolute;right:18px;top:22px;width:52px;height:52px;border-radius:50%;background:#FFC531;color:#3B2DB8;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #E0A100;text-decoration:none}
+.thu-row,.thu-duel{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 16px}.thu-row+.thu-row{border-top:1px solid #F0F1F5}
+.thu-row>span,.thu-duel>span{flex:1;min-width:0}.thu-row b,.thu-duel b{display:block;font-size:15px;font-weight:600}.thu-row small,.thu-duel small{display:block;font-size:12px;color:#5F6375}
+.thu-row button,.thu-duel button{min-height:44px;border:0;background:none;color:#4B3BC9;font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.thu-duel{margin:12px 18px 0}
+.thu-resets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.thu-resets button{height:44px;border:1.5px solid #E5E7F0;border-radius:12px;background:#fff;color:#4B3BC9;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.thu-all{width:100%;height:46px;margin-top:10px;border:0;border-radius:12px;background:#FEE2E2;color:#B91C1C;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.thu-ver{display:block;margin:14px auto 0;min-height:44px;border:0;background:none;color:#686C7E;font:inherit;font-size:12.5px;cursor:pointer}
+.thu-news{background:#fff;border-radius:18px;padding:14px 16px;margin-top:10px}.thu-news b{font-size:15px}.thu-news small{color:#5F6375;margin-left:8px}.thu-news ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.6}
+.thu-p{font-size:14.5px;line-height:1.6;color:#3A3D50;margin:6px 0 16px!important}
+.thu-two-btn{display:grid;grid-template-columns:1fr 1fr;gap:10px}.thu-two-btn button{height:52px;border:0;border-radius:16px;background:#fff;color:#1E2030;font:inherit;font-size:16px;font-weight:800;cursor:pointer}.thu-two-btn .red{background:#C93434;color:#fff}
+.thu-doc{font-size:14px;line-height:1.7;color:#2B2E40;word-break:keep-all;overflow-wrap:anywhere}.thu-sheet .thu-doc h2{font-size:15px;color:#1E2030;margin:18px 0 4px!important}.thu-doc p{margin:0 0 8px!important}.thu-doc ul{margin:4px 0 8px!important;padding-left:18px!important}.thu-doc table{width:100%;border-collapse:collapse;font-size:13px}.thu-doc th:first-child{width:32%}.thu-doc a{color:#4B3BC9}.thu-doc td,.thu-doc th{border-bottom:1px solid #DFE1EA;padding:7px 4px;text-align:left;vertical-align:top}
+.thu-top{position:sticky;top:0;z-index:20;display:flex;gap:6px;padding:12px 12px 8px;background:#F4F5F9;max-width:480px;margin:0 auto;width:100%;box-sizing:border-box}
+.thu-top button{flex:1;height:46px;border:0;border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(30,32,48,.08);display:flex;align-items:center;gap:8px;padding:0 12px;font:inherit;font-size:14.5px;color:#1E2030;cursor:pointer}
+.thu-top button>span{width:26px;height:26px;border-radius:8px;font-size:13px}.thu-top button b{flex:1;text-align:left;font-weight:800}
+.thu-xp{height:46px;border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(30,32,48,.08);display:flex;align-items:center;padding:0 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.thu-tabs .sk-tabs{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:480px;bottom:0;z-index:20;height:calc(78px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #ECEDF3;box-shadow:0 -8px 24px rgba(24,28,48,.06);box-sizing:border-box}
+.thu-tabs .sk-tabs a{color:#6E7183;font-size:10.5px;font-weight:500;text-decoration:none;cursor:pointer}.thu-tabs .sk-tabs a.sk-on{color:#5B4BE0;font-weight:700}
+html[data-theme="dark"] .thu-sheet,html[data-sk-theme="dark"] .thu-sheet{background:#1B1D2A;color:#ECEDF6}
+.thc{border:1.5px solid #E5E7F0;border-radius:16px;padding:10px 14px 12px;margin:10px 0;font-size:14px;line-height:1.55}.thc legend{font-weight:700;padding:0 6px}
+.thc label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.thc input[type=radio],.thc input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:#6B5BEF;flex:none}
+.thc-u p{margin:4px 0 8px;font-size:13px;color:#4A4E62}.thc-l{border:0;background:none;color:#4B3BC9;font:inherit;font-weight:700;min-height:40px;padding:0;text-decoration:underline;cursor:pointer}.thc-e{color:#B3261E;font-weight:700;margin:4px 0 0}.thc-e:empty{display:none}
+html[data-theme="dark"] .thu-sheet{background:#1B1D2A;color:#ECEDF6}
+html[data-theme="dark"] .thu-subj,html[data-theme="dark"] .thu-news,html[data-theme="dark"] .thu-resets button,html[data-theme="dark"] .thu-two-btn button:not(.red),html[data-theme="dark"] .thu-top button,html[data-theme="dark"] .thu-xp{background:#262939;color:#ECEDF6}
+html[data-theme="dark"] .thu-subj[aria-current="true"]{background:#34305F}
+html[data-theme="dark"] .thu-top{background:#14151F}
+html[data-theme="dark"] .thu-doc,html[data-theme="dark"] .thu-p{color:#D5D7E6}html[data-theme="dark"] .thu-doc h2{color:#fff}
+html[data-theme="dark"] .thu-sheet h2,html[data-theme="dark"] .thu-news small,html[data-theme="dark"] .thu-row small,html[data-theme="dark"] .thu-duel small,html[data-theme="dark"] .thc-u p{color:#A9ADC2}
+html[data-theme="dark"] .thu-row button,html[data-theme="dark"] .thu-duel button,html[data-theme="dark"] .thc-l,html[data-theme="dark"] .thu-resets button{color:#B9B0FF}
+html[data-theme="dark"] .thu-row+.thu-row,html[data-theme="dark"] .thu-doc td,html[data-theme="dark"] .thu-doc th{border-color:#34374A}
+html[data-theme="dark"] .thu-tabs .sk-tabs{background:#1B1D2A;border-color:#34374A}html[data-theme="dark"] .thu-tabs .sk-tabs a{color:#A9ADC2}html[data-theme="dark"] .thu-tabs .sk-tabs a.sk-on{color:#B9B0FF}
+.skx-ov.thu-ov{display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0!important;background:none!important;backdrop-filter:none!important}
+.thu-tabs .sk-tabs.sk-tabs-7 a{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;padding:4px 1px!important}
+.thu-tabs .sk-tabs.sk-tabs-7{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important}
+.thu-tabs .sk-tabs svg{width:20px;height:20px}
+#sk .sk-map-topbar .sk-tb-topic,#sk .sk-map-topbar .sk-map-topic{justify-content:flex-start!important}
+#sk .sk-map-topbar .sk-tb-topic svg,#sk .sk-map-topbar .sk-map-topic svg{margin-left:auto}
+.kgh-ov .kgh-body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.kgh-ov .thu-me{position:absolute;pointer-events:none;z-index:3}
+#sk .sk-map-pop p:not(.sk-sub){font-size:18px!important}
+#sk .sk-map-pop .sk-sub{font-size:13.5px!important}
+/* v1.101: 길 맵 맨 위 과목 바꾸기 줄은 스크롤해도 위에 남음 (Nam) */
+#sk .sk-map-topbar{position:sticky!important;top:0!important;z-index:40!important;background:#F4F5F9;padding-bottom:8px!important}
+html[data-theme="dark"] #sk .sk-map-topbar,html[data-sk-theme="dark"] #sk .sk-map-topbar{background:#14151F}
+/* v1.101: 과목 색이 파스텔이라 아이콘 글자는 짙은 색으로 */
+#sk .sk-topic-ic,.thu-subj span,#sk .sk-map-topic-ic,.thu-top button>span,#sk .sk-tb-topic>span:first-child{color:#2B2E40!important}
+/* v1.110: 모든 길 맵 단추를 한 모양으로 (Nam이 보낸 화면의 구조·움직임 기준, 그림은 우리 것) */
+/* 1) 기울기: 문법·어휘·한자 모두 같은 기울기 */
+#sk .sk-mapwrap .sk-node-coin{transform:perspective(260px) rotateX(40deg)!important;transform-origin:50% 50%!important}
+#sk .sk-mapwrap .sk-node-coin:active{transform:perspective(260px) rotateX(40deg) translateY(5px) scale(.97)!important}
+/* 2) 지금 단계 단추는 조금 크게 */
+#sk .sk-mapwrap .sk-node-coin[data-sk="pop-toggle"],#skMap a[data-act="open-stage"].sk-now-btn:not(.sk-pop-start):not(.sk-btn),.kgh-mapwrap .kgh-node.is-now{transform:perspective(260px) rotateX(40deg) scale(1.1)!important}
+#sk .sk-mapwrap .sk-node-coin[data-sk="pop-toggle"]:active,#skMap a[data-act="open-stage"].sk-now-btn:not(.sk-pop-start):not(.sk-btn):active,.kgh-mapwrap .kgh-node.is-now:active{transform:perspective(260px) rotateX(40deg) scale(1.04) translateY(5px)!important}
+/* 3) 윗면 광택 두 줄 (잠긴 단추 제외) */
+#sk .sk-mapwrap .sk-node-coin:not([aria-label*="잠김"]):not([aria-label*="준비 중"])::before,
+#skMap a[data-act="open-stage"]:not(.sk-pop-start):not(.sk-btn):not([aria-label*="잠김"])::before,
+.kgh-mapwrap .kgh-node:not(.is-lock)::before{content:"";position:absolute;inset:9% 11%;border-radius:50%;z-index:-1;pointer-events:none;
+  background:linear-gradient(135deg,transparent 30%,rgba(255,255,255,.34) 30% 41%,transparent 41% 49%,rgba(255,255,255,.34) 49% 55%,transparent 55%)}
+/* 4) 말풍선 카드: 과목 색, 꼬리도 같은 색 */
+html #sk .sk-map-pop{background:var(--thu-c,#fff)!important;border-color:var(--thu-c,#DCD6FF)!important;color:#2B2E40}
+html #sk .sk-map-pop>span:first-child{background:var(--thu-c,#fff)!important;border-color:var(--thu-c,#DCD6FF)!important}
+html #sk .sk-map-pop .sk-sub,html #sk .sk-map-pop p{color:#2B2E40!important}
+html #sk .sk-map-pop .sk-tag{background:rgba(255,255,255,.55)!important;color:#2B2E40!important}
+html #sk .sk-map-pop .sk-pop-start{background:#fff!important;color:#2B2E40!important;border-color:#fff!important;box-shadow:0 5px 0 var(--thu-d,#4F3FD0)!important}
+html #sk .sk-map-pop .sk-pop-start:active{box-shadow:0 2px 0 var(--thu-d,#4F3FD0)!important}
+html .kgh-pop{background:var(--thu-c,#fff)!important;border-color:var(--thu-c,#E4E0FF)!important;color:#2B2E40!important}
+html .kgh-pop-arrow{background:var(--thu-c,#fff)!important;border-color:var(--thu-c,#E4E0FF)!important}
+html .kgh-pop .kgh-pop-tag{background:rgba(255,255,255,.55)!important;color:#2B2E40!important}
+html .kgh-pop .kgh-pop-sub,html .kgh-pop .kgh-pop-title{color:#2B2E40!important}
+html .kgh-pop .kgh-pop-start{background:#fff!important;color:#2B2E40!important;box-shadow:0 5px 0 var(--thu-d,#4F3FD0)!important;border:0!important}
+/* v1.110: 지금 단계 고리 — 단추 전체를 가운데에 두고 간격을 둔 채 커졌다 작아짐 (모든 길 같은 움직임) */
+.thu-ring{position:absolute;pointer-events:none;z-index:1;display:block;will-change:transform;transform-origin:50% 50%;animation:thu-ring 2.4s cubic-bezier(.45,0,.55,1) infinite}
+.thu-ring svg{display:block;width:100%;height:100%;overflow:visible}
+@keyframes thu-ring{0%,100%{transform:perspective(260px) rotateX(40deg) scale(1.3)}50%{transform:perspective(260px) rotateX(40deg) scale(1.5)}}
+#sk .sk-mapwrap .sk-node-coin,#skMap a.sk-now-btn{z-index:3}
+@media (prefers-reduced-motion: reduce){.thu-ring{animation:none;transform:perspective(260px) rotateX(40deg) scale(1.38)}}
+html[data-calm] .thu-ring{animation:none;transform:perspective(260px) rotateX(40deg) scale(1.38)}
+/* v1.110: 과목 색 단추 위 아이콘이 잘 보이게 */
+#sk .sk-mapwrap .sk-node-coin>svg,#skMap a[data-act="open-stage"]>svg,.kgh-mapwrap .kgh-node{filter:drop-shadow(0 2px 0 rgba(43,46,64,.22))}
+.kgh-mapwrap .kgh-node.is-now{text-shadow:0 2px 0 rgba(43,46,64,.25)}
+/* v1.112: 문법 길에서는 길 화면 상자가 overflow:hidden이라 맨 위 과목 줄이 따라오지 않았음 (어휘·한자만 됐음) */
+#sk .sk-ph:has(> .sk-map-topbar){overflow:visible!important;overflow-x:clip!important}
+/* v1.113: O/X 보기를 가로로 긴 단추로 (Nam: 정사각형이면 휴대폰에서 잘려 스크롤됨). 높이 140 → 88, 그림은 왼쪽·글자는 오른쪽 */
+#sk .sk-oxbtn svg{width:40px!important;height:40px!important;flex:none}
+#sk .sk-oxbtn b{font-size:17px!important}
+#sk .sk-oxbtn > span[style*="right:10px"]{top:-11px!important;right:10px!important}
+/* 아래 시간 막대 높이만큼의 여백은 TONGHAP_UNI.quizFit()이 맞추므로, O/X 밑에 따로 붙던 빈 칸(168~176px)은 뺀다 */
+#sk .sk-ox-spacer{display:none!important}
+/* v1.113: 길 위 상자 = 단추 같은 납작한 상자(그림자·흑백 처리 없이 색으로 상태 구분) */
+svg.thu-chest{filter:none!important;opacity:1!important;overflow:visible;display:block}
+.sk-chest-btn.is-locked,.kgh-chest.is-locked,#sk .sk-chest-btn.is-locked{filter:none!important;opacity:1!important}
+.sk-chest-stage svg.thu-chest{width:96px;height:90px}
+/* v1.114: 좁은 화면에서 O/X 글쇠 표시와 그림이 닿지 않게, 어두운 테마의 고른 보기는 바탕보다 밝게 */
+#sk .sk-oxbtn .sk-key{left:8px!important;top:6px!important}
+html[data-theme="dark"] #sk .sk-oxbtn[aria-pressed="true"]:not([disabled]){background:#262344!important}
+/* v1.114: 말풍선(z 40)이 스크롤할 때 고정된 과목 줄을 덮지 않게, 어휘 길 상자도 흐리지 않게 */
+#sk .sk-map-topbar{z-index:60!important}
+#sk .sk-chest.is-locked,#sk .sk-chest.is-claimed{filter:none!important;opacity:1!important}
+/* v1.115: 보물 상자 보상 창 (문법·어휘·한자 공용) */
+#thu-cx{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(24,20,58,.72)}
+#thu-cx .thu-cx-card{width:100%;max-width:320px;padding:26px 22px 22px;border-radius:28px;background:#fff;color:#1E2030;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#thu-cx .thu-cx-stage{height:104px;display:flex;align-items:center;justify-content:center}
+#thu-cx svg.thu-chest{width:96px;height:90px}
+#thu-cx .thu-cx-got{display:inline-block;padding:7px 16px;border-radius:99px;background:#FFF1C2;color:#7C4A00;font-size:17px;font-weight:900;opacity:0;transform:translateY(-14px) scale(.8)}
+#thu-cx.is-open .thu-cx-got{opacity:1;transform:none;transition:opacity .2s ease,transform .4s cubic-bezier(.22,1.25,.36,1)}
+#thu-cx h2{margin:12px 0 4px;font-size:20px;font-weight:900}
+#thu-cx p{margin:0;font-size:14px;color:#5B5F73}
+#thu-cx button{width:100%;height:52px;margin-top:18px;border:0;border-radius:18px;background:#6B5BEF;color:#fff;box-shadow:0 4px 0 #4F3FD0;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+#thu-cx.is-shake .thu-cx-stage{animation:thu-cx-shake .42s ease-in-out both}
+#thu-cx.is-calm .thu-cx-got{transition:none}
+@keyframes thu-cx-shake{0%,100%{transform:none}20%{transform:translateX(-7px) rotate(-6deg)}40%{transform:translateX(7px) rotate(6deg)}60%{transform:translateX(-5px) rotate(-4deg)}80%{transform:translateX(5px) rotate(4deg)}}
+html[data-theme="dark"] #thu-cx .thu-cx-card{background:#1B1D2A;color:#ECEDF6}html[data-theme="dark"] #thu-cx p{color:#B4B8CC}
+/* 어두운 화면에서 고리 칸의 테두리도 보이게 */
+html[data-theme="dark"] .thu-ring path[stroke="#4A4E62"]{stroke:#C9CCDA}
+/* 연 상자와 체크 표시의 진하기·자리를 세 과목 길에서 똑같이 */
+.sk-chest-btn.is-claimed,.sk-chest.is-claimed,.kgh-chest.is-claimed{opacity:1!important;filter:none!important}
+.sk-chest-btn .sk-chest-badge.is-claimed{top:2px;bottom:auto}
+html[data-theme="dark"] #sk .sk-mg-lockmsg{color:#B4B8CC!important}
+/* v1.118: 어두운 화면에서 이미 연 푸른 상자의 테두리가 바탕에 묻히지 않게 (대비 3:1 이상) */
+html[data-theme="dark"] svg.thu-chest [stroke="#2F5577"]{stroke:#A9C6E3}
