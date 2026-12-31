@@ -12,7 +12,10 @@ var C = { ranks: 'ranks' + NS, gnames: 'gnames' + NS, posts: 'posts' + NS, prog:
 var AP = 'kgacct' + NS + '.';
 var A = { member: AP + 'member', owner: AP + 'owner', nick: AP + 'nick', gname: AP + 'gname', upHash: AP + 'upHash', reported: AP + 'reported', guestTip: AP + 'guestTip', rankHint: AP + 'rankHint' };
 var PFX = (window.K && typeof K.xp === 'string') ? K.xp.replace(/xp$/, '') : 'kgapp.v1.';
-var EXCL = /\.(rd\.[^]*|hearts|heartTs|freeUntil|sound)$/;
+var EXCL = /\.(rd\.[^]*|hearts|heartTs|freeUntil|sound|theme[^.]*)$/; /* 검수 123 P2-3: 화면 테마는 이 기기 설정 */
+/* v1.146 (Nam 2027-01-01 "단계도 계정에"): 계정에 올리는 기록을 kg_all_v1.* 전체(문법·어휘 단계, 한자, 티켓 포함)로 넓힌다. 이 기기 설정·화면 자리·옮기기 표시는 뺀다 */
+var SYNC_NS = 'kg_all_v1.';
+var DEVICE = /^kg_all_v1\.(th\.screen|last\.subject|migrated_v1|migration_meta|repair_v\d+|hanja\.migrated_v1)$/;
 var MAIL = '@students.korean-grammar.app';
 var NICK_RE = /^[가-힣A-Za-z0-9]{2,10}$/;
 var BAD = ['시발','씨발','씨바','시바','ㅅㅂ','ㅆㅂ','병신','ㅂㅅ','븅신','개새','새끼','쌔끼','ㅅㄲ','좆','존나','졸라','ㅈㄴ','지랄','ㅈㄹ','염병','엿먹','느금','니애미','니엄마','애미','애비','닥쳐','꺼져','미친놈','미친년','또라이','찐따','장애인','섹스','야동','fuck','shit','bitch','sex','porn'];
@@ -113,7 +116,7 @@ function afterAuth(u){
 }
 
 /* ---------- 기록 묶기 (gzip + base64) ---------- */
-function progKeys(){ var out = []; try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(k && k.indexOf(PFX) === 0 && !EXCL.test(k)) out.push(k); } }catch(e){} return out.sort(); }
+function progKeys(){ var out = []; try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(k && (k.indexOf(PFX) === 0 || k.indexOf(SYNC_NS) === 0) && !EXCL.test(k) && !DEVICE.test(k)) out.push(k); } }catch(e){} return out.sort(); }
 function snapshot(){ var o = {}; progKeys().forEach(function(k){ o[k] = lg(k, ''); }); return o; }
 function hashOf(str){ var h = 5381; for(var i = 0; i < str.length; i++){ h = ((h << 5) + h + str.charCodeAt(i)) | 0; } return String(h) + ':' + str.length; }
 function b64(buf){ var s = '', b = new Uint8Array(buf); for(var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
@@ -138,11 +141,13 @@ function streakNow(){ try{ return streakDays() | 0; }catch(e){ return 0; } }
 function syncDown(uid){
   var ref = db.doc('users/' + uid + '/data/' + C.prog);
   return ref.get().then(function(snap){
-    if(!snap.exists){ ls(A.owner, uid); return syncUp(true); }
+    var cy = carryTake(); /* v1.146: 가입·로그인 때 고른 값(move/fresh) */
+    if(!snap.exists){ var fr = cy === 'fresh'; if(fr) freshLocal(); ls(A.owner, uid); var _rl = function(){ if(fr){ try{ (window.top || window).location.reload(); }catch(e){ location.reload(); } } }; return syncUp(true).then(_rl, _rl); } /* 검수 121 P1·P2-1: 고른 값은 두 창이 함께 보는 칸에서 읽고, 올리기가 실패해도 새로고침 */ /* v1.146 (Nam): 가입할 때 고른 대로 이 폰 기록을 옮기거나 새로 시작 */
     return unpack(snap.data()).then(function(cloud){
       var local = snapshot(), owner = lg(A.owner, '');
       var dirty = owner === uid && hashOf(JSON.stringify(local)) !== lg(A.upHash, '');
-      var other = owner && owner !== uid;
+      var drop = cy === 'fresh' && !owner; /* v1.146 (Nam "로그인할 때 묻기"): 손님 기록을 버리고 계정 기록만 받기 */
+      var other = (owner && owner !== uid) || drop;
       var merged = {}, changed = false;
       Object.keys(cloud).forEach(function(k){ merged[k] = cloud[k]; });
       if(!other) Object.keys(local).forEach(function(k){
@@ -156,23 +161,31 @@ function syncDown(uid){
       Object.keys(merged).forEach(function(k){ if(local[k] !== merged[k]){ ls(k, merged[k]); changed = true; } });
       ls(A.owner, uid);
       if(changed){ try{ window.render(); }catch(e){} }
+      if(drop && changed) return syncUp(false).then(function(){ try{ (window.top || window).location.reload(); }catch(e){ location.reload(); } });
       return syncUp(false);
     });
   }).catch(function(e){ try{ console.warn('syncDown', e); }catch(x){} });
 }
-var upTimer = null, upBusy = false;
+var upTimer = null, upBusy = false, upP = null;
+/* 검수 123 P2-1·P2-2: 올리기가 끝났는지(true) 실패했는지(false)를 돌려준다. 로그아웃은 false면 멈춘다 */
 function syncUp(force){
-  if(!S.member || !db || !S.uid) return Promise.resolve();
+  if(!S.member || !db || !S.uid) return Promise.resolve(true);
+  if(upBusy && upP) return upP.then(function(){ return syncUp(force); });
   var obj = snapshot(), str = JSON.stringify(obj), h = hashOf(str);
-  if(!force && h === lg(A.upHash, '')) return Promise.resolve();
-  if(upBusy) return Promise.resolve();
+  if(!force && h === lg(A.upHash, '')) return Promise.resolve(true);
   upBusy = true;
-  var uid = S.uid;
-  return pack(obj).then(function(p){
+  var uid = S.uid, LIM = 900000;
+  upP = pack(obj).then(function(p){
+    /* v1.146: 문서 한 개 한도(1MB)를 넘지 않게, 너무 크면 '본 문항' 표시는 빼고 다시 묶는다 */
+    if(((p.z || p.j || '').length) > LIM){ var o2 = {}; Object.keys(obj).forEach(function(k){ if(!/\.item\.[^.]+\.seen$/.test(k)) o2[k] = obj[k]; }); return pack(o2); }
+    return p;
+  }).then(function(p){
+    if(((p.z || p.j || '').length) > LIM) throw new Error('too-big'); /* 검수 123 P2-2: 줄여도 크면 올리지 않고 실패로 알린다 */
     var data = { v: 1, xp: xpNow(), updatedAt: FV.serverTimestamp() };
     if(p.z) data.z = p.z; else data.j = p.j;
     return db.doc('users/' + uid + '/data/' + C.prog).set(data);
-  }).then(function(){ ls(A.upHash, h); ls(A.owner, uid); }).catch(function(e){ try{ console.warn('syncUp', e); }catch(x){} }).then(function(){ upBusy = false; });
+  }).then(function(){ ls(A.upHash, h); ls(A.owner, uid); return true; }, function(e){ try{ console.warn('syncUp', e); }catch(x){} return false; }).then(function(ok){ upBusy = false; upP = null; return ok; });
+  return upP;
 }
 function syncSoon(ms){ clearTimeout(upTimer); upTimer = setTimeout(function(){ syncUp(false); }, ms || 2500); }
 document.addEventListener('visibilitychange', function(){ if(document.hidden){ syncUp(false); } });
@@ -262,7 +275,26 @@ function errMsg(e){
 }
 /* 교사·운영자로 보일 수 있는 이름은 막는다. 규칙에도 같은 막기가 있다. */
 var RESERVED = /(관리자|관리인|운영자|운영진|선생님|교사|admin|manager|teacher)/i;
-function signup(nick, pw, pw2){
+/* v1.146 (Nam 2027-01-01): 가입 전에 이 폰에서 푼 기록이 있으면 가입할 때 옮길지 묻는다 */
+/* 검수 121 P1: 어휘 창에서 가입해도 기록 내려받기는 문법 창이 하므로, 고른 값을 두 창이 함께 보는 칸(kgacct.carry)에 10분 동안 둔다 */
+var CARRY_K = 'kgacct.carry';
+function carryPut(v){ if(v) ls(CARRY_K, v + ':' + Date.now()); else ld(CARRY_K); }
+function carryTake(){ var r = lg(CARRY_K, ''); ld(CARRY_K); var m = /^(move|fresh):(\d+)$/.exec(r); return (m && Date.now() - (+m[2]) < 600000) ? m[1] : ''; }
+function localHas(){ var x = 0, d = 0; try{ x = xpNow(); }catch(e){} try{ d = doneNow(); }catch(e){} return (x > 0 || d > 0) ? { xp: x, done: d } : null; }
+function freshLocal(){
+  var KEEP = /\.(rd\.[^]*|hearts|heartTs|freeUntil|sound|theme[^.]*)$|\.th\.screen$|\.last\.subject$|^kg_all_v1\.(migrated_v1|migration_meta|repair_v\d+|hanja\.migrated_v1)$/, keep = {}; /* 검수 121 P2-2: 옮기기 표시는 남김 */
+  try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(k && k.indexOf('kg_all_v1.') === 0 && KEEP.test(k)) keep[k] = localStorage.getItem(k); } }catch(e){}
+  try{ if(window.TONGHAP_CORE && TONGHAP_CORE.resetAll) TONGHAP_CORE.resetAll(); else progKeys().forEach(ld); }catch(e){ progKeys().forEach(ld); }
+  Object.keys(keep).forEach(function(k){ ls(k, keep[k]); });
+}
+var GOWNER = 'kgacct_rel1.owner'; /* 기록을 내려받는 문법 창의 '이 폰 주인' 칸 */
+function carryHTML(su){
+  var h = localHas(); if(!h) return '';
+  if(!su && lg(GOWNER, '')) return ''; /* 로그인: 손님으로만 푼 폰(주인 없음)일 때만 묻는다 */
+  return '<fieldset class="thc kgo-carry"><legend>이 폰에 푼 기록이 있어요</legend><p class="kgo-sub" style="margin:2px 0 6px">' + (su ? '가입하기' : '로그인하기') + ' 전에 이 폰에서 푼 기록이에요. ' + (h.xp > 0 ? h.xp.toLocaleString('ko-KR') + ' XP' : '') + (h.xp > 0 && h.done > 0 ? ', ' : '') + (h.done > 0 ? '끝낸 단계 ' + h.done + '개' : '') + '. ' + (su ? '내가 푼 기록이면 옮기고 다른 사람이 푼 기록이면 새로 시작해요.' : '내가 푼 기록이면 합치고 다른 사람이 푼 기록이면 합치지 마세요.') + '</p>' +
+    (su ? '<label><input type="radio" name="kgo-carry" value="move"> 내 계정으로 옮기기</label><label><input type="radio" name="kgo-carry" value="fresh"> 새로 시작하기 (이 폰 기록은 지워져요)</label>' : '<label><input type="radio" name="kgo-carry" value="move"> 내 계정 기록에 합치기</label><label><input type="radio" name="kgo-carry" value="fresh"> 합치지 않기 (이 폰 기록은 지우고 내 계정 기록만 받아요)</label>') + '</fieldset>';
+}
+function signup(nick, pw, pw2, carry){
   if(off()) return;
   nick = String(nick || '').trim();
   if(!NICK_RE.test(nick)) return say('닉네임은 한글·영문·숫자 2~10자로 정해 주세요. 띄어쓰기와 기호는 쓸 수 없어요.');
@@ -270,6 +302,8 @@ function signup(nick, pw, pw2){
   if(RESERVED.test(nick)) return say('선생님이나 운영자로 보일 수 있는 닉네임은 쓸 수 없어요.');
   if(String(pw).length < 6) return say('비밀번호는 6자 이상으로 정해 주세요.');
   if(pw !== pw2) return say('비밀번호 두 칸이 서로 달라요.');
+  if(carry === null) return say('이 폰에 있는 기록을 옮길지 새로 시작할지 골라 주세요.');
+  carryPut(carry || '');
   var low = nick.toLowerCase();
   busy(true);
   var done; S.pending = new Promise(function(r){ done = r; });
@@ -287,19 +321,21 @@ function signup(nick, pw, pw2){
       try{ store.set(K.hearts, 10); store.del(K.heartTs); }catch(e){}
     }, function(err){ return u.delete().catch(function(){}).then(function(){ throw (err && err.code === 'permission-denied') ? new Error('이미 다른 친구가 쓰는 닉네임이에요.') : err; }); });
   }).then(function(){ done(); say('가입했어요! 하트가 10개가 됐어요.', true); })
-  .catch(function(e){ done(); say(errMsg(e)); })
+  .catch(function(e){ carryPut(''); done(); say(errMsg(e)); })
   .then(function(){ S.pending = null; busy(false); });
 }
-function login(nick, pw){
+function login(nick, pw, carry){
   if(off()) return;
   nick = String(nick || '').trim();
   if(!nick || !pw) return say('닉네임과 비밀번호를 적어 주세요.');
+  if(carry === null) return say('이 폰에 있는 기록을 내 계정에 합칠지 골라 주세요.');
+  carryPut(carry || '');
   busy(true);
   READY.then(function(){ return db.doc('nicks/' + nick.toLowerCase()).get(); }).then(function(n){
     if(!n.exists) throw { code: 'invalid-credential' };
     var email = n.data().email;
     return tryAuth(function(a){ return a.signInWithEmailAndPassword(email, pw); }).then(cleanGuest).then(function(){ return auth.signInWithEmailAndPassword(email, pw); });
-  }).then(function(){ say('로그인했어요.', true); }).catch(function(e){ say(errMsg(e)); }).then(function(){ busy(false); });
+  }).then(function(){ say('로그인했어요.', true); }).catch(function(e){ carryPut(''); say(errMsg(e)); }).then(function(){ busy(false); });
 }
 function clearLocal(){
   progKeys().forEach(ld);
@@ -310,7 +346,7 @@ function logout(){
   if(off()) return;
   if(!confirm('로그아웃할까요? 기록은 내 계정에 남아 있어서 다시 로그인하면 이어서 할 수 있어요.')) return;
   busy(true);
-  syncUp(true).then(function(){ return auth.signOut(); }).then(function(){ clearLocal(); location.reload(); }).catch(function(e){ busy(false); say(errMsg(e)); });
+  syncUp(true).then(function(ok){ if(!ok){ busy(false); say('기록을 계정에 저장하지 못해서 로그아웃을 멈췄어요. 인터넷 연결을 확인하고 다시 해 주세요.'); return; } return auth.signOut().then(function(){ clearLocal(); try{ (window.top || window).location.reload(); }catch(e2){ location.reload(); } }); }).catch(function(e){ busy(false); say(errMsg(e)); }); /* 검수 123 P2-1: 저장에 실패하면 이 폰 기록을 지우지 않음 */
 }
 function changePw(oldpw, pw, pw2){
   if(off()) return;
@@ -422,6 +458,7 @@ function accountBody(){
     '<input id="kgo-nick" type="text" autocomplete="username" maxlength="10" placeholder="닉네임 (한글·영문·숫자 2~10자)" class="kgo-in">' +
     '<input id="kgo-pw" type="password" autocomplete="' + (su ? 'new-password' : 'current-password') + '" placeholder="비밀번호' + (su ? ' (6자 이상)' : '') + '" class="kgo-in">' +
     (su ? '<input id="kgo-pw2" type="password" autocomplete="new-password" placeholder="비밀번호 한 번 더" class="kgo-in">' : '') +
+    carryHTML(su) + /* v1.146: 가입·로그인 모두 */
     (su ? TONGHAP_CONSENT_HTML('signup') : '') +
     btn(su ? '가입하기' : '로그인', 'data-kgo="' + (su ? 'signup' : 'login') + '"', 'kgo-btn pri') + '</div>';
   h += msgBox();
@@ -534,7 +571,7 @@ setInterval(inject, 1500);
 window.KGOnlineSync = function(){ if(S.member) syncSoon(1500); if(S.member || (S.user && S.user.isAnonymous && lg(A.gname, ''))) setTimeout(pushRank, 2000); };
 /* 어휘·한자 화면에서 점수가 오르면 이 화면이 대신 저장하고 순위표를 고친다 */
 var _xt = null; window.addEventListener('storage', function(e){ if(e && e.key === 'kg_all_v1.v1.xp'){ clearTimeout(_xt); _xt = setTimeout(window.KGOnlineSync, 3000); } });
-window.KGOnline = { member: isMember, open: openPage, close: closePage,
+window.KGOnline = { member: isMember, open: openPage, close: closePage, save: function(f){ return syncUp(f); }, /* 검수 123: 어휘 창 로그아웃이 문법 창에 저장을 맡김 */
   /* 다른 모듈(대결 등)이 쓰는 연결점 */
   addPage: function(id, title, fn){ PAGES[id] = [title, fn]; },
   addRow: function(r){ ROWS.push(r); },
@@ -557,8 +594,8 @@ document.addEventListener('click', function(e){
     case 'tab': S.tab = t.getAttribute('data-v'); S.msg = ''; renderOv(); break;
     case 'open': e.preventDefault(); openPage(t.getAttribute('data-v')); break;
     case 'back': closePage(); break;
-    case 'login': login(v('kgo-nick'), v('kgo-pw')); break;
-    case 'signup': signup(v('kgo-nick'), v('kgo-pw'), v('kgo-pw2')); break;
+    case 'login': var _lf = document.querySelector('.kgo-carry'), _lv = _lf ? _lf.querySelector('input[name="kgo-carry"]:checked') : null; login(v('kgo-nick'), v('kgo-pw'), _lf ? (_lv ? _lv.value : null) : ''); break;
+    case 'signup': var _cf = document.querySelector('.kgo-carry'), _cv = _cf ? _cf.querySelector('input[name="kgo-carry"]:checked') : null; signup(v('kgo-nick'), v('kgo-pw'), v('kgo-pw2'), _cf ? (_cv ? _cv.value : null) : ''); break;
     case 'logout': logout(); break;
     case 'chpw': changePw(v('kgo-old'), v('kgo-pw'), v('kgo-pw2')); break;
     case 'remove': removeAccount(v('kgo-del')); break;
