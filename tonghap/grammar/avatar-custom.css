@@ -104,3 +104,7 @@ html .kgav-preview svg.pose-art,html .kgav-mini svg.pose-art,html .kgav-result s
 .kgav-studio .kgav-scroll{min-height:0;overscroll-behavior:contain;touch-action:pan-y}
 .kgav-studio .kgav-stage{height:min(268px,30dvh)}
 .kgav-studio .kgav-preview svg{height:min(210px,23dvh)}
+
+/* v1.146: 다이아가 많으면 좁은 화면에서 '꾸미기' 제목이 세로로 꺾이던 것 */
+.kgav-studio .kgav-top h2{white-space:nowrap;flex:none}
+@media (max-width:345px){.kgav-studio .kgav-lv{display:none}}

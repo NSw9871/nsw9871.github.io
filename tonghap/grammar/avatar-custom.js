@@ -2,7 +2,7 @@
   'use strict';
 
   var KEY = 'kg_all_v1.v1.avatar.v1';
-  /* v1.117: 캐릭터 13명 — 사람 8명(Nam 시트) + 동물 5마리. 새 11명·하준은 그림 한 장(표정 그림이 오면 바꿈) */
+  /* v1.117: 캐릭터 13명 — 사람 8명(Nam 시트) + 동물 5마리. 하준과 새 11명은 그림 한 장 위에 색 덧그림(v1.146) */
   var CHAR_LIST = [
     { id: 'student', name: '서윤',      ic: '🙋‍♀️', free: true,  price: 0 },
     { id: 'hajun',   name: '하준',      ic: '🙋‍♂️', free: true,  price: 0 },
@@ -29,8 +29,7 @@
   }
 
   var LOOK_NAMES = ['기본', '밤색 · 호박빛 눈', '차콜 · 잿빛 눈', '애쉬 · 올리브빛 눈'];
-  var looks = Array(2).fill(LOOK_NAMES);
-  /* 신규 6종 SVG 캐릭터 전용 머리색·눈색 팔레트 (모든 머리 파츠가 동일한 gradient/fill 공유 → 부분 미적용 0%) */
+  /* 서윤(SVG 캐릭터) 머리색·눈색 팔레트. 다른 12명은 VAR와 덧그림(_look·_outfit)을 쓴다 (v1.146) */
   var HAIR_PAL = [
     { top: '#4A3634', mid: '#3A2826', bot: '#2A1C1A', hi: '#785A56', eye: '#3B2C2A' },
     { top: '#8B5A2B', mid: '#6E421B', bot: '#4F2D12', hi: '#B9834E', eye: '#8C5A1B' },
@@ -38,24 +37,49 @@
     { top: '#A99B87', mid: '#8C7E6A', bot: '#6D6150', hi: '#CFC3B0', eye: '#6D7A4F' }
   ];
   var outfits = ['기본색', '네이비', '세이지', '따뜻한 베이지'];
-  var accessories = ['둥근 안경','사각 안경','둥근 반투명 선글라스','사각 반투명 선글라스','둥근 검정 선글라스','사각 검정 선글라스','반짝이 안경','별가루']; /* 6·7은 움직이는 소품(초록 점) */
+  /* v1.146: 다른 12명도 서윤처럼 16가지. 사람은 머리색 4 × 옷색 4, 동물은 털색 4 × 목도리 4.
+     덧그림 shared/img/chars/<id>_look1~3.webp · <id>_outfit1~3.webp (원래 그림의 결은 두고 색만 바꾼 것), 목도리는 scarfSVG가 그린다 */
+  var A1 = '밤색 · 호박빛 눈', A2 = '차콜 · 잿빛 눈', A3 = '애쉬 · 올리브빛 눈', A4 = '와인 · 자줏빛 눈', O1 = '네이비', O2 = '세이지', O3 = '따뜻한 베이지', O4 = '버건디';
+  var SCARF_NAMES = ['목도리 없음', '빨강 목도리', '하늘 목도리', '노랑 목도리'];
+  var VAR = {
+    hajun:  { look:['기본',A1,A4,A3], outfit:['기본색',O4,O2,O3] },
+    tman:   { look:['기본',A1,A4,A3], outfit:['기본색',O4,O2,O3] },
+    twoman: { look:['기본',A1,A2,A3], outfit:['기본색',O1,O2,O4] },
+    dad:    { look:['기본',A1,A2,A3], outfit:['기본색',O1,O4,O3] },
+    mom:    { look:['기본',A1,A2,A3], outfit:['기본색',O1,O2,O3] },
+    gpa:    { look:['기본',A1,A2,A3], outfit:['기본색',O1,O2,O3] },
+    gma:    { look:['기본',A1,A2,A4], outfit:['기본색',O1,O2,O3] },
+    cat:    { look:['기본','회색','초코','크림'], outfit:SCARF_NAMES },
+    dog:    { look:['기본','초코','회색','검정'], outfit:SCARF_NAMES },
+    panda:  { look:['기본','밤색','회청','라벤더'], outfit:SCARF_NAMES },
+    quokka: { look:['기본','밤색','회색','초코'], outfit:SCARF_NAMES },
+    squirrel:{ look:['기본','적갈','회색','초코'], outfit:SCARF_NAMES }
+  };
+  function lookNames(id){ return VAR[id] ? VAR[id].look : LOOK_NAMES; }
+  function outfitNames(id){ return VAR[id] ? VAR[id].outfit : outfits; }
+  function isAnimal(id){ return !!(geom[id] && geom[id].animal); }
+  function lookTitle(id){ return isAnimal(id) ? '털색' : '외모'; }
+  function outfitTitle(id){ return isAnimal(id) ? '목도리' : '옷'; }
+  var accessories = ['둥근 안경','사각 안경','둥근 옅은 선글라스','사각 옅은 선글라스','둥근 검정 선글라스','사각 검정 선글라스','반짝이 안경','별가루']; /* 6·7은 움직이는 소품(초록 점) */
 
   /* M120: 캐릭터별 전용 액세서리 카탈로그 및 1:1 썸네일/SVG 렌더링 */
   var CHAR_ACCESSORIES = {
     student: [
       { name: '둥근 안경', ic: '👓', kind: 'g-0' },
       { name: '사각 안경', ic: '🤓', kind: 'g-1' },
-      { name: '둥근 반투명 선글라스', ic: '🕶', kind: 'g-2' },
-      { name: '사각 반투명 선글라스', ic: '🕶', kind: 'g-3' },
+      { name: '둥근 옅은 선글라스', ic: '🕶', kind: 'g-2' },
+      { name: '사각 옅은 선글라스', ic: '🕶', kind: 'g-3' },
       { name: '둥근 검정 선글라스', ic: '🕶', kind: 'g-4' },
       { name: '사각 검정 선글라스', ic: '🕶', kind: 'g-5' },
       { name: '반짝이 안경', ic: '✨', kind: 'g-6' },
       { name: '별가루', ic: '🌟', kind: 'g-7' }
     ]
   };
-  /* 그림 캐릭터 소품: 번호(extra 칸)는 상점 이름과 같게 — 0 둥근 안경, 4 둥근 검정 선글라스, 7 별가루, 8 별 머리핀, 9 꽃 머리핀 */
+  /* 그림 캐릭터 소품: 번호(extra 칸)는 상점 이름과 같게 — 0 둥근 안경, 2·3 둥근·사각 옅은 선글라스, 4 둥근 검정 선글라스, 7 별가루, 8 별 머리핀, 9 꽃 머리핀 */
   var IMG_ACC = [];
   IMG_ACC[0] = { name: '둥근 안경', ic: '👓', kind: 'i-glass' };
+  IMG_ACC[2] = { name: '둥근 옅은 선글라스', ic: '🕶', kind: 'g-2' };
+  IMG_ACC[3] = { name: '사각 옅은 선글라스', ic: '🕶', kind: 'g-3' };
   IMG_ACC[4] = { name: '둥근 검정 선글라스', ic: '🕶', kind: 'i-sun' };
   IMG_ACC[7] = { name: '별가루', ic: '🌟', kind: 'g-7' };
   IMG_ACC[8] = { name: '별 머리핀', ic: '⭐', kind: 'i-star' };
@@ -111,8 +135,7 @@
     if(a.version===1) extras=extras.filter(function(n){return n===1||n===2;}).map(function(n){return n-1;});
     var ok=extrasFor(gender);
     extras=extras.filter(function(n){return bounded(n,EXTRA_MAX,-1)!==-1 && ok.indexOf(n)>=0;}).slice(0,1);
-    var img=isImg(gender);
-    return {version:2,gender:gender,look:img?0:bounded(a.look,4,0),outfit:img?0:bounded(a.outfit,4,0),extra:extras};
+    return {version:2,gender:gender,look:bounded(a.look,4,0),outfit:bounded(a.outfit,4,0),extra:extras};
   }
   /* 저장은 상점과 같은 길로 */
   function getRaw(){ return window.KGShop ? KGShop.get(KEY) : window.localStorage.getItem(KEY); }
@@ -149,14 +172,15 @@
     }
     return '';
   }
-  /* 안경·선글라스: 두 눈 가운데를 (0,0)으로 두고 눈 기울기만큼 돌려 그린다. shape 둥근/사각, tint 0 투명·1 반투명·2 검정 */
+  /* 안경·선글라스: 두 눈 가운데를 (0,0)으로 두고 눈 기울기만큼 돌려 그린다. shape 둥근/사각, tint 0 투명·1 옅은 색(위가 조금 짙고 눈이 비침)·2 검정 */
   function glassesSVG(g, id, char, square, tint, glint){
     var d = Math.round(g.half * 10) / 10, w = g.lens[0], h = g.lens[1] - (square ? 2 : 0), color = tint ? '#34303e' : '#52444c', sw = 3.4;
     function lens(x){ return square ? '<rect x="' + (x - w) + '" y="' + (-h) + '" width="' + 2 * w + '" height="' + 2 * h + '" rx="8"/>' : '<ellipse cx="' + x + '" cy="0" rx="' + w + '" ry="' + h + '"/>'; }
     var by = -Math.round(h * .3), gap = d - w;
     var grad = tint === 2 ? '<defs><linearGradient id="' + id + 'lens" x1="0%" y1="0%" x2="25%" y2="100%"><stop stop-color="#32313b"/><stop offset=".52" stop-color="#16151c"/><stop offset="1" stop-color="#08080d"/></linearGradient></defs>' : '';
+    if(tint === 1) grad = '<defs><linearGradient id="' + id + 'lens" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4a3f63" stop-opacity=".36"/><stop offset="1" stop-color="#8a7f9e" stop-opacity=".1"/></linearGradient></defs>';
     return '<g class="kgav-eyewear" data-char="' + char + '" data-lens="' + tint + '" stroke-linecap="round" stroke-linejoin="round" transform="translate(' + g.cx + ' ' + g.cy + ') rotate(' + g.rot.toFixed(2) + ')">' + grad +
-      '<g fill="' + (tint === 2 ? 'url(#' + id + 'lens)' : tint === 1 ? '#423c55' : '#fff') + '" fill-opacity="' + (tint === 2 ? '1' : tint === 1 ? '.34' : '.08') + '" stroke="' + color + '" stroke-width="' + sw + '">' + lens(-d) + lens(d) + '</g>' +
+      '<g fill="' + (tint ? 'url(#' + id + 'lens)' : '#fff') + '" fill-opacity="' + (tint ? '1' : '.08') + '" stroke="' + color + '" stroke-width="' + sw + '">' + lens(-d) + lens(d) + '</g>' +
       '<g fill="none" stroke="' + color + '" stroke-width="' + sw + '"><path d="M' + (-gap - 1) + ' ' + by + 'Q0 ' + (by - Math.max(5, gap * .8)) + ' ' + (gap + 1) + ' ' + by + '"/>' +
         (g.arm[0] ? '<path d="M' + (-d - w) + ' ' + (by + 1) + 'l' + (-g.arm[0]) + ' -2"/>' : '') + (g.arm[1] ? '<path d="M' + (d + w) + ' ' + (by + 1) + 'l' + g.arm[1] + ' -2"/>' : '') + '</g>' +
       (glint ? '<g class="kgav-gl" fill="none" stroke="#fff" stroke-width="4"><path d="M' + (-d - 7) + ' 8l12-17M' + (d - 7) + ' 8l12-17"/></g><path fill="#FFC53D" class="kgav-st" d="' + star(d + w - 1, -h + 1, 9) + '"/>'
@@ -176,6 +200,7 @@
     if(!it) return '';
     var k = it.kind, p, pts = [], pe = '', i;
     if(k === 'i-glass' || k === 'i-sun') return glassesSVG(g, id, a.gender, false, k === 'i-sun' ? 2 : 0, false);
+    if(k === 'g-2' || k === 'g-3') return glassesSVG(g, id, a.gender, k === 'g-3', 1, false);
     if(k === 'i-star'){
       p = g.pin[0];
       for(i = 0; i < 10; i++){ var an = (-90 + i * 36) * Math.PI / 180, rr = i % 2 ? 7.5 : 16; pts.push((Math.cos(an) * rr).toFixed(1) + ',' + (Math.sin(an) * rr).toFixed(1)); }
@@ -189,6 +214,24 @@
     if(k === 'g-7') return stardust(a, g);
     return '';
   }
+  /* v1.146 목도리(동물): 목 둘레 띠 + 앞으로 내린 자락. n = [왼쪽 x, 오른쪽 x, y, 처짐] */
+  var SCARF_POS = { cat:[84,222,190,16], dog:[92,196,196,14], panda:[66,214,192,15], quokka:[74,206,183,15], squirrel:[42,158,197,14] };
+  var SCARF_COL = [null, ['#cd4848','#561e1e','#df8a8a'], ['#5c96cd','#273f56','#95b9df'], ['#f0be46','#65501d','#f5d587']];
+  function scarfSVG(id, i){
+    var n = SCARF_POS[id], c = SCARF_COL[i]; if(!n || !c) return '';
+    var x0 = n[0], x1 = n[1], y = n[2] - 3, m = (x0 + x1) / 2, q = y + n[3] * 1.6, tx = x0 + (x1 - x0) * .72, ty = n[2] + n[3] * .645;
+    var band = 'M' + x0 + ' ' + y + 'Q' + m + ' ' + q + ' ' + x1 + ' ' + y;
+    return '<g class="kgav-scarf" data-scarf="' + i + '" stroke-linecap="round" stroke-linejoin="round" fill="none">' +
+      '<path d="M' + (tx - 9) + ' ' + ty + 'L' + (tx + 10) + ' ' + (ty - 2) + 'L' + (tx + 15) + ' ' + (ty + 38) + 'L' + (tx - 7) + ' ' + (ty + 41) + 'Z" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="3"/>' +
+      '<path d="M' + (tx - 5) + ' ' + (ty + 25) + 'l16-2M' + (tx - 5) + ' ' + (ty + 33) + 'l17-2" stroke="' + c[2] + '" stroke-width="2.6"/>' +
+      '<path d="' + band + '" stroke="' + c[1] + '" stroke-width="20"/><path d="' + band + '" stroke="' + c[0] + '" stroke-width="14.6"/>' +
+      '<path d="M' + (x0 + 8) + ' ' + (y - 1) + 'Q' + m + ' ' + (q - 4) + ' ' + (x1 - 8) + ' ' + (y - 1) + '" stroke="' + c[2] + '" stroke-width="2"/>' +
+      '<rect x="' + (tx - 11) + '" y="' + (ty - 12) + '" width="22" height="21" rx="7" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="2.6"/></g>';
+  }
+  function varLayer(a, g){
+    function over(n){ return '<image href="' + CH_DIR + a.gender + '_' + n + '.webp' + (window.MG_VER || '') + '" width="280" height="280"/>'; }
+    return (a.look ? over('look' + a.look) : '') + (a.outfit ? (g.animal ? scarfSVG(a.gender, a.outfit) : over('outfit' + a.outfit)) : '');
+  }
   function drawImgChar(a, g, id, mood){
     var drop = '<path d="M0 1c2 5 5 8 5 12a5 5 0 0 1-10 0c0-4 3-7 5-12Z" fill="#72bdea" stroke="#4e91c7" stroke-width="1"/>';
     function dl(x, y, kind){ return '<g transform="translate(' + x + ' ' + y + ')"><g class="score-drop score-' + kind + '">' + drop + '</g></g>'; }
@@ -196,7 +239,7 @@
     if(mood === 'sad') fx = dl(g.eye[0][0] - 4, g.eye[0][1] + 15, 'tear') + dl(g.eye[1][0] + 4, g.eye[1][1] + 15, 'tear-late');
     else if(mood === 'plain' || mood === 'down') fx = dl(Math.min(262, g.eye[1][0] + 34), g.eye[1][1] - 16, 'sweat');
     return '<svg class="pose-art kgav-img" data-char="' + a.gender + '" viewBox="0 0 280 280" width="280" height="280" aria-hidden="true">' +
-      '<image href="' + g.src + (window.MG_VER || '') + '" width="280" height="280"/>' + imgAccSVG(a, g, id) + fx + '</svg>';
+      '<image href="' + g.src + (window.MG_VER || '') + '" width="280" height="280"/>' + varLayer(a, g) + imgAccSVG(a, g, id) + fx + '</svg>';
   }
   function art(a,p) {
     var g=geom[a.gender] || geom.student, id='kgav'+(++serial);
@@ -224,7 +267,7 @@
   /* 상점(shop.js) 연동: 캐릭터 해금 포함 */
   function keyOf(k,i,gender){
     if(k==='gender') return 'char:'+CHAR_IDS[i];
-    return k==='look'?'look:'+gender+':'+i:k+':'+i;
+    return k==='look'?'look:'+gender+':'+i:k==='outfit'&&gender!=='student'?'outfit:'+gender+':'+i:k+':'+i; /* 서윤 옷은 예전 열쇠(outfit:1) 그대로 */
   }
   function owned(k){ return !window.KGShop || KGShop.owns(k); }
   function missing(){
@@ -242,14 +285,14 @@
   function totalXP(){ try{ return parseInt(localStorage.getItem('kg_all_v1.v1.xp')||'0', 10)||0; }catch(e){ return 0; } }
   function renderEditor() {
     var a=draft||read()||{version:2,gender:'student',look:0,outfit:0,extra:[]};
-    var g=a.gender==='hajun'?1:0;
+    var st=a.gender==='student';
     var tab=Math.max(0, Math.min(3, curTab));
     var items;
     if(tab===0) items=CHAR_LIST.map(function(c,i){ return ['gender',i,c.name,'ch:'+c.id]; });
-    else if(tab===1) items=looks[g].map(function(n,i){ return ['look',i,n,'sw:g'+g+'-'+i]; });
-    else if(tab===2) items=outfits.map(function(n,i){ return ['outfit',i,n,'sw:o-'+i]; });
+    else if(tab===1) items=lookNames(a.gender).map(function(n,i){ return ['look',i,n,st?'sw:g0-'+i:'lk:'+i]; });
+    else if(tab===2) items=outfitNames(a.gender).map(function(n,i){ return ['outfit',i,n,st?'sw:o-'+i:'of:'+i]; });
     else { items=[['extra',0,'소품 없음','∅']]; var al=accListFor(a.gender); for(var ai=0; ai<al.length; ai++) if(al[ai]) items.push(['extra',ai+1,al[ai].name,al[ai].ic]); }
-    if(isImg(a.gender) && (tab===1 || tab===2)) items=items.slice(0,1); /* 그림 캐릭터는 머리색·옷 바꾸기 없음 */
+    function mini(o){ return '<span class="kgav-mini" style="width:56px;height:56px" aria-hidden="true">'+art(o,'glad')+'</span>'; }
     var cards=items.filter(function(it){
       if(!onlyOwned) return true;
       if(it[0]==='extra'&&!it[1]) return true;
@@ -262,18 +305,21 @@
       else if(key==='outfit') on=(a.outfit===idx);
       else on=(idx===0 ? (a.extra||[]).length===0 : (a.extra||[])[0]===idx-1);
       var icon = vis.indexOf('ch:')===0
-        ? '<span class="kgav-mini" style="width:48px;height:56px" aria-hidden="true">'+art({version:2,gender:vis.slice(3),look:a.look,outfit:a.outfit,extra:[]},'glad')+'</span>'
+        ? '<span class="kgav-mini" style="width:48px;height:56px" aria-hidden="true">'+art({version:2,gender:vis.slice(3),look:vis.slice(3)===a.gender?a.look:0,outfit:vis.slice(3)===a.gender?a.outfit:0,extra:[]},'glad')+'</span>'
+        : vis.indexOf('lk:')===0 ? mini({version:2,gender:a.gender,look:idx,outfit:a.outfit,extra:[]})
+        : vis.indexOf('of:')===0 ? mini({version:2,gender:a.gender,look:a.look,outfit:idx,extra:[]})
         : vis.indexOf('sw:')===0
         ? '<i class="kgav-sw big kgav-sw-'+vis.slice(3)+'" aria-hidden="true"></i>'
         : '<span class="kgav-ic" aria-hidden="true">'+vis+'</span>';
       var free=(key==='extra'&&!idx)||(key==='gender'&&CHAR_LIST[idx].free);
       var sk=free?'':keyOf(key,key==='extra'?idx-1:idx,a.gender);
       var own=free||owned(sk), mv=key==='extra'&&(idx===7||idx===8)&&!isImg(a.gender)||key==='extra'&&idx===8&&isImg(a.gender);
-      return '<button type="button" role="option" aria-selected="'+on+'" class="kgav-card'+(on?' on':'')+(own?'':' lock')+'" data-av-act="avatar-'+key+'" data-choice="'+idx+'">'+
+      return '<button type="button" role="option" aria-selected="'+on+'" class="kgav-card'+(key==='look'||key==='outfit'?' clr':'')+(on?' on':'')+(own?'':' lock')+'" data-av-act="avatar-'+key+'" data-choice="'+idx+'">'+
         (on?'<span class="kgav-chk" aria-hidden="true">✓</span>':'')+(mv?'<span class="kgav-dot" role="img" aria-label="움직임 있음"></span>':'')+
         '<span class="kgav-thumb">'+icon+'</span><span class="kgav-name">'+name+'</span><span class="kgav-own">'+(own?(on||!window.KGShop?'':KGShop.hanger+' ')+'보유중':'💎 '+KGShop.price(sk))+'</span></button>';
     }).join('');
     var tabs='<div class="kgav-tabs" role="tablist" aria-label="꾸미기 종류">'+TABS.map(function(t,i){
+      if(isAnimal(a.gender)) t=i===1?['털색',t[1]]:i===2?['목도리','🧣']:t;
       return '<button type="button" role="tab" data-av-act="avatar-tab" data-choice="'+i+'" aria-selected="'+(i===tab)+'"><span class="kgav-tic" aria-hidden="true">'+t[1]+'</span><span class="kgav-ttx">'+t[0]+'</span></button>';
     }).join('')+'</div>';
     var filter = '<div class="kgav-filter"><span>보유한 아이템만 보기</span><button type="button" role="switch" aria-checked="'+onlyOwned+'" aria-label="보유한 아이템만 보기" class="kgav-tog'+(onlyOwned?' on':'')+'" data-av-act="avatar-only"><i></i></button></div>';
@@ -292,7 +338,7 @@
         '<div class="kgav-preview" role="img" aria-label="선택한 캐릭터 미리 보기">'+art(a,'glad')+'</div>'+
       '</div>'+
       tabs +
-      '<div class="kgav-scroll" tabindex="-1">'+ filter +'<div class="kgav-grid'+(onlyOwned?' only':'')+'" role="listbox" aria-label="'+TABS[tab][0]+' 아이템">'+cards+'</div></div>'+
+      '<div class="kgav-scroll" tabindex="-1">'+ filter +'<div class="kgav-grid'+(onlyOwned?' only':'')+'" role="listbox" aria-label="'+(tab===1?lookTitle(a.gender):tab===2?outfitTitle(a.gender):TABS[tab][0])+' 아이템">'+cards+'</div></div>'+
       '<div class="kgav-footer"><button type="button" class="kgav-apply" data-av-act="avatar-save"'+(same||short?' disabled':'')+'>'+ctaTx+'</button></div>'+(asking&&miss.length?KGShop.ask(miss,'av'):'')+'</dialog>';
   }
   function close() {
@@ -350,7 +396,6 @@
       draft.outfit=Math.floor(Math.random()*4);
       var ex=extrasFor(draft.gender), rr=Math.floor(Math.random()*(ex.length+1));
       draft.extra=rr?[ex[rr-1]]:[];
-      if(isImg(draft.gender)){ draft.look=0; draft.outfit=0; }
       pushHist(); refresh(t); return true;
     }
     if(act==='avatar-only'){ onlyOwned=!onlyOwned; refresh(t); return true; }
@@ -366,7 +411,7 @@
       var cid = CHAR_IDS[n];
       if(draft.gender!==cid){ draft.gender=cid;
         if(draft.extra && draft.extra.length && extrasFor(cid).indexOf(draft.extra[0])<0) draft.extra=[];
-        if(isImg(cid)){ draft.look=0; draft.outfit=0; } }
+        draft.look=0; draft.outfit=0; } /* 색 이름과 산 것이 캐릭터마다 다르므로 기본부터 */
     } else if(act==='avatar-look'&&bounded(n,4,-1)!==-1) draft.look=n;
     else if(act==='avatar-outfit'&&bounded(n,4,-1)!==-1) draft.outfit=n;
     else if(act==='avatar-extra'&&bounded(n,EXTRA_MAX+1,-1)!==-1&&(!n||extrasFor(draft.gender).indexOf(n-1)>=0)) draft.extra=n?[n-1]:[];
@@ -379,7 +424,7 @@
   }
   function wear(a){ var c=clean(a); if(!c) return false; session=c; putRaw(JSON.stringify(c)); if(draft){ draft=clean(c); pushHist(); } return true; }
   window.V2Avatar={
-    CHARS:CHAR_LIST, GEOM:geom, HAIR_PAL:HAIR_PAL, extrasFor:extrasFor, isImg:isImg, accFor:accListFor,
+    CHARS:CHAR_LIST, GEOM:geom, HAIR_PAL:HAIR_PAL, extrasFor:extrasFor, isImg:isImg, accFor:accListFor, lookNames:lookNames, outfitNames:outfitNames, lookTitle:lookTitle, outfitTitle:outfitTitle,
     thumbHTML:thumbHTML, wear:wear, isOpen:function(){return !!(host&&!host.hidden&&draft);},
     reload:function(){refresh();}, open:open, renderEditor:renderEditor, handleAction:handleAction,
     hasSaved:function(){return !!read();}, renderResult:renderResult, artHTML:artHTML, art:art
