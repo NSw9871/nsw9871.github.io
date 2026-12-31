@@ -10,17 +10,6 @@
   var DATA = window.KGHanjaData || { manifest: {}, radicals: {}, grades: [] };
   var STAGE_SIZE = (DATA.manifest && DATA.manifest.stageSize) || 10;
 
-  var PLACEMENT_RULES = [
-    { min: 0, max: 6, grade: '8', label: '8급' },
-    { min: 7, max: 12, grade: '7', label: '7급' },
-    { min: 13, max: 18, grade: '6', label: '6급' },
-    { min: 19, max: 24, grade: '5', label: '5급' },
-    { min: 25, max: 28, grade: '4', label: '4급' },
-    { min: 29, max: 32, grade: '3', label: '3급' },
-    { min: 33, max: 36, grade: '2', label: '2급' },
-    { min: 37, max: 40, grade: '1', label: '1급' }
-  ];
-
   var S = {
     view: 'closed', // closed | map | quiz | diag | result | diagResult
     mode: 'stage',  // stage | diag
@@ -189,15 +178,6 @@
         '<text x="40" y="53" text-anchor="middle" font-size="40" font-weight="900" fill="#4E3CC9">' + esc(rad) + '</text>' +
       '</svg>'
     };
-  }
-  function hardPoolOfGrade(g) {
-    var items = (g && g.items) ? g.items.slice() : [];
-    items.sort(function (a, b) {
-      var sa = (a.totalStrokes || 0) * 2 + (a.strokes || 0) * 2 + (a.radical && a.radical !== a.ch ? 5 : 0);
-      var sb = (b.totalStrokes || 0) * 2 + (b.strokes || 0) * 2 + (b.radical && b.radical !== b.ch ? 5 : 0);
-      return sb - sa;
-    });
-    return items.slice(0, 20);
   }
   function loadChests() {
     try {
@@ -378,7 +358,6 @@
 
   /* v1.102: 레벨 테스트 오답을 헷갈리는 것으로 — 급수가 높아질수록 헷갈리는 오답 1→2→3개 (선생님 12-25 원칙)
      헷갈리는 오답: 부수가 같거나 음이 같거나 훈에 같은 말이 들어 있는 글자. 훈·음이 같은 글자는 절대 넣지 않는다(정답이 둘이 되지 않게). */
-  var DIAG_NEAR = { '8': 1, '7': 1, '6': 2, '5': 2, '4': 3, '3': 3, '2': 3, '1': 3 };
   function nearPoolOf(gid) {
     var gIdx = -1;
     for (var i = 0; i < DATA.grades.length; i++) if (String(DATA.grades[i].id) === String(gid)) { gIdx = i; break; }
@@ -452,7 +431,7 @@
     return DIAG_HARD[g.id];
   }
   function buildDiagnosticSteps(prog) {
-    var steps = [], seenAll = (prog && prog.diagSeen && typeof prog.diagSeen === 'object') ? prog.diagSeen : {}, nextSeen = {};
+    var steps = [], seenAll = (prog && prog.diagSeen && typeof prog.diagSeen === 'object') ? prog.diagSeen : {}, nextSeen = {}, base = {}, plen = {};
     DIAG_ORDER.forEach(function (gid) {
       var g = gradeObj(gid);
       if (!g) return;
@@ -464,6 +443,7 @@
         picks = picks.concat(shuffle(pool.filter(function (x) { return picks.indexOf(x) < 0; })).slice(0, DIAG_PER - picks.length));
       }
       nextSeen[gid] = keep.concat(picks.map(function (x) { return x.ch; })).slice(-pool.length);
+      base[gid] = keep.slice(); plen[gid] = pool.length;
       picks.forEach(function (it, idx) {
         var isCharMode = (idx % 2 === 1);
         var dist = pickConfusable(it, gid, isCharMode, 3);
@@ -478,7 +458,8 @@
         });
       });
     });
-    S.diagSeenNext = nextSeen;
+    S.diagSeenNext = nextSeen; /* 다 풀었을 때의 모습(시험용) */
+    S.diagSeenBase = base; S.diagPoolLen = plen; S.diagShown = {};
     return steps;
   }
   function diagStartGrade() {
@@ -489,16 +470,9 @@
   function diagLockLeft(prog) {
     var L = prog && prog.diagLock;
     if (!L || typeof L !== 'object') return 0;
-    return Math.max(0, (L.need || DIAG_RELOCK) - (L.done || 0));
+    return Math.max(0, (typeof L.need === 'number' ? L.need : DIAG_RELOCK) - (L.done || 0)); /* v1.138: need 0이면 바로 열림 */
   }
 
-  function gradeFromScore(score) {
-    for (var i = 0; i < PLACEMENT_RULES.length; i++) {
-      var r = PLACEMENT_RULES[i];
-      if (score >= r.min && score <= r.max) return r.grade;
-    }
-    return '8';
-  }
 
   function ensureEl() {
     if (S.el && S.el.isConnected) return S.el;
@@ -825,7 +799,7 @@
       '<span class="kgh-tag">급수 레벨 테스트 결과</span>' +
       '<p class="kgh-qtitle" style="font-size:22px;margin:10px 0">' + (S.diagEndGrade ? esc(S.diagEndGrade + '급 문제에서 하트를 모두 썼어요') : '1급까지 모두 풀었어요!') + '</p>' +
       '<p class="kgh-qtitle" style="color:#4E3CC9">추천 시작 급수: <b>' + esc(rec) + '급</b></p>' +
-      '<p class="kgh-qsub">시작 버튼을 누르면 ' + esc(rec) + '급보다 쉬운 급수는 "진단 완료"로 표시되고, 언제든 골라서 공부할 수 있어요. 레벨 테스트는 한자 ' + DIAG_RELOCK + '단계를 더 끝내면 다시 볼 수 있어요.</p>' +
+      '<p class="kgh-qsub">' + (rec === '8' ? '8급 1단계부터 차례로 공부해요.' : '시작 버튼을 누르면 ' + esc(rec) + '급보다 쉬운 급수는 "진단 완료"로 표시되고, 언제든 골라서 공부할 수 있어요.') + ' 레벨 테스트는 한자 ' + DIAG_RELOCK + '단계를 더 끝내면 다시 볼 수 있어요.</p>' +
       '<button type="button" class="kgh-cta" style="margin-top:16px" data-kgh-act="apply-placement" data-gid="' + esc(rec) + '">' + esc(rec) + '급부터 시작하기</button>' +
       '<table class="kgh-rule-tbl"><thead><tr><th>급수</th><th>맞힌 문제</th></tr></thead><tbody>';
     DIAG_ORDER.forEach(function (gid) {
@@ -1061,9 +1035,17 @@
             S.diagCounted = true;
             var lp = ensureProgShape(loadProg());
             lp.diagLock = { at: Date.now(), need: DIAG_RELOCK, done: 0 };
-            if (S.diagSeenNext) lp.diagSeen = S.diagSeenNext;
             saveProg(lp);
           }
+          (function () { /* v1.138: 실제로 본 글자만 '본 글자'로 남긴다 (안 푼 급수는 다음 테스트에 그대로 남게) */
+            var gid = st.gradeId, sh = S.diagShown || (S.diagShown = {});
+            (sh[gid] || (sh[gid] = [])).push(st.item.ch);
+            var sp = ensureProgShape(loadProg());
+            if (!sp.diagSeen || typeof sp.diagSeen !== 'object') sp.diagSeen = {};
+            var b = (S.diagSeenBase && S.diagSeenBase[gid]) || [], n = (S.diagPoolLen && S.diagPoolLen[gid]) || 999;
+            sp.diagSeen[gid] = b.concat(sh[gid]).slice(-n);
+            saveProg(sp);
+          })();
           var tg = S.diagByGrade[st.gradeId] || (S.diagByGrade[st.gradeId] = { ok: 0, n: 0 });
           tg.n++; if (ok) tg.ok++;
           if (!ok) {
@@ -1123,11 +1105,9 @@
     close: function () { S.view = 'closed'; render(); },
     buildDiagnosticSteps: buildDiagnosticSteps,
     buildStageSteps: buildStageSteps,
-    gradeFromScore: gradeFromScore,
     stagesOfGrade: stagesOfGrade,
     sharedTotalXP: sharedTotalXP,
     migrateLegacyHanjaXP: migrateLegacyHanjaXP,
-    hardPoolOfGrade: hardPoolOfGrade,
     radicalSVGFor: radicalSVGFor,
     buzz: buzz
   };

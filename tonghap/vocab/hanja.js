@@ -1,4 +1,4 @@
-/* === 퀴즈로보카 한국어문회 8급~1급(3,500자) 이어진 학습 길 + 40문항 급수 진단 === */
+/* === 퀴즈로보카 한국어문회 8급~1급(3,500자) 이어진 학습 길 + 급수 레벨 테스트(급수마다 10문제·하트 3개) === */
 /* 네임스페이스: kg_all_v1.hanja.* 단독 격리 */
 (function () {
   'use strict';
@@ -9,17 +9,6 @@
   var XS = [195, 255, 286, 255, 195, 135, 104, 135];
   var DATA = window.KGHanjaData || { manifest: {}, radicals: {}, grades: [] };
   var STAGE_SIZE = (DATA.manifest && DATA.manifest.stageSize) || 10;
-
-  var PLACEMENT_RULES = [
-    { min: 0, max: 6, grade: '8', label: '8급' },
-    { min: 7, max: 12, grade: '7', label: '7급' },
-    { min: 13, max: 18, grade: '6', label: '6급' },
-    { min: 19, max: 24, grade: '5', label: '5급' },
-    { min: 25, max: 28, grade: '4', label: '4급' },
-    { min: 29, max: 32, grade: '3', label: '3급' },
-    { min: 33, max: 36, grade: '2', label: '2급' },
-    { min: 37, max: 40, grade: '1', label: '1급' }
-  ];
 
   var S = {
     view: 'closed', // closed | map | quiz | diag | result | diagResult
@@ -189,15 +178,6 @@
         '<text x="40" y="53" text-anchor="middle" font-size="40" font-weight="900" fill="#4E3CC9">' + esc(rad) + '</text>' +
       '</svg>'
     };
-  }
-  function hardPoolOfGrade(g) {
-    var items = (g && g.items) ? g.items.slice() : [];
-    items.sort(function (a, b) {
-      var sa = (a.totalStrokes || 0) * 2 + (a.strokes || 0) * 2 + (a.radical && a.radical !== a.ch ? 5 : 0);
-      var sb = (b.totalStrokes || 0) * 2 + (b.strokes || 0) * 2 + (b.radical && b.radical !== b.ch ? 5 : 0);
-      return sb - sa;
-    });
-    return items.slice(0, 20);
   }
   function loadChests() {
     try {
@@ -378,7 +358,6 @@
 
   /* v1.102: 레벨 테스트 오답을 헷갈리는 것으로 — 급수가 높아질수록 헷갈리는 오답 1→2→3개 (선생님 12-25 원칙)
      헷갈리는 오답: 부수가 같거나 음이 같거나 훈에 같은 말이 들어 있는 글자. 훈·음이 같은 글자는 절대 넣지 않는다(정답이 둘이 되지 않게). */
-  var DIAG_NEAR = { '8': 1, '7': 1, '6': 2, '5': 2, '4': 3, '3': 3, '2': 3, '1': 3 };
   function nearPoolOf(gid) {
     var gIdx = -1;
     for (var i = 0; i < DATA.grades.length; i++) if (String(DATA.grades[i].id) === String(gid)) { gIdx = i; break; }
@@ -431,46 +410,69 @@
     return near.concat(easy, rest.filter(function (x) { return easy.indexOf(x) < 0; })).slice(0, 3);
   }
 
-  /* 최초 1회 40문제 급수 레벨 테스트: 급수별 가장 어려운 20자 풀에서 각 5문제 랜덤 추출 (총 40문항) */
-  function buildDiagnosticSteps() {
-    var steps = [];
-    var used = {};
-    var gOrder = ['8', '7', '6', '5', '4', '3', '2', '1'];
-    gOrder.forEach(function (gid, qi) {
+  /* v1.138 Nam(12-31): 급수 레벨 테스트 — 8급부터 급수마다 10문제, 하트 3개.
+     네 번째로 틀리는 순간 끝나고, 그때 풀던 급수의 한 급수 아래부터 시작한다.
+     문제는 급수마다 헷갈리기 쉬운 어려운 글자 가운데 최근 테스트에서 안 본 글자부터 고르고,
+     보기 셋은 모두 부수·음·획수가 비슷한 헷갈리는 글자로 채운다(훈·음이 같은 글자는 넣지 않음). */
+  var DIAG_PER = 10, DIAG_HEARTS = 3, DIAG_RELOCK = 5;
+  var DIAG_ORDER = ['8', '7', '6', '5', '4', '3', '2', '1'];
+  var DIAG_HARD = {};
+  function diagHardPool(g) {
+    if (DIAG_HARD[g.id]) return DIAG_HARD[g.id];
+    var items = (g.items || []).slice(), byR = {}, byE = {};
+    items.forEach(function (x) { byR[x.radical] = (byR[x.radical] || 0) + 1; byE[x.eum] = (byE[x.eum] || 0) + 1; });
+    function score(x) {
+      var r = Math.min((byR[x.radical] || 1) - 1, 4), e = Math.min((byE[x.eum] || 1) - 1, 4);
+      return (x.totalStrokes || 0) + 2 * r + 2 * e;
+    }
+    items.sort(function (a, b) { return score(b) - score(a); });
+    var k = Math.min(items.length, Math.min(160, Math.max(30, Math.round(items.length * 0.4))));
+    DIAG_HARD[g.id] = items.slice(0, k);
+    return DIAG_HARD[g.id];
+  }
+  function buildDiagnosticSteps(prog) {
+    var steps = [], seenAll = (prog && prog.diagSeen && typeof prog.diagSeen === 'object') ? prog.diagSeen : {}, nextSeen = {}, base = {}, plen = {};
+    DIAG_ORDER.forEach(function (gid) {
       var g = gradeObj(gid);
       if (!g) return;
-      var hard20 = hardPoolOfGrade(g);
-      var picks = shuffle(hard20).filter(function (x) {
-        if (!x || used[x.ch]) return false;
-        used[x.ch] = true;
-        return true;
-      }).slice(0, 5);
+      var pool = diagHardPool(g), seen = Array.isArray(seenAll[gid]) ? seenAll[gid] : [];
+      var fresh = shuffle(pool.filter(function (x) { return seen.indexOf(x.ch) < 0; }));
+      var picks = fresh.slice(0, DIAG_PER), keep = seen;
+      if (picks.length < DIAG_PER) { /* 어려운 글자를 한 바퀴 다 봤으면 처음부터 다시 돈다 */
+        keep = [];
+        picks = picks.concat(shuffle(pool.filter(function (x) { return picks.indexOf(x) < 0; })).slice(0, DIAG_PER - picks.length));
+      }
+      nextSeen[gid] = keep.concat(picks.map(function (x) { return x.ch; })).slice(-pool.length);
+      base[gid] = keep.slice(); plen[gid] = pool.length;
       picks.forEach(function (it, idx) {
-        var isCharMode = ((qi + idx) % 2 === 1);
-        var dist = pickConfusable(it, gid, isCharMode, DIAG_NEAR[gid] || 3);
-        var opts = shuffle([it].concat(dist)).map(function (x) {
-          return { label: isCharMode ? x.ch : (x.hun + ' ' + x.eum), ch: x.ch };
-        });
+        var isCharMode = (idx % 2 === 1);
+        var dist = pickConfusable(it, gid, isCharMode, 3);
         steps.push({
           kind: 'diag',
           gradeId: gid,
+          gradeNo: idx + 1,
           item: it,
           charMode: isCharMode,
-          opts: opts,
+          opts: shuffle([it].concat(dist)).map(function (x) { return { label: isCharMode ? x.ch : (x.hun + ' ' + x.eum), ch: x.ch }; }),
           answer: it.ch
         });
       });
     });
-    return steps.slice(0, 40);
+    S.diagSeenNext = nextSeen; /* 다 풀었을 때의 모습(시험용) */
+    S.diagSeenBase = base; S.diagPoolLen = plen; S.diagShown = {};
+    return steps;
+  }
+  function diagStartGrade() {
+    if (!S.diagEndGrade) return '1';
+    var i = DIAG_ORDER.indexOf(String(S.diagEndGrade));
+    return i <= 0 ? '8' : DIAG_ORDER[i - 1];
+  }
+  function diagLockLeft(prog) {
+    var L = prog && prog.diagLock;
+    if (!L || typeof L !== 'object') return 0;
+    return Math.max(0, (typeof L.need === 'number' ? L.need : DIAG_RELOCK) - (L.done || 0)); /* v1.138: need 0이면 바로 열림 */
   }
 
-  function gradeFromScore(score) {
-    for (var i = 0; i < PLACEMENT_RULES.length; i++) {
-      var r = PLACEMENT_RULES[i];
-      if (score >= r.min && score <= r.max) return r.grade;
-    }
-    return '8';
-  }
 
   function ensureEl() {
     if (S.el && S.el.isConnected) return S.el;
@@ -516,17 +518,18 @@
       if (fsts.length) firstUnfinished = fsts[0].id;
     }
     var totChars = (DATA.manifest && DATA.manifest.totalChars) || 3500;
-    var placedText = prog.placedGrade ? (' · 최근 진단: ' + prog.placedGrade + '급 (' + (prog.lastScore || 0) + '/40)') : '';
+    var placedText = prog.placedGrade ? (' · 최근 진단: ' + prog.placedGrade + '급부터') : '';
+    var lockLeft = diagLockLeft(prog);
 
     var h = TONGHAP_UNI.hanjaTop(sharedTotalXP().toLocaleString('ko-KR'));
 
     h += '<div class="kgh-body" id="kgh-map-body"><div class="kgh-wrap">';
     h += '<div class="kgh-diag-card">' +
       '<div class="kgh-diag-info">' +
-      '<p class="kgh-diag-t">나의 급수 레벨 테스트 (40문제)</p>' +
-      '<p class="kgh-diag-s">급수별 고난도 20자 풀에서 5문제씩 총 40문항' + esc(placedText) + '</p>' +
+      '<p class="kgh-diag-t">나의 급수 레벨 테스트</p>' +
+      '<p class="kgh-diag-s">8급부터 급수마다 10문제 · 하트 3개' + esc(placedText) + (lockLeft ? esc(' · ' + lockLeft + '단계 더 끝내면 다시 볼 수 있어요') : '') + '</p>' +
       '</div>' +
-      '<button type="button" class="kgh-diag-btn" data-kgh-act="start-diag">테스트</button>' +
+      '<button type="button" class="kgh-diag-btn" data-kgh-act="start-diag"' + (lockLeft ? ' aria-disabled="true" style="opacity:.55"' : '') + '>' + (lockLeft ? '🔒 ' + (DIAG_RELOCK - lockLeft) + '/' + DIAG_RELOCK : '테스트') + '</button>' +
       '</div>';
 
     h += '<div class="kgh-chips" role="tablist" aria-label="급수 빠른 이동">';
@@ -639,11 +642,15 @@
   function renderQuiz() {
     var st = S.steps[S.idx];
     var pct = S.steps.length ? Math.round(((S.idx + (S.fb ? 1 : 0)) / S.steps.length) * 100) : 0;
-    var title = S.mode === 'diag' ? '40문제 레벨 테스트' : (S.gradeId + '급 · ' + (S.stageIdx + 1) + '단계');
+    if (S.mode === 'diag' && st) pct = Math.round(((st.gradeNo - (S.fb ? 0 : 1)) / DIAG_PER) * 100);
+    var title = S.mode === 'diag' ? (st.gradeId + '급 레벨 테스트 (' + st.gradeNo + '/' + DIAG_PER + ')') : (S.gradeId + '급 · ' + (S.stageIdx + 1) + '단계 (' + (S.idx + 1) + '/' + S.steps.length + ')');
+    var heartsLeft = Math.max(0, DIAG_HEARTS - (S.wrong || 0));
+    var pill = S.mode === 'diag'
+      ? '<span class="kgh-hdr-pill" aria-label="남은 하트 ' + heartsLeft + '개">' + (new Array(heartsLeft + 1).join('♥')) + (new Array(DIAG_HEARTS - heartsLeft + 1).join('♡')) + '</span>'
+      : '<span class="kgh-hdr-pill">연속 ' + S.combo + '</span>';
     var h = '<div class="kgh-hdr">' +
       '<button type="button" class="kgh-back" data-kgh-act="to-map" aria-label="길로 돌아가기">←</button>' +
-      '<div class="kgh-hdr-title">' + esc(title) + ' (' + (S.idx + 1) + '/' + S.steps.length + ')</div>' +
-      '<span class="kgh-hdr-pill">연속 ' + S.combo + '</span>' +
+      '<div class="kgh-hdr-title">' + esc(title) + '</div>' + pill +
       '</div>';
 
     h += '<div class="kgh-body"><div class="kgh-qwrap">';
@@ -663,7 +670,7 @@
         '<span class="kgh-tag">' + (st.kind === 'diag' ? ('진단 · ' + st.gradeId + '급 수준') : '훈·음 고르기') + '</span>' +
         (askChar
           ? '<p class="kgh-qtitle" style="font-size:24px;margin:18px 0">' + esc(st.item.hun + ' ' + st.item.eum) + '</p><p class="kgh-qsub">알맞은 한자를 고르세요.</p>'
-          : '<div class="kgh-big-ch">' + esc(st.item.ch) + '</div><p class="kgh-rad-chip">부수: ' + esc(st.item.radical || '-') + (S.fb && st.item.radMean ? ' (' + esc(st.item.radMean) + ')' : '') + ' · 총 ' + (st.item.totalStrokes || '-') + '획</p><p class="kgh-qsub">알맞은 훈·음을 고르세요.</p>') +
+          : '<div class="kgh-big-ch">' + esc(st.item.ch) + '</div>' + (st.kind !== 'diag' || S.fb ? '<p class="kgh-rad-chip">부수: ' + esc(st.item.radical || '-') + (S.fb && st.item.radMean ? ' (' + esc(st.item.radMean) + ')' : '') + ' · 총 ' + (st.item.totalStrokes || '-') + '획</p>' : '') + '<p class="kgh-qsub">알맞은 훈·음을 고르세요.</p>') +
         '</div><div class="kgh-opts' + (st.kind === 'mean' ? ' is-grid2' : '') + '">';
       st.opts.forEach(function (o, oi) {
         var cls = 'kgh-opt';
@@ -720,7 +727,7 @@
     var btnLbl = '확인';
     var dis = false;
     if (st.kind === 'morph') btnLbl = '다음으로';
-    else if (S.fb) btnLbl = (S.idx >= S.steps.length - 1) ? '결과 보기' : '계속하기';
+    else if (S.fb) btnLbl = (S.idx >= S.steps.length - 1 || (S.mode === 'diag' && S.diagEnded)) ? '결과 보기' : '계속하기';
     else if (st.kind === 'mean' || st.kind === 'diag') dis = (S.picked === null);
     else if (st.kind === 'grid6') dis = (S.sel3.length !== 3);
     else if (st.kind === 'match') { var allM = Object.keys(S.matchDone).length >= st.pairs.length; dis = !allM; btnLbl = allM ? ((S.idx >= S.steps.length - 1) ? '결과 보기' : '계속하기') : '계속하기'; }
@@ -782,21 +789,23 @@
   }
 
   function renderDiagResult() {
-    var sc = S.correct;
-    var rec = gradeFromScore(sc);
+    var rec = diagStartGrade();
+    var tried = S.diagByGrade || {};
     var h = '<div class="kgh-hdr">' +
       '<button type="button" class="kgh-back" data-kgh-act="to-map" aria-label="길로 돌아가기">←</button>' +
-      '<div class="kgh-hdr-title">급수 진단 결과</div>' +
+      '<div class="kgh-hdr-title">급수 레벨 테스트 결과</div>' +
       '</div>';
     h += '<div class="kgh-body"><div class="kgh-wrap"><div class="kgh-qcard">' +
-      '<span class="kgh-tag">40문제 레벨 테스트 결과</span>' +
-      '<p class="kgh-qtitle" style="font-size:28px;margin:10px 0">' + sc + ' / 40</p>' +
+      '<span class="kgh-tag">급수 레벨 테스트 결과</span>' +
+      '<p class="kgh-qtitle" style="font-size:22px;margin:10px 0">' + (S.diagEndGrade ? esc(S.diagEndGrade + '급 문제에서 하트를 모두 썼어요') : '1급까지 모두 풀었어요!') + '</p>' +
       '<p class="kgh-qtitle" style="color:#4E3CC9">추천 시작 급수: <b>' + esc(rec) + '급</b></p>' +
-      '<p class="kgh-qsub">시작 버튼을 누르면 이전 급수는 "진단 완료"로 표시되고 언제든 직접 선택해 학습할 수 있습니다.</p>' +
+      '<p class="kgh-qsub">' + (rec === '8' ? '8급 1단계부터 차례로 공부해요.' : '시작 버튼을 누르면 ' + esc(rec) + '급보다 쉬운 급수는 "진단 완료"로 표시되고, 언제든 골라서 공부할 수 있어요.') + ' 레벨 테스트는 한자 ' + DIAG_RELOCK + '단계를 더 끝내면 다시 볼 수 있어요.</p>' +
       '<button type="button" class="kgh-cta" style="margin-top:16px" data-kgh-act="apply-placement" data-gid="' + esc(rec) + '">' + esc(rec) + '급부터 시작하기</button>' +
-      '<table class="kgh-rule-tbl"><thead><tr><th>정답 수</th><th>추천 급수</th></tr></thead><tbody>';
-    PLACEMENT_RULES.forEach(function (r) {
-      h += '<tr class="' + (r.grade === rec ? 'is-me' : '') + '"><td>' + r.min + ' ~ ' + r.max + '문항</td><td>' + r.label + '</td></tr>';
+      '<table class="kgh-rule-tbl"><thead><tr><th>급수</th><th>맞힌 문제</th></tr></thead><tbody>';
+    DIAG_ORDER.forEach(function (gid) {
+      var t = tried[gid];
+      if (!t) return;
+      h += '<tr class="' + (gid === rec ? 'is-me' : '') + '"><td>' + gid + '급</td><td>' + t.ok + ' / ' + t.n + '</td></tr>';
     });
     h += '</tbody></table></div></div></div>';
     return h;
@@ -843,7 +852,8 @@
 
   function startDiag() {
     S.mode = 'diag';
-    S.steps = buildDiagnosticSteps();
+    S.steps = buildDiagnosticSteps(loadProg());
+    S.wrong = 0; S.diagEnded = false; S.diagEndGrade = null; S.diagByGrade = {}; S.diagCounted = false;
     S.idx = 0; S.combo = 0; S.maxCombo = 0; S.correct = 0; S.totalQ = S.steps.length;
     S.xpEarned = 0; S.picked = null; S.sel3 = []; S.fb = null;
     S.view = 'diag';
@@ -855,8 +865,10 @@
     if (act === 'to-map') { S.view = 'map'; render(); return; }
     if (act === 'start-diag') {
       var dp = loadProg();
+      var dLeft = diagLockLeft(dp);
+      if (dLeft) { toastMsg('레벨 테스트는 한자 ' + dLeft + '단계를 더 끝내면 다시 볼 수 있어요.'); return; }
       if (dp.diagCompleted || Object.keys(dp.doneStages || {}).length > 0) {
-        if (!confirm('40문제 레벨 테스트를 끝까지 완료하면 진행 상황이 새 레벨에 맞게 초기화됩니다. 중도 취소하면 기존 진행은 그대로 보존됩니다. 계속할까요?')) return;
+        if (!confirm('레벨 테스트를 끝까지 완료하면 진행 상황이 새 레벨에 맞게 초기화됩니다. 중도 취소하면 기존 진행은 그대로 보존됩니다. 계속할까요?')) return;
       }
       startDiag();
       return;
@@ -910,7 +922,7 @@
       prog.lastScore = S.correct;
       prog.diagCompleted = true;
       prog.diagPrompted = true;
-      prog.lastTotal = 40;
+      prog.lastTotal = S.idx + 1;
       prog.doneStages = {};
       prog.lastAt = Date.now();
       prog.skippedGrades = {};
@@ -976,7 +988,7 @@
       var st = S.steps[S.idx];
       if (!st) return;
       if (st.kind === 'morph' || S.fb) {
-        if (S.idx >= S.steps.length - 1) {
+        if (S.idx >= S.steps.length - 1 || (S.mode === 'diag' && S.diagEnded)) {
           if (S.mode === 'diag') {
             S.view = 'diagResult';
           } else {
@@ -995,6 +1007,7 @@
               S.xpEarned = rawGain;
               S.bonusXP = S.passed ? 20 : 0;
               if (S.passed) p.doneStages[S.stageId] = true;
+              if (S.passed && p.diagLock && diagLockLeft(p) > 0) p.diagLock.done = (p.diagLock.done || 0) + 1; /* v1.138: 레벨 테스트 뒤 새로 끝낸 단계 수 */
             }
             saveProg(p);
             S.diaEarned = grantSharedXP(S.xpEarned + S.bonusXP);
@@ -1017,6 +1030,29 @@
           ok: ok,
           msg: ok ? '정답이에요! (' + st.item.ch + ' · ' + st.item.hun + ' ' + st.item.eum + ')' : '정답: ' + st.item.ch + ' · ' + st.item.hun + ' ' + st.item.eum
         };
+        if (st.kind === 'diag') {
+          if (!S.diagCounted) { /* 한 문제라도 풀면 테스트를 본 것으로 치고, 다시 보려면 한자 5단계를 더 끝내야 한다 */
+            S.diagCounted = true;
+            var lp = ensureProgShape(loadProg());
+            lp.diagLock = { at: Date.now(), need: DIAG_RELOCK, done: 0 };
+            saveProg(lp);
+          }
+          (function () { /* v1.138: 실제로 본 글자만 '본 글자'로 남긴다 (안 푼 급수는 다음 테스트에 그대로 남게) */
+            var gid = st.gradeId, sh = S.diagShown || (S.diagShown = {});
+            (sh[gid] || (sh[gid] = [])).push(st.item.ch);
+            var sp = ensureProgShape(loadProg());
+            if (!sp.diagSeen || typeof sp.diagSeen !== 'object') sp.diagSeen = {};
+            var b = (S.diagSeenBase && S.diagSeenBase[gid]) || [], n = (S.diagPoolLen && S.diagPoolLen[gid]) || 999;
+            sp.diagSeen[gid] = b.concat(sh[gid]).slice(-n);
+            saveProg(sp);
+          })();
+          var tg = S.diagByGrade[st.gradeId] || (S.diagByGrade[st.gradeId] = { ok: 0, n: 0 });
+          tg.n++; if (ok) tg.ok++;
+          if (!ok) {
+            S.wrong = (S.wrong || 0) + 1;
+            if (S.wrong > DIAG_HEARTS) { S.diagEnded = true; S.diagEndGrade = st.gradeId; S.fb.msg += ' · 하트를 모두 써서 테스트가 끝났어요.'; }
+          }
+        }
         render();
         return;
       }
@@ -1069,11 +1105,9 @@
     close: function () { S.view = 'closed'; render(); },
     buildDiagnosticSteps: buildDiagnosticSteps,
     buildStageSteps: buildStageSteps,
-    gradeFromScore: gradeFromScore,
     stagesOfGrade: stagesOfGrade,
     sharedTotalXP: sharedTotalXP,
     migrateLegacyHanjaXP: migrateLegacyHanjaXP,
-    hardPoolOfGrade: hardPoolOfGrade,
     radicalSVGFor: radicalSVGFor,
     buzz: buzz
   };
