@@ -327,7 +327,7 @@ function mapView(){
   var _hot = cur ? String(cur.id) : '';
   /* v1.145 (Nam): 칸을 누르면 먼저 시작 단추가 있는 말풍선이 그 칸 아래에 열린다 */
   SK.popOk = {};
-  var _pp = ''; try{ if(SK.popPick){ var _ppm = list.filter(function(st){ return String(st.id) === String(SK.popPick); })[0]; if(_ppm && _ppm.status === 'ready' && (isDone(_ppm.id) || isStageOpen(_ppm))) _pp = String(_ppm.id); } }catch(e){}
+  var _pp = ''; try{ if(SK.popPick){ var _ppm = list.filter(function(st){ return String(st.id) === String(SK.popPick); })[0]; if(_ppm && _ppm.status === 'ready' && (isDone(_ppm.id) || (isStageOpen(_ppm) && (tkChain[_ppm.id] || (levelUnlocked(_ppm.level) && !chestLockIds[_ppm.id]))))) _pp = String(_ppm.id); /* 검수 118 P3-2: 잠긴 칸 방어 */ } }catch(e){}
   try{ var _pk = SK.ringPick != null ? SK.ringPick : localStorage.getItem('th.ringPick.v'); if(_pk){ var _pm = list.filter(function(st){ return String(st.id) === String(_pk); })[0]; if(_pm && _pm.status === 'ready' && (isDone(_pm.id) ? (!_pm.sp && tierOf(_pm.id) < roundsOfStage(_pm).length) : (isStageOpen(_pm) && (tkChain[_pm.id] || (levelUnlocked(_pm.level) && !chestLockIds[_pm.id]))))) _hot = String(_pm.id); } }catch(e){}
   var reg = list.filter(function(s){ return s.status === 'ready'; }), dn = reg.filter(function(s){ return isDone(s.id); }).length;
   var need = 0, lockNext = 0;
