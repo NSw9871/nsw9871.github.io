@@ -20,7 +20,7 @@
   var FKEY = 'kg_all_v1.w.ticketfree.v1', FREE = 3;
   function fsig(u){ return fnv(SALT + 'free|' + [7, 8, 9].map(function(g){ return u[g] | 0; }).join(',') + '|' + fnv(String(FREE))); }
   function freeRead(){
-    var raw = null; try{ raw = localStorage.getItem(FKEY); }catch(e){ raw = null; }
+    var raw = null; try{ raw = localStorage.getItem(FKEY); }catch(e){ return { 7: FREE, 8: FREE, 9: FREE }; } /* v1.141 (검수 106·107 P3): 저장소를 읽을 수 없으면 무료 열기를 0번으로 보인다 */
     if(raw === null) return { 7: 0, 8: 0, 9: 0 }; /* 키가 없을 때만 처음 3번 */
     var o = null; try{ o = JSON.parse(raw); }catch(e){ o = null; }
     if(!o || typeof o !== 'object' || Array.isArray(o) || !o.u || typeof o.u !== 'object') return { 7: FREE, 8: FREE, 9: FREE }; /* 검수 105: 깨진 값은 모두 쓴 것으로 본다 */

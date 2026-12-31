@@ -101,6 +101,7 @@ var QLOCK = '<svg class="sk-qno-lk" viewBox="0 0 24 24" width="15" height="15" f
 /* v1.125 (제미나이 48회차 권장): 7·8·9 어휘를 교재 회별로 다시 묶어 옛 기록이 보이지 않는 학생에게 한 번만 알림 */
 var regroupSeen = false; /* v1.129: 저장이 막힌 휴대폰에서도 닫은 뒤 다시 열리지 않게 */
 function regroupNeeded(){
+  return false; /* v1.141 (Nam 12-31): '교재 회별로 새로 묶였어요' 안내는 더 띄우지 않는다 */
   if(regroupSeen) return false;
   try{
     if(localStorage.getItem('kg_all_v1.v123.regroupNote')) return false;
