@@ -718,7 +718,7 @@
         (st.wordMode
           ? '<p class="kgh-qtitle" style="font-size:26px;margin:16px 0 6px">' + esc(S.fb ? st.item.word : st.prompt) + '</p><p class="kgh-qsub">' + (S.fb ? esc(st.item.ch + ' · ' + st.item.hun + ' ' + st.item.eum) : '□에 들어갈 한자를 고르세요.') + '</p>' + (S.fb ? altLine(st.item) : '') + (st.item.wordMean ? '<p class="kgh-qsub kgh-wordex">뜻: ' + esc(st.item.wordMean) + '</p>' : '')
           : askChar
-          ? '<p class="kgh-qtitle" style="font-size:24px;margin:18px 0">' + esc(st.item.hun + ' ' + st.item.eum) + '</p><p class="kgh-qsub">알맞은 한자를 고르세요.</p>'
+          ? '<p class="kgh-qtitle" style="font-size:24px;margin:18px 0">' + esc(st.item.hun + ' ' + st.item.eum) + '</p><p class="kgh-qsub">알맞은 한자를 고르세요.</p>' + (S.fb ? altLine(st.item) : '') /* 검수 98 P3: 훈·음→한자 진단도 풀이 뒤 다른 음 */
           : '<div class="kgh-big-ch">' + esc(st.item.ch) + '</div>' + (st.kind !== 'diag' || S.fb ? '<p class="kgh-rad-chip">부수: ' + esc(st.item.radical || '-') + (S.fb && st.item.radMean ? ' (' + esc(st.item.radMean) + ')' : '') + ' · 총 ' + (st.item.totalStrokes || '-') + '획</p>' : '') + '<p class="kgh-qsub">알맞은 훈·음을 고르세요.</p>' + (st.kind === 'mean' ? wordLine : (S.fb ? altLine(st.item) : '')) /* 검수 85 P3: 진단도 풀이 뒤 다른 음 */) +
         '</div><div class="kgh-opts' + (st.kind === 'mean' ? ' is-grid2' : '') + '">';
       st.opts.forEach(function (o, oi) {
