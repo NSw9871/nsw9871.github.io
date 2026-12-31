@@ -285,10 +285,10 @@ function mapView(){
       /* v1.112: 열린 스페셜 단추도 과목 색, 지금 단계면 다른 단추처럼 고리·번개를 두르고 크게 */
       var _spC = thuDoneCol(s.topic) || ['#8E7FF5', '#6B5BEF'];
       var spB = open ? [_spC[0], _spC[1], '#FFFFFF'] : ['#E4E5EE', '#CFD1DD', '#9EA2B3'];
-      if(now && open){
+      if(open && (now || String(s.id) === _hot)){ /* v1.145 검수 117: 고른 스페셜 칸에도 테두리 */
         var _spN = [1, 2, 3].filter(function(r){ return roundCount(s, r) > 0; }).length || 1;
         if(window.TONGHAP_UNI && TONGHAP_UNI.ring) nodes += TONGHAP_UNI.ring(s.topic, _spN, Math.min(_spN, tierOf(s.id)), p.x - 36, p.y - 33, 72, 66, String(s.id) === _hot ? 'v' : 'still');
-        nodes += (window.KGMapFx ? KGMapFx.lightningHTML(p.x, p.y) : '');
+        nodes += (now && window.KGMapFx ? KGMapFx.lightningHTML(p.x, p.y) : '');
       }
       nodes += '<a class="sk-node-coin"' + (now && open ? ' data-sk="pop-toggle" data-pop-btn="' + s.id + '" aria-expanded="' + (SK.popClosedId === s.id ? 'false' : 'true') + '"' : ' data-act="open-stage"') + ' data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + lbl + (now && open ? ' 설명 열기 또는 닫기' : '') + '" style="position:absolute;left:' + (p.x - 36) + 'px;top:' + (p.y - 33) + 'px;width:72px;height:66px;border-radius:50%;background:' + spB[0] + ';box-shadow:0 7px 0 ' + spB[1] + ';display:flex;align-items:center;justify-content:center;color:' + spB[2] + ';cursor:pointer' + (now && open ? ';z-index:3' : '') + '">' + spIc(s.sp) + '</a>';
       nodes += '<span style="position:absolute;left:' + (p.x - 46) + 'px;width:92px;text-align:center;top:' + (p.y + 41) + 'px"><span style="font-size:12px;font-weight:700;color:#4B3BC9;background:#EEEBFF;border-radius:99px;padding:3px 9px;white-space:nowrap">' + E(spLabel(s.sp)) + '</span></span>';
