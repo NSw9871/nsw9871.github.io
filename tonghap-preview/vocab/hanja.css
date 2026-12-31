@@ -920,3 +920,5 @@ html:not([data-theme="dark"]) .kgh-cta:disabled{color:#4A4E62}
 html[data-theme="dark"] .kgh-rs-ic{background:#34374A!important}
 .kgh-wordex { font-size: 14px; color: #4A4F66; line-height: 1.45; margin-top: 8px; word-break: keep-all; } /* v1.139 예시 낱말 */
 html[data-theme="dark"] .kgh-wordex { color: #D6D9E8 !important; }
+.kgh-alt { font-size: 13px; color: #6A5ACD; margin-top: 4px; } /* v1.139 다른 음 */
+html[data-theme="dark"] .kgh-alt { color: #B9AEF5 !important; }

@@ -300,6 +300,9 @@
 
   /* 단계 퀴즈 생성: 해당 단계의 모든 한자(최대 10자)가 최소 1회 이상 반드시 출제됨 */
   /* v1.139: 예시 낱말 문제 — 낱말 속 빈칸(□)에 들어갈 한자 고르기. 같은 음의 글자를 오답으로 먼저 써서 헷갈리게 한다 */
+  function altLine(it) { /* v1.139: 음이 둘 이상인 글자의 다른 음 (배정한자표) — 채점에는 쓰지 않는다 */
+    return it && it.alt ? '<p class="kgh-qsub kgh-alt">다른 음: ' + esc(it.alt) + '</p>' : '';
+  }
   function splitWord(w) {
     var m = /^(.+?)\((.+)\)$/.exec(String(w || ''));
     return m ? { ko: m[1], hj: m[2] } : null;
@@ -704,16 +707,16 @@
         '<span class="kgh-tag">부수 개념 · ' + esc(st.rad.name) + '</span>' +
         '<div class="kgh-rad-box">' + st.rad.svg + '</div>' +
         '<div class="kgh-big-ch">' + esc(st.item.ch) + '</div>' +
-        '<p class="kgh-qtitle">' + esc(st.item.hun + ' ' + st.item.eum) + '</p>' +
+        '<p class="kgh-qtitle">' + esc(st.item.hun + ' ' + st.item.eum) + '</p>' + altLine(st.item) +
         '<p class="kgh-qsub">부수: ' + esc(st.item.radical + ' (' + st.item.radMean + ')') + ' · 총 ' + (st.item.totalStrokes || '-') + '획</p>' +
         '</div>';
     } else if (st.kind === 'mean' || st.kind === 'diag') {
       var askChar = (st.kind === 'diag' && st.charMode) || !!st.wordMode;
-      var wordLine = (S.fb && st.item.word) ? '<p class="kgh-qsub kgh-wordex">예시 낱말: ' + esc(st.item.word) + (st.item.wordMean ? ' · ' + esc(st.item.wordMean) : '') + '</p>' : '';
+      var wordLine = (S.fb ? altLine(st.item) : '') + ((S.fb && st.item.word) ? '<p class="kgh-qsub kgh-wordex">예시 낱말: ' + esc(st.item.word) + (st.item.wordMean ? ' · ' + esc(st.item.wordMean) : '') + '</p>' : '');
       h += '<div class="kgh-qcard">' +
         '<span class="kgh-tag">' + (st.kind === 'diag' ? ('진단 · ' + st.gradeId + '급 수준') : (st.wordMode ? '낱말 속 한자' : '훈·음 고르기')) + '</span>' +
         (st.wordMode
-          ? '<p class="kgh-qtitle" style="font-size:26px;margin:16px 0 6px">' + esc(S.fb ? st.item.word : st.prompt) + '</p><p class="kgh-qsub">' + (S.fb ? esc(st.item.ch + ' · ' + st.item.hun + ' ' + st.item.eum) : '□에 들어갈 한자를 고르세요.') + '</p>' + (st.item.wordMean ? '<p class="kgh-qsub kgh-wordex">뜻: ' + esc(st.item.wordMean) + '</p>' : '')
+          ? '<p class="kgh-qtitle" style="font-size:26px;margin:16px 0 6px">' + esc(S.fb ? st.item.word : st.prompt) + '</p><p class="kgh-qsub">' + (S.fb ? esc(st.item.ch + ' · ' + st.item.hun + ' ' + st.item.eum) : '□에 들어갈 한자를 고르세요.') + '</p>' + (S.fb ? altLine(st.item) : '') + (st.item.wordMean ? '<p class="kgh-qsub kgh-wordex">뜻: ' + esc(st.item.wordMean) + '</p>' : '')
           : askChar
           ? '<p class="kgh-qtitle" style="font-size:24px;margin:18px 0">' + esc(st.item.hun + ' ' + st.item.eum) + '</p><p class="kgh-qsub">알맞은 한자를 고르세요.</p>'
           : '<div class="kgh-big-ch">' + esc(st.item.ch) + '</div>' + (st.kind !== 'diag' || S.fb ? '<p class="kgh-rad-chip">부수: ' + esc(st.item.radical || '-') + (S.fb && st.item.radMean ? ' (' + esc(st.item.radMean) + ')' : '') + ' · 총 ' + (st.item.totalStrokes || '-') + '획</p>' : '') + '<p class="kgh-qsub">알맞은 훈·음을 고르세요.</p>' + (st.kind === 'mean' ? wordLine : '')) +
