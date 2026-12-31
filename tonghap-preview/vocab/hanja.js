@@ -304,15 +304,23 @@
     var m = /^(.+?)\((.+)\)$/.exec(String(w || ''));
     return m ? { ko: m[1], hj: m[2] } : null;
   }
-  function wordDistractors(it, gid, hj, count) {
-    var seen = {}, out = [];
+  var WORD_HJ = null; /* v1.139: 앱 안의 예시 낱말 한자 표기 모음 — 오답을 넣어도 다른 낱말이 되는 경우를 막는다 */
+  function wordHJSet() {
+    if (WORD_HJ) return WORD_HJ;
+    WORD_HJ = {};
+    DATA.grades.forEach(function (g) { (g.items || []).forEach(function (x) { var w = splitWord(x.word); if (w) WORD_HJ[w.hj] = true; }); });
+    return WORD_HJ;
+  }
+  function wordDistractors(it, gid, hj, count, eum) {
+    var seen = {}, out = [], words = wordHJSet();
+    eum = eum || it.eum;
     for (var k = 0; k < hj.length; k++) seen[hj.charAt(k)] = true;
     seen[it.ch] = true; seen[it.hun + '|' + it.eum] = true;
     var cum = [];
     DATA.grades.forEach(function (g) { if (Number(g.id) >= Number(gid)) cum = cum.concat(g.items || []); });
-    function ok(x) { return x && !seen[x.ch] && !seen[x.hun + '|' + x.eum] && !sameMeaning(it, x); }
+    function ok(x) { return x && !seen[x.ch] && !seen[x.hun + '|' + x.eum] && !sameMeaning(it, x) && !words[hj.split(it.ch).join(x.ch)]; }
     function take(x) { seen[x.ch] = true; seen[x.hun + '|' + x.eum] = true; out.push(x); }
-    shuffle(cum.filter(function (x) { return x.eum === it.eum; })).forEach(function (x) { if (out.length < 2 && ok(x)) take(x); });
+    shuffle(cum.filter(function (x) { return x.eum === eum; })).forEach(function (x) { if (out.length < 2 && ok(x)) take(x); });
     shuffle(allPool(gid)).forEach(function (x) { if (out.length < count && ok(x)) take(x); });
     shuffle(cum).forEach(function (x) { if (out.length < count && ok(x)) take(x); });
     return out.slice(0, count);
@@ -320,11 +328,12 @@
   function buildWordStep(it, gid) {
     var w = splitWord(it.word);
     if (!w || w.hj.indexOf(it.ch) < 0) return null;
-    var dist = wordDistractors(it, gid, w.hj, 3);
+    var pos = w.hj.indexOf(it.ch), eum = (w.ko.length === w.hj.length && pos >= 0) ? w.ko.charAt(pos) : it.eum; /* 귀감(龜鑑)처럼 낱말 속 읽기를 따른다 */
+    var dist = wordDistractors(it, gid, w.hj, 3, eum);
     if (dist.length < 3) return null;
     return {
       kind: 'mean', wordMode: true, item: it,
-      prompt: w.ko + ' (' + w.hj.replace(it.ch, '□') + ')',
+      prompt: w.ko + ' (' + w.hj.split(it.ch).join('□') + ')', /* v1.139 검수 80: 같은 한자가 두 번 나오는 낱말(급급·망망대해)도 모두 가린다 */
       opts: shuffle([it].concat(dist)).map(function (x) { return { label: x.ch, ch: x.ch }; }),
       answer: it.ch
     };
