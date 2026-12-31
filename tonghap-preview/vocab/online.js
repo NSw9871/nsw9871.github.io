@@ -141,7 +141,7 @@ function streakNow(){ try{ return streakDays() | 0; }catch(e){ return 0; } }
 function syncDown(uid){ return Promise.resolve();
   var ref = db.doc('users/' + uid + '/data/' + C.prog);
   return ref.get().then(function(snap){
-    if(!snap.exists){ var fr = S.carry === 'fresh'; S.carry = ''; if(fr) freshLocal(); ls(A.owner, uid); return syncUp(true).then(function(){ if(fr){ try{ (window.top || window).location.reload(); }catch(e){ location.reload(); } } }); } /* v1.146 (Nam): 가입할 때 고른 대로 이 폰 기록을 옮기거나 새로 시작 */
+    if(!snap.exists){ var fr = carryTake() === 'fresh'; if(fr) freshLocal(); ls(A.owner, uid); var _rl = function(){ if(fr){ try{ (window.top || window).location.reload(); }catch(e){ location.reload(); } } }; return syncUp(true).then(_rl, _rl); } /* 검수 121 P1·P2-1: 고른 값은 두 창이 함께 보는 칸에서 읽고, 올리기가 실패해도 새로고침 */ /* v1.146 (Nam): 가입할 때 고른 대로 이 폰 기록을 옮기거나 새로 시작 */
     return unpack(snap.data()).then(function(cloud){
       var local = snapshot(), owner = lg(A.owner, '');
       var dirty = owner === uid && hashOf(JSON.stringify(local)) !== lg(A.upHash, '');
@@ -270,9 +270,13 @@ function errMsg(e){
 /* 교사·운영자로 보일 수 있는 이름은 막는다. 규칙에도 같은 막기가 있다. */
 var RESERVED = /(관리자|관리인|운영자|운영진|선생님|교사|admin|manager|teacher)/i;
 /* v1.146 (Nam 2027-01-01): 가입 전에 이 폰에서 푼 기록이 있으면 가입할 때 옮길지 묻는다 */
+/* 검수 121 P1: 어휘 창에서 가입해도 기록 내려받기는 문법 창이 하므로, 고른 값을 두 창이 함께 보는 칸(kgacct.carry)에 10분 동안 둔다 */
+var CARRY_K = 'kgacct.carry';
+function carryPut(v){ if(v) ls(CARRY_K, v + ':' + Date.now()); else ld(CARRY_K); }
+function carryTake(){ var r = lg(CARRY_K, ''); ld(CARRY_K); var m = /^(move|fresh):(\d+)$/.exec(r); return (m && Date.now() - (+m[2]) < 600000) ? m[1] : ''; }
 function localHas(){ var x = 0, d = 0; try{ x = xpNow(); }catch(e){} try{ d = doneNow(); }catch(e){} return (x > 0 || d > 0) ? { xp: x, done: d } : null; }
 function freshLocal(){
-  var KEEP = /\.(rd\.[^]*|hearts|heartTs|freeUntil|sound|theme[^.]*)$|\.th\.screen$|\.last\.subject$/, keep = {};
+  var KEEP = /\.(rd\.[^]*|hearts|heartTs|freeUntil|sound|theme[^.]*)$|\.th\.screen$|\.last\.subject$|^kg_all_v1\.(migrated_v1|migration_meta|repair_v\d+|hanja\.migrated_v1)$/, keep = {}; /* 검수 121 P2-2: 옮기기 표시는 남김 */
   try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(k && k.indexOf('kg_all_v1.') === 0 && KEEP.test(k)) keep[k] = localStorage.getItem(k); } }catch(e){}
   try{ if(window.TONGHAP_CORE && TONGHAP_CORE.resetAll) TONGHAP_CORE.resetAll(); else progKeys().forEach(ld); }catch(e){ progKeys().forEach(ld); }
   Object.keys(keep).forEach(function(k){ ls(k, keep[k]); });
@@ -291,7 +295,7 @@ function signup(nick, pw, pw2, carry){
   if(String(pw).length < 6) return say('비밀번호는 6자 이상으로 정해 주세요.');
   if(pw !== pw2) return say('비밀번호 두 칸이 서로 달라요.');
   if(carry === null) return say('이 폰에 있는 기록을 옮길지 새로 시작할지 골라 주세요.');
-  S.carry = carry || '';
+  carryPut(carry || '');
   var low = nick.toLowerCase();
   busy(true);
   var done; S.pending = new Promise(function(r){ done = r; });
@@ -309,7 +313,7 @@ function signup(nick, pw, pw2, carry){
       try{ store.set(K.hearts, 10); store.del(K.heartTs); }catch(e){}
     }, function(err){ return u.delete().catch(function(){}).then(function(){ throw (err && err.code === 'permission-denied') ? new Error('이미 다른 친구가 쓰는 닉네임이에요.') : err; }); });
   }).then(function(){ done(); say('가입했어요! 하트가 10개가 됐어요.', true); })
-  .catch(function(e){ S.carry = ''; done(); say(errMsg(e)); })
+  .catch(function(e){ carryPut(''); done(); say(errMsg(e)); })
   .then(function(){ S.pending = null; busy(false); });
 }
 function login(nick, pw){
