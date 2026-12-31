@@ -13,6 +13,9 @@ var AP = 'kgacct_rel1.';
 var A = { member: AP + 'member', owner: AP + 'owner', nick: AP + 'nick', gname: AP + 'gname', upHash: AP + 'upHash', reported: AP + 'reported', guestTip: AP + 'guestTip', rankHint: AP + 'rankHint' };
 var PFX = (window.K && typeof K.xp === 'string') ? K.xp.replace(/xp$/, '') : 'kgapp.v1.';
 var EXCL = /\.(rd\.[^]*|hearts|heartTs|freeUntil|sound)$/;
+/* v1.146 (Nam 2027-01-01 "단계도 계정에"): 계정에 올리는 기록을 kg_all_v1.* 전체(문법·어휘 단계, 한자, 티켓 포함)로 넓힌다. 이 기기 설정·화면 자리·옮기기 표시는 뺀다 */
+var SYNC_NS = 'kg_all_v1.';
+var DEVICE = /^kg_all_v1\.(th\.screen|last\.subject|migrated_v1|migration_meta|repair_v\d+|hanja\.migrated_v1)$/;
 var MAIL = '@students.korean-grammar.app';
 var NICK_RE = /^[가-힣A-Za-z0-9]{2,10}$/;
 var BAD = ['시발','씨발','씨바','시바','ㅅㅂ','ㅆㅂ','병신','ㅂㅅ','븅신','개새','새끼','쌔끼','ㅅㄲ','좆','존나','졸라','ㅈㄴ','지랄','ㅈㄹ','염병','엿먹','느금','니애미','니엄마','애미','애비','닥쳐','꺼져','미친놈','미친년','또라이','찐따','장애인','섹스','야동','fuck','shit','bitch','sex','porn'];
@@ -113,7 +116,7 @@ function afterAuth(u){
 }
 
 /* ---------- 기록 묶기 (gzip + base64) ---------- */
-function progKeys(){ var out = []; try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(k && k.indexOf(PFX) === 0 && !EXCL.test(k)) out.push(k); } }catch(e){} return out.sort(); }
+function progKeys(){ var out = []; try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(k && (k.indexOf(PFX) === 0 || k.indexOf(SYNC_NS) === 0) && !EXCL.test(k) && !DEVICE.test(k)) out.push(k); } }catch(e){} return out.sort(); }
 function snapshot(){ var o = {}; progKeys().forEach(function(k){ o[k] = lg(k, ''); }); return o; }
 function hashOf(str){ var h = 5381; for(var i = 0; i < str.length; i++){ h = ((h << 5) + h + str.charCodeAt(i)) | 0; } return String(h) + ':' + str.length; }
 function b64(buf){ var s = '', b = new Uint8Array(buf); for(var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
@@ -169,6 +172,10 @@ function syncUp(force){ return Promise.resolve();
   upBusy = true;
   var uid = S.uid;
   return pack(obj).then(function(p){
+    /* v1.146: 문서 한 개 한도(1MB)를 넘지 않게, 너무 크면 '본 문항' 표시는 빼고 다시 묶는다 */
+    if(((p.z || p.j || '').length) > 900000){ var o2 = {}; Object.keys(obj).forEach(function(k){ if(!/\.item\.[^.]+\.seen$/.test(k)) o2[k] = obj[k]; }); return pack(o2); }
+    return p;
+  }).then(function(p){
     var data = { v: 1, xp: xpNow(), updatedAt: FV.serverTimestamp() };
     if(p.z) data.z = p.z; else data.j = p.j;
     return db.doc('users/' + uid + '/data/' + C.prog).set(data);
@@ -325,7 +332,7 @@ function logout(){
   if(off()) return;
   if(!confirm('로그아웃할까요? 기록은 내 계정에 남아 있어서 다시 로그인하면 이어서 할 수 있어요.')) return;
   busy(true);
-  syncUp(true).then(function(){ return auth.signOut(); }).then(function(){ clearLocal(); location.reload(); }).catch(function(e){ busy(false); say(errMsg(e)); });
+  syncUp(true).then(function(){ return auth.signOut(); }).then(function(){ clearLocal(); try{ (window.top || window).location.reload(); }catch(e2){ location.reload(); } }).catch(function(e){ busy(false); say(errMsg(e)); });
 }
 function changePw(oldpw, pw, pw2){
   if(off()) return;
