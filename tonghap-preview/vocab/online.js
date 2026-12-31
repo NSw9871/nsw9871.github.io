@@ -138,7 +138,7 @@ function streakNow(){ try{ return streakDays() | 0; }catch(e){ return 0; } }
 function syncDown(uid){ return Promise.resolve();
   var ref = db.doc('users/' + uid + '/data/' + C.prog);
   return ref.get().then(function(snap){
-    if(!snap.exists){ ls(A.owner, uid); return syncUp(true); }
+    if(!snap.exists){ var fr = S.carry === 'fresh'; S.carry = ''; if(fr) freshLocal(); ls(A.owner, uid); return syncUp(true).then(function(){ if(fr){ try{ (window.top || window).location.reload(); }catch(e){ location.reload(); } } }); } /* v1.146 (Nam): 가입할 때 고른 대로 이 폰 기록을 옮기거나 새로 시작 */
     return unpack(snap.data()).then(function(cloud){
       var local = snapshot(), owner = lg(A.owner, '');
       var dirty = owner === uid && hashOf(JSON.stringify(local)) !== lg(A.upHash, '');
@@ -262,7 +262,20 @@ function errMsg(e){
 }
 /* 교사·운영자로 보일 수 있는 이름은 막는다. 규칙에도 같은 막기가 있다. */
 var RESERVED = /(관리자|관리인|운영자|운영진|선생님|교사|admin|manager|teacher)/i;
-function signup(nick, pw, pw2){
+/* v1.146 (Nam 2027-01-01): 가입 전에 이 폰에서 푼 기록이 있으면 가입할 때 옮길지 묻는다 */
+function localHas(){ var x = 0, d = 0; try{ x = xpNow(); }catch(e){} try{ d = doneNow(); }catch(e){} return (x > 0 || d > 0) ? { xp: x, done: d } : null; }
+function freshLocal(){
+  var KEEP = /\.(rd\.[^]*|hearts|heartTs|freeUntil|sound|theme[^.]*)$|\.th\.screen$|\.last\.subject$/, keep = {};
+  try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(k && k.indexOf('kg_all_v1.') === 0 && KEEP.test(k)) keep[k] = localStorage.getItem(k); } }catch(e){}
+  try{ if(window.TONGHAP_CORE && TONGHAP_CORE.resetAll) TONGHAP_CORE.resetAll(); else progKeys().forEach(ld); }catch(e){ progKeys().forEach(ld); }
+  Object.keys(keep).forEach(function(k){ ls(k, keep[k]); });
+}
+function carryHTML(){
+  var h = localHas(); if(!h) return '';
+  return '<fieldset class="thc kgo-carry"><legend>이 폰에 푼 기록이 있어요</legend><p class="kgo-sub" style="margin:2px 0 6px">가입하기 전에 이 폰에서 푼 기록이에요. ' + (h.xp > 0 ? h.xp.toLocaleString('ko-KR') + ' XP' : '') + (h.xp > 0 && h.done > 0 ? ', ' : '') + (h.done > 0 ? '끝낸 단계 ' + h.done + '개' : '') + '. 내가 푼 기록이면 옮기고, 다른 사람이 푼 기록이면 새로 시작해요.</p>' +
+    '<label><input type="radio" name="kgo-carry" value="move"> 내 계정으로 옮기기</label><label><input type="radio" name="kgo-carry" value="fresh"> 새로 시작하기 (이 폰 기록은 지워져요)</label></fieldset>';
+}
+function signup(nick, pw, pw2, carry){
   if(off()) return;
   nick = String(nick || '').trim();
   if(!NICK_RE.test(nick)) return say('닉네임은 한글·영문·숫자 2~10자로 정해 주세요. 띄어쓰기와 기호는 쓸 수 없어요.');
@@ -270,6 +283,8 @@ function signup(nick, pw, pw2){
   if(RESERVED.test(nick)) return say('선생님이나 운영자로 보일 수 있는 닉네임은 쓸 수 없어요.');
   if(String(pw).length < 6) return say('비밀번호는 6자 이상으로 정해 주세요.');
   if(pw !== pw2) return say('비밀번호 두 칸이 서로 달라요.');
+  if(carry === null) return say('이 폰에 있는 기록을 옮길지 새로 시작할지 골라 주세요.');
+  S.carry = carry || '';
   var low = nick.toLowerCase();
   busy(true);
   var done; S.pending = new Promise(function(r){ done = r; });
@@ -287,7 +302,7 @@ function signup(nick, pw, pw2){
       try{ store.set(K.hearts, 10); store.del(K.heartTs); }catch(e){}
     }, function(err){ return u.delete().catch(function(){}).then(function(){ throw (err && err.code === 'permission-denied') ? new Error('이미 다른 친구가 쓰는 닉네임이에요.') : err; }); });
   }).then(function(){ done(); say('가입했어요! 하트가 10개가 됐어요.', true); })
-  .catch(function(e){ done(); say(errMsg(e)); })
+  .catch(function(e){ S.carry = ''; done(); say(errMsg(e)); })
   .then(function(){ S.pending = null; busy(false); });
 }
 function login(nick, pw){
@@ -422,6 +437,8 @@ function accountBody(){
     '<input id="kgo-nick" type="text" autocomplete="username" maxlength="10" placeholder="닉네임 (한글·영문·숫자 2~10자)" class="kgo-in">' +
     '<input id="kgo-pw" type="password" autocomplete="' + (su ? 'new-password' : 'current-password') + '" placeholder="비밀번호' + (su ? ' (6자 이상)' : '') + '" class="kgo-in">' +
     (su ? '<input id="kgo-pw2" type="password" autocomplete="new-password" placeholder="비밀번호 한 번 더" class="kgo-in">' : '') +
+    (su ? carryHTML() : '') + /* v1.146 */
+    (su && window.TONGHAP_CONSENT_HTML ? TONGHAP_CONSENT_HTML('signup') : '') + /* v1.146: 문법 쪽과 같이 나이 확인 */
     btn(su ? '가입하기' : '로그인', 'data-kgo="' + (su ? 'signup' : 'login') + '"', 'kgo-btn pri') + '</div>';
   h += msgBox();
   h += '<div class="kgo-card kgo-note"><b>가입하면 좋은 점</b><ul class="kgo-list"><li>하트를 10개까지 모을 수 있어요.</li><li>한 번 로그인하면 이 기기에서 저절로 로그인돼요.</li><li>문제를 풀 때마다 순위표에 저절로 기록돼요.</li><li>게시판에 글을 쓸 수 있어요.</li></ul>' +
@@ -436,7 +453,7 @@ function rankBody(){
     var g = lg(A.gname, '');
     h += '<div class="kgo-card">' + (g && S.user && S.user.isAnonymous ?
       '<p class="kgo-sub">\'' + esc(g) + '\' 이름으로 올라가 있어요. 이 기기에서 문제를 풀면 기록이 저절로 바뀌어요.</p><div class="kgo-row"><input id="kgo-gname" type="text" maxlength="10" value="' + esc(g) + '" class="kgo-in" aria-label="순위표 이름">' + btn('이름 바꾸기', 'data-kgo="guest"') + '</div>' + btn('순위표에서 내리기', 'data-kgo="guest-off"', 'kgo-btn ghost') :
-      '<p class="kgo-sub">로그인하지 않아도 이름을 적어 순위표에 올릴 수 있어요. 이름 옆에 \'손님\'이 붙어요.</p><div class="kgo-row"><input id="kgo-gname" type="text" maxlength="10" placeholder="이름 (2~10자)" class="kgo-in" aria-label="순위표 이름">' + btn('올리기', 'data-kgo="guest"', 'kgo-btn pri') + '</div>' +
+      '<p class="kgo-sub">로그인하지 않아도 이름을 적어 순위표에 올릴 수 있어요. 이름 옆에 \'손님\'이 붙어요.</p><div class="kgo-row"><input id="kgo-gname" type="text" maxlength="10" placeholder="이름 (2~10자)" class="kgo-in" aria-label="순위표 이름">' + btn('올리기', 'data-kgo="guest"', 'kgo-btn pri') + '</div>' + (window.TONGHAP_CONSENT_HTML ? TONGHAP_CONSENT_HTML('guest') : '') + /* v1.146: 문법 쪽과 같이 나이 확인 */
       '<p class="kgo-sub kgo-small">실명 대신 별명을 써 주세요. <a data-kgo="open" data-v="account" role="button" tabindex="0" class="kgo-link">가입·로그인</a>하면 저절로 기록되고 하트도 10개가 돼요.</p>') + '</div>';
   }
   h += msgBox();
@@ -554,7 +571,7 @@ document.addEventListener('click', function(e){
     case 'open': e.preventDefault(); openPage(t.getAttribute('data-v')); break;
     case 'back': closePage(); break;
     case 'login': login(v('kgo-nick'), v('kgo-pw')); break;
-    case 'signup': signup(v('kgo-nick'), v('kgo-pw'), v('kgo-pw2')); break;
+    case 'signup': var _cf = document.querySelector('.kgo-carry'), _cv = _cf ? _cf.querySelector('input[name="kgo-carry"]:checked') : null; signup(v('kgo-nick'), v('kgo-pw'), v('kgo-pw2'), _cf ? (_cv ? _cv.value : null) : ''); break;
     case 'logout': logout(); break;
     case 'chpw': changePw(v('kgo-old'), v('kgo-pw'), v('kgo-pw2')); break;
     case 'remove': removeAccount(v('kgo-del')); break;
