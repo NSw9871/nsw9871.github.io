@@ -12,7 +12,7 @@ var C = { ranks: 'ranks' + NS, gnames: 'gnames' + NS, posts: 'posts' + NS, prog:
 var AP = 'kgacct' + NS + '.';
 var A = { member: AP + 'member', owner: AP + 'owner', nick: AP + 'nick', gname: AP + 'gname', upHash: AP + 'upHash', reported: AP + 'reported', guestTip: AP + 'guestTip', rankHint: AP + 'rankHint' };
 var PFX = (window.K && typeof K.xp === 'string') ? K.xp.replace(/xp$/, '') : 'kgapp.v1.';
-var EXCL = /\.(rd\.[^]*|hearts|heartTs|freeUntil|sound)$/;
+var EXCL = /\.(rd\.[^]*|hearts|heartTs|freeUntil|sound|theme[^.]*)$/; /* 검수 123 P2-3: 화면 테마는 이 기기 설정 */
 /* v1.146 (Nam 2027-01-01 "단계도 계정에"): 계정에 올리는 기록을 kg_all_v1.* 전체(문법·어휘 단계, 한자, 티켓 포함)로 넓힌다. 이 기기 설정·화면 자리·옮기기 표시는 뺀다 */
 var SYNC_NS = 'kg_all_v1.';
 var DEVICE = /^kg_all_v1\.(th\.screen|last\.subject|migrated_v1|migration_meta|repair_v\d+|hanja\.migrated_v1)$/;
@@ -163,23 +163,26 @@ function syncDown(uid){
     });
   }).catch(function(e){ try{ console.warn('syncDown', e); }catch(x){} });
 }
-var upTimer = null, upBusy = false;
+var upTimer = null, upBusy = false, upP = null;
+/* 검수 123 P2-1·P2-2: 올리기가 끝났는지(true) 실패했는지(false)를 돌려준다. 로그아웃은 false면 멈춘다 */
 function syncUp(force){
-  if(!S.member || !db || !S.uid) return Promise.resolve();
+  if(!S.member || !db || !S.uid) return Promise.resolve(true);
+  if(upBusy && upP) return upP.then(function(){ return syncUp(force); });
   var obj = snapshot(), str = JSON.stringify(obj), h = hashOf(str);
-  if(!force && h === lg(A.upHash, '')) return Promise.resolve();
-  if(upBusy) return Promise.resolve();
+  if(!force && h === lg(A.upHash, '')) return Promise.resolve(true);
   upBusy = true;
-  var uid = S.uid;
-  return pack(obj).then(function(p){
+  var uid = S.uid, LIM = 900000;
+  upP = pack(obj).then(function(p){
     /* v1.146: 문서 한 개 한도(1MB)를 넘지 않게, 너무 크면 '본 문항' 표시는 빼고 다시 묶는다 */
-    if(((p.z || p.j || '').length) > 900000){ var o2 = {}; Object.keys(obj).forEach(function(k){ if(!/\.item\.[^.]+\.seen$/.test(k)) o2[k] = obj[k]; }); return pack(o2); }
+    if(((p.z || p.j || '').length) > LIM){ var o2 = {}; Object.keys(obj).forEach(function(k){ if(!/\.item\.[^.]+\.seen$/.test(k)) o2[k] = obj[k]; }); return pack(o2); }
     return p;
   }).then(function(p){
+    if(((p.z || p.j || '').length) > LIM) throw new Error('too-big'); /* 검수 123 P2-2: 줄여도 크면 올리지 않고 실패로 알린다 */
     var data = { v: 1, xp: xpNow(), updatedAt: FV.serverTimestamp() };
     if(p.z) data.z = p.z; else data.j = p.j;
     return db.doc('users/' + uid + '/data/' + C.prog).set(data);
-  }).then(function(){ ls(A.upHash, h); ls(A.owner, uid); }).catch(function(e){ try{ console.warn('syncUp', e); }catch(x){} }).then(function(){ upBusy = false; });
+  }).then(function(){ ls(A.upHash, h); ls(A.owner, uid); return true; }, function(e){ try{ console.warn('syncUp', e); }catch(x){} return false; }).then(function(ok){ upBusy = false; upP = null; return ok; });
+  return upP;
 }
 function syncSoon(ms){ clearTimeout(upTimer); upTimer = setTimeout(function(){ syncUp(false); }, ms || 2500); }
 document.addEventListener('visibilitychange', function(){ if(document.hidden){ syncUp(false); } });
@@ -336,7 +339,7 @@ function logout(){
   if(off()) return;
   if(!confirm('로그아웃할까요? 기록은 내 계정에 남아 있어서 다시 로그인하면 이어서 할 수 있어요.')) return;
   busy(true);
-  syncUp(true).then(function(){ return auth.signOut(); }).then(function(){ clearLocal(); try{ (window.top || window).location.reload(); }catch(e2){ location.reload(); } }).catch(function(e){ busy(false); say(errMsg(e)); });
+  syncUp(true).then(function(ok){ if(!ok){ busy(false); say('기록을 계정에 저장하지 못해서 로그아웃을 멈췄어요. 인터넷 연결을 확인하고 다시 해 주세요.'); return; } return auth.signOut().then(function(){ clearLocal(); try{ (window.top || window).location.reload(); }catch(e2){ location.reload(); } }); }).catch(function(e){ busy(false); say(errMsg(e)); }); /* 검수 123 P2-1: 저장에 실패하면 이 폰 기록을 지우지 않음 */
 }
 function changePw(oldpw, pw, pw2){
   if(off()) return;
@@ -561,7 +564,7 @@ setInterval(inject, 1500);
 window.KGOnlineSync = function(){ if(S.member) syncSoon(1500); if(S.member || (S.user && S.user.isAnonymous && lg(A.gname, ''))) setTimeout(pushRank, 2000); };
 /* 어휘·한자 화면에서 점수가 오르면 이 화면이 대신 저장하고 순위표를 고친다 */
 var _xt = null; window.addEventListener('storage', function(e){ if(e && e.key === 'kg_all_v1.v1.xp'){ clearTimeout(_xt); _xt = setTimeout(window.KGOnlineSync, 3000); } });
-window.KGOnline = { member: isMember, open: openPage, close: closePage,
+window.KGOnline = { member: isMember, open: openPage, close: closePage, save: function(f){ return syncUp(f); }, /* 검수 123: 어휘 창 로그아웃이 문법 창에 저장을 맡김 */
   /* 다른 모듈(대결 등)이 쓰는 연결점 */
   addPage: function(id, title, fn){ PAGES[id] = [title, fn]; },
   addRow: function(r){ ROWS.push(r); },

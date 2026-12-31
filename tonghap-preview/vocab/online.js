@@ -12,7 +12,7 @@ var C = { ranks: 'ranks_rel1', gnames: 'gnames_rel1', posts: 'posts_rel1', prog:
 var AP = 'kgacct_rel1.';
 var A = { member: AP + 'member', owner: AP + 'owner', nick: AP + 'nick', gname: AP + 'gname', upHash: AP + 'upHash', reported: AP + 'reported', guestTip: AP + 'guestTip', rankHint: AP + 'rankHint' };
 var PFX = (window.K && typeof K.xp === 'string') ? K.xp.replace(/xp$/, '') : 'kgapp.v1.';
-var EXCL = /\.(rd\.[^]*|hearts|heartTs|freeUntil|sound)$/;
+var EXCL = /\.(rd\.[^]*|hearts|heartTs|freeUntil|sound|theme[^.]*)$/; /* 검수 123 P2-3: 화면 테마는 이 기기 설정 */
 /* v1.146 (Nam 2027-01-01 "단계도 계정에"): 계정에 올리는 기록을 kg_all_v1.* 전체(문법·어휘 단계, 한자, 티켓 포함)로 넓힌다. 이 기기 설정·화면 자리·옮기기 표시는 뺀다 */
 var SYNC_NS = 'kg_all_v1.';
 var DEVICE = /^kg_all_v1\.(th\.screen|last\.subject|migrated_v1|migration_meta|repair_v\d+|hanja\.migrated_v1)$/;
@@ -164,7 +164,9 @@ function syncDown(uid){ return Promise.resolve();
   }).catch(function(e){ try{ console.warn('syncDown', e); }catch(x){} });
 }
 var upTimer = null, upBusy = false;
-function syncUp(force){ return Promise.resolve();
+function syncUp(force){ /* 올리기는 문법 창이 한다. 검수 123 P2-1: 어휘 창에서 로그아웃할 때도 문법 창에 저장을 맡기고 결과(true/false)를 받는다 */
+  try{ if(window.parent && window.parent !== window){ var gf = window.parent.document.getElementById('f-grammar'), gw = gf && gf.contentWindow; if(gw && gw.KGOnline && gw.KGOnline.save) return Promise.resolve(gw.KGOnline.save(force)).then(function(ok){ return ok !== false; }, function(){ return false; }); return Promise.resolve(false); } }catch(e){ return Promise.resolve(false); }
+  return Promise.resolve(true);
   if(!S.member || !db || !S.uid) return Promise.resolve();
   var obj = snapshot(), str = JSON.stringify(obj), h = hashOf(str);
   if(!force && h === lg(A.upHash, '')) return Promise.resolve();
@@ -336,7 +338,7 @@ function logout(){
   if(off()) return;
   if(!confirm('로그아웃할까요? 기록은 내 계정에 남아 있어서 다시 로그인하면 이어서 할 수 있어요.')) return;
   busy(true);
-  syncUp(true).then(function(){ return auth.signOut(); }).then(function(){ clearLocal(); try{ (window.top || window).location.reload(); }catch(e2){ location.reload(); } }).catch(function(e){ busy(false); say(errMsg(e)); });
+  syncUp(true).then(function(ok){ if(!ok){ busy(false); say('기록을 계정에 저장하지 못해서 로그아웃을 멈췄어요. 인터넷 연결을 확인하고 다시 해 주세요.'); return; } return auth.signOut().then(function(){ clearLocal(); try{ (window.top || window).location.reload(); }catch(e2){ location.reload(); } }); }).catch(function(e){ busy(false); say(errMsg(e)); }); /* 검수 123 P2-1: 저장에 실패하면 이 폰 기록을 지우지 않음 */
 }
 function changePw(oldpw, pw, pw2){
   if(off()) return;
