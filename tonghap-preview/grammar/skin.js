@@ -172,8 +172,9 @@ function mapView(){
   var _hot = cur ? String(cur.id) : '';
   /* v1.145 (Nam): 칸을 누르면 먼저 시작 단추가 있는 말풍선이 그 칸 아래에 열린다 */
   SK.popOk = {};
-  var _pp = ''; try{ if(SK.popPick){ var _ppm = list.filter(function(st){ return String(st.id) === String(SK.popPick); })[0]; if(_ppm && _ppm.status === 'ready' && (isDone(_ppm.id) || (isStageOpen(_ppm) && levelUnlocked(_ppm.level)))) _pp = String(_ppm.id); /* 검수 118 P3-2: 잠긴 칸 방어 */ } }catch(e){}
+  var _pp = ''; /* v1.146 (Nam "선택한 탭이 아니고 최근 통과한 탭의 테두리가 움직임"): 고른 칸 하나에 말풍선과 움직이는 테두리를 함께 둔다 */
   try{ var _pk = SK.ringPick != null ? SK.ringPick : localStorage.getItem('th.ringPick.g'); if(_pk){ var _pm = list.filter(function(st){ return String(st.id) === String(_pk); })[0]; if(_pm && _pm.status === 'ready' && (isDone(_pm.id) ? true /* v1.146 (Nam): 회차를 다 끝낸 칸도 고르면 테두리가 움직임 */ : (levelUnlocked(_pm.level) && isStageOpen(_pm)))) _hot = String(_pm.id); } }catch(e){}
+  _pp = _hot;
   var reg = list.filter(function(s){ return s.status === 'ready'; }), dn = reg.filter(function(s){ return isDone(s.id); }).length;
   var need = 0, lockNext = 0;
   try{ for(var Ln = 2; Ln <= 4; Ln++){ if(!levelUnlocked(Ln)){ lockNext = Ln; break; } } if(lockNext){ var core = levelStages(lockNext - 1).filter(function(s){ return CORE3[s.topic]; }); need = Math.max(0, Math.ceil(core.length * 0.8) - levelCoreDone(lockNext - 1)); } }catch(e){}
@@ -251,7 +252,7 @@ function mapView(){
   });
   if(cur && _chestBlocked[cur.id]) cur = null;
   var gtp = c === 'special' ? 'pos' : c;
-  if(_pp && !isDone(_pp) && _chestBlocked[_pp]) _pp = ''; /* 검수 118 P3-2: 상자에 막힌 칸은 말풍선을 열지 않음 */
+  if(_pp && !isDone(_pp) && _chestBlocked[_pp]){ _pp = ''; _hot = cur ? String(cur.id) : ''; } /* 검수 118 P3-2: 상자에 막힌 칸은 말풍선을 열지 않음 */
   pts.forEach(function(p){
     if(p.g){
       var gi = MGT.filter(function(x){ return x[0] === p.g; })[0], gOpen = mgSpotOpenIn(p.llist, p.g), t = mgTier(p.g, p.lv, gtp);
@@ -323,7 +324,7 @@ function mapView(){
     }
     if(_pp ? String(s.id) === _pp : now){
       var round = Math.min(3, tierOf(s.id) + 1), best = bestOf(s.id);
-      var _popOx = Math.max(0, p.x - 24), _popOy = -(s.sp ? 70 : 72), _popCls = (!_pp && SK.popClosedId === s.id ? ' is-closed' : '');
+      var _popOx = Math.max(0, p.x - 24), _popOy = -(s.sp ? 70 : 72), _popCls = (String(SK.popClosedId) === String(s.id) ? ' is-closed' : '');
       nodes += '<div class="sk-card sk-map-pop' + _popCls + '" data-pop-id="' + s.id + '" style="position:absolute;z-index:40;left:24px;right:24px;top:' + (p.y + (s.sp ? 66 : 68)) + 'px;padding:18px 18px 18px 18px;border:2px solid #DCD6FF;display:flex;flex-direction:column;align-items:stretch;gap:14px;transform-origin:' + _popOx + 'px ' + _popOy + 'px"><span style="position:absolute;left:' + Math.max(20, Math.min(MW - 84, p.x - 34)) + 'px;top:-11px;width:20px;height:20px;background:#fff;border-left:2px solid #DCD6FF;border-top:2px solid #DCD6FF;transform:rotate(45deg)"></span><div style="flex:1;min-width:0"><span class="sk-tag" style="height:24px;font-size:12px">' + E(s.sp ? spLabel(s.sp) : s.order + '단계') + '</span><p style="font-size:18px;font-weight:900;margin-top:6px">' + lbl + '</p><p class="sk-sub" style="margin-top:2px">' + round + '회차 · ' + roundCount(s, round) + '문항 · ' + (best ? '최고 ' + best + '점' : '최고 점수 없음') + '</p></div><a data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" class="sk-btn sk-b-pri sk-pop-start">시작</a></div>';
     }
   });
@@ -2127,12 +2128,17 @@ window.KGSkin = { goTab: goTab, topicGo: topicGo, tabsHTML: tabs, meImg: functio
   window.addEventListener('resize', myposSoon);
   window.KGSkinFx = { stackLeave: stackLeave, burst: burst, mypos: myposUpdate };
 })();
-/* v1.145 (Nam): 길에서 누른 단추를 기억해 그 단추에 움직이는 테두리를 둔다. 칸을 누르면 바로 회차 안내로 가지 않고 시작 단추가 있는 말풍선을 먼저 연다 */
-(function(){ window.addEventListener('click', function(e){ var t = e.target; if(!t || !t.closest) return; var b = t.closest('#skMap [data-act="open-stage"][data-id], #skMap [data-sk="pop-toggle"][data-id]'); if(!b) return; var S = window.KGSkin && KGSkin.SK; if(!S) return; var id = String(b.getAttribute('data-id'));
-  try{ S.ringPick = id; localStorage.setItem('th.ringPick.g', id); }catch(e2){}
-  if(b.closest('.sk-map-pop')){ S.popPick = null; return; }
+/* v1.146 (Nam): 고른 칸 = 말풍선이 열린 칸 = 움직이는 테두리 칸. 칸을 누르면 그 칸을 고르고(말풍선·테두리 함께 옮김), 고른 칸을 다시 누르면 말풍선만 닫고 연다. 말풍선의 시작은 그대로 진행 */
+(function(){ window.addEventListener('click', function(e){ var t = e.target; if(!t || !t.closest) return; var S = window.KGSkin && KGSkin.SK; if(!S) return;
+  var nx = t.closest('#sk [data-act="next-stage"][data-id], #sk [data-act="start-round"][data-id]'); /* 결과 화면에서 다음 단계·다른 회차로 가면 그 칸이 고른 칸 */
+  if(nx){ S.ringPick = String(nx.getAttribute('data-id')); S.popPick = null; S.popClosedId = null; try{ localStorage.setItem('th.ringPick.g', S.ringPick); }catch(e1){} return; }
+  var b = t.closest('#skMap [data-act="open-stage"][data-id], #skMap [data-sk="pop-toggle"][data-id]'); if(!b) return; var id = String(b.getAttribute('data-id'));
+  var pick = function(){ S.ringPick = id; S.popPick = null; try{ localStorage.setItem('th.ringPick.g', id); }catch(e2){} };
+  if(b.closest('.sk-map-pop')){ pick(); return; }
   var isNow = b.classList.contains('sk-now-btn') || b.getAttribute('data-sk') === 'pop-toggle';
-  if(isNow){ if(S.popPick){ S.popPick = null; S.popClosedId = null; e.preventDefault(); e.stopImmediatePropagation(); try{ KGSkin.draw(); }catch(e3){} } return; }
-  if(!S.popOk || !S.popOk[id]) return;
-  e.preventDefault(); e.stopImmediatePropagation(); S.popPick = S.popPick === id ? null : id; S.popClosedId = null; try{ KGSkin.draw(); }catch(e4){}
+  var popHere = !!document.querySelector('#skMap [data-pop-id="' + id.replace(/"/g, '') + '"]');
+  if(popHere && isNow){ pick(); return; } /* 지금 칸의 말풍선 열고 닫기는 예전 처리에 맡김 */
+  if(popHere){ e.preventDefault(); e.stopImmediatePropagation(); S.popClosedId = String(S.popClosedId) === id ? null : id; try{ KGSkin.draw(); }catch(e3){} return; }
+  if(!isNow && (!S.popOk || !S.popOk[id])) return;
+  e.preventDefault(); e.stopImmediatePropagation(); pick(); S.popClosedId = null; try{ KGSkin.draw(); }catch(e4){}
 }, true); })();
