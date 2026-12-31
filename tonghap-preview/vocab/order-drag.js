@@ -15,7 +15,16 @@
     document.documentElement.classList.remove("od-dragging");
   }
   function clearHold(){ if(holdT){ clearTimeout(holdT); holdT = 0; } }
-  setInterval(function(){ if((!S || !S.drag) && document.querySelector(".od-ghost")) killGhosts(); }, 400);
+  /* v1.146 (Nam): 끌던 카드가 화면에 멈춘 채 다음 문제에서도 남던 것 — 손을 뗀 신호를 못 받아 S.drag가 켜진 채 남은 경우도 지운다 */
+  function abandon(){ clearHold(); if(S && S.drag){ S.over = "out"; S.overPool = false; try{ end(); }catch(e){} } S = null; killGhosts(); }
+  setInterval(function(){
+    if((!S || !S.drag) && document.querySelector(".od-ghost")){ killGhosts(); return; }
+    if(S && S.drag){
+      var it = null; try{ it = window.currentItem && currentItem(); }catch(e){}
+      /* 문제가 바뀌었거나, 카드 순서 문제가 아니거나, 칸이 다시 그려졌거나, 4초 넘게 손가락 신호가 없으면 끝난 것으로 본다 */
+      if(!orderOn() || it !== S.item || (S.tray && !S.tray.isConnected) || Date.now() - (S.t || 0) > 4000) abandon();
+    }
+  }, 300);
   window.addEventListener("blur", function(){ clearHold(); if(S && S.drag){ S.over = "out"; S.overPool = false; try{ end(); }catch(e){} } S = null; killGhosts(); });
   document.addEventListener("visibilitychange", function(){ if(document.hidden){ clearHold(); S = null; killGhosts(); } });
   /* v1.136: 새 화면(#sk)이 켜져 있으면 숨은 옛 화면(#app 안 #quizScreen)의 칸이 아니라 #sk 칸을 써야 한다.
@@ -52,7 +61,7 @@
     var tr = tray(), src = S.el;
     if(!orderOn() || !tr || !src || !src.isConnected){ S = null; killGhosts(); return false; }
     killGhosts();
-    S.drag = true;
+    S.drag = true; S.t = Date.now(); try{ S.item = currentItem(); }catch(e){} S.tray = tr;
     var r = src.getBoundingClientRect();
     S.dx = e.clientX - r.left; S.dy = e.clientY - r.top;
     var g = src.cloneNode(true);
@@ -70,6 +79,7 @@
     return true;
   }
   function move(e){
+    if(S) S.t = Date.now();
     S.ghost.style.transform = "translate(" + (e.clientX - S.dx) + "px," + (e.clientY - S.dy) + "px) rotate(-2deg) scale(1.06)";
     var tr = tray(); if(!tr || !S.hole){ S.over = "out"; if(S.ghost) S.ghost.style.opacity = "0"; return; }
     if(S.ghost && S.ghost.style.opacity === "0") S.ghost.style.opacity = "";
@@ -108,7 +118,7 @@
     if(e.button > 0 || !orderOn()) return;
     var el = e.target.closest && e.target.closest('#quizScreen [data-act="oplace"], #quizScreen [data-act="ocard"], #sk [data-act="oplace"], #sk [data-act="ocard"]');
     if(!el) return;
-    if(S && S.id !== e.pointerId && (S.drag || holdT)) return; /* 59회차: 누르는 중에 다른 손가락이 닿아도 처음 카드를 지킴 */
+    if(S && S.id !== e.pointerId && (S.drag || holdT)){ if(S.drag && Date.now() - (S.t || 0) > 700) abandon(); else return; } /* 59회차: 누르는 중에 다른 손가락이 닿아도 처음 카드를 지킴. v1.146: 멈춘 끌기는 새로 누르면 끝냄 */
     clearHold(); killGhosts();
     S = { el: el, x: e.clientX, y: e.clientY, id: e.pointerId, drag: false,
           kind: el.getAttribute("data-act") === "oplace" ? "placed" : "pool",
@@ -140,6 +150,10 @@
     if(was) lastDrop = Date.now();
   }
   document.addEventListener("pointerup", up, true);
+  /* v1.146: 손가락 신호가 pointer로 안 오는 휴대폰을 위해 touch 끝·취소, 포인터 놓침도 같이 받는다 */
+  document.addEventListener("touchend", function(e){ if(S && S.drag && (!e.touches || e.touches.length === 0)){ var was = true; clearHold(); try{ end(); }catch(err){ killGhosts(); } S = null; lastDrop = Date.now(); } }, true);
+  document.addEventListener("touchcancel", function(){ if(S && S.drag) abandon(); }, true);
+  document.addEventListener("lostpointercapture", function(e){ if(S && S.drag && e.pointerId === S.id) setTimeout(function(){ if(S && S.drag && Date.now() - (S.t || 0) > 400) abandon(); }, 450); }, true);
   document.addEventListener("pointercancel", function(e){ if(S && e.pointerId !== S.id) return; clearHold(); if(S && S.drag){ S.over = "out"; S.overPool = false; try{ end(); }catch(err){} } S = null; killGhosts(); }, true);
   /* 끈 뒤에 따라오는 클릭은 막아서, 놓자마자 카드가 빠지지 않게 */
   document.addEventListener("click", function(e){
