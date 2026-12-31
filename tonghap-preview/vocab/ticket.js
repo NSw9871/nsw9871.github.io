@@ -2,7 +2,9 @@
    - 처음 통과한 퀴즈(단계의 한 회차, 80점 이상) 1장, 이미 통과한 퀴즈를 다시 통과하면 1/5장.
    - 티켓 1장으로 길의 잠긴 단계 하나를 연다(수준·보물상자 잠금도 넘음). 연 단계의 다음 칸은 평소처럼 그 단계를 통과하면 열림.
    - 저장: localStorage 'kg_all_v1.w.ticket.v1' = { f: 1/5장 단위 개수, open: [연 단계 id], s: 확인 값 }.
-     확인 값이 맞지 않으면(저장 값을 손으로 바꾼 경우) 티켓과 연 칸을 0으로 되돌린다. 코드를 읽으면 뚫을 수 있는 가벼운 막음이다. */
+     확인 값이 맞지 않으면(저장 값을 손으로 바꾼 경우) 티켓과 연 칸을 0으로 되돌린다. 코드를 읽으면 뚫을 수 있는 가벼운 막음이다.
+   - v1.140 (Nam 12-31): 학년마다 잠긴 칸을 티켓 없이 3번 열 수 있다. 다 쓰면 티켓. 한 번만 주고 다시 생기지 않으며, 학년 기록을 지워도 되돌리지 않는다.
+     저장: localStorage 'kg_all_v1.w.ticketfree.v1' = { u: { '7': 쓴 횟수, '8': …, '9': … }, s: 확인 값 }. 확인 값이 맞지 않으면 모두 쓴 것으로 본다. */
 (function(){
   var KEY = 'kg_all_v1.w.ticket.v1', SALT = 'kg-tk-1114:';
   function fnv(s){ var h = 0x811c9dc5; for(var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h >>> 0).toString(36); }
@@ -15,6 +17,24 @@
     return v;
   }
   function write(v){ try{ localStorage.setItem(KEY, JSON.stringify({ f: v.f, open: v.open, s: sig(v) })); }catch(e){} }
+  var FKEY = 'kg_all_v1.w.ticketfree.v1', FREE = 3;
+  function fsig(u){ return fnv(SALT + 'free|' + [7, 8, 9].map(function(g){ return u[g] | 0; }).join(',') + '|' + fnv(String(FREE))); }
+  function freeRead(){
+    var o = null; try{ o = JSON.parse(localStorage.getItem(FKEY) || 'null'); }catch(e){}
+    if(!o || typeof o !== 'object' || !o.u) return { 7: 0, 8: 0, 9: 0 };
+    var u = {}; [7, 8, 9].forEach(function(g){ u[g] = Math.max(0, Math.min(FREE, parseInt(o.u[g], 10) || 0)); });
+    if(o.s !== fsig(u)) return { 7: FREE, 8: FREE, 9: FREE }; /* 손으로 바꾼 값은 모두 쓴 것으로 본다 */
+    return u;
+  }
+  function freeWrite(u){ try{ localStorage.setItem(FKEY, JSON.stringify({ u: { 7: u[7] | 0, 8: u[8] | 0, 9: u[9] | 0 }, s: fsig(u) })); }catch(e){} }
+  function gradeOf(id){ return Math.floor((+id || 0) / 1000); }
+  function freeLeft(id){ var g = gradeOf(id); if(g < 7 || g > 9) return 0; return Math.max(0, FREE - (freeRead()[g] | 0)); }
+  function spendFree(id){
+    var g = gradeOf(id), u = freeRead(), v = read(); id = String(id);
+    if(g < 7 || g > 9 || (u[g] | 0) >= FREE || v.open.indexOf(id) >= 0) return false;
+    u[g] = (u[g] | 0) + 1; freeWrite(u);
+    v.open.push(id); write(v); return true;
+  }
   function isCourseStage(id){ var g = Math.floor((+id || 0) / 1000); return g >= 7 && g <= 9; }
   function isCourse(c){ return c === 'g7' || c === 'g8' || c === 'g9'; }
   function fifths(){ return read().f; }
@@ -70,6 +90,12 @@
     box.addEventListener('click', function(e){
       var b = e.target.closest('[data-tk]');
       if(e.target === box || (b && b.getAttribute('data-tk') === 'no')){ close(); return; }
+      if(b && b.getAttribute('data-tk') === 'free'){
+        var fid = b.getAttribute('data-id');
+        if(spendFree(fid)){ close(); try{ window.KGSfx && KGSfx.play && KGSfx.play('unlock'); }catch(x){} var fl2 = freeLeft(fid); say(fl2 ? '무료로 열었어요! 이 학년 무료 열기가 ' + fl2 + '번 남았어요' : '무료로 열었어요! 이 학년 무료 열기는 다 썼어요'); try{ window.render(); }catch(x){} }
+        else { close(); say('무료 열기를 다 썼어요'); }
+        return;
+      }
       if(b && b.getAttribute('data-tk') === 'yes'){
         var id = b.getAttribute('data-id');
         if(spend(id)){ close(); try{ window.KGSfx && KGSfx.play && KGSfx.play('unlock'); }catch(x){} say('티켓으로 열었어요! 남은 티켓 ' + plain(fifths())); try{ window.render(); }catch(x){} }
@@ -82,18 +108,23 @@
   var HOW = '처음 통과한 퀴즈(80점 이상) 하나마다 1장, 이미 통과한 퀴즈를 다시 통과하면 1/5장을 받아요. 1/5장을 다섯 번 모으면 1장이 돼요.';
   function info(){
     var f = fifths();
-    modal('<div class="tk-big">' + svg(64) + '</div><h2>내 티켓 ' + E(plain(f)) + '</h2><p>' + HOW + '</p><p>티켓 1장으로 길의 잠긴 칸 하나를 바로 열 수 있어요. 잠긴 칸을 눌러 보세요.</p><button type="button" class="tk-b tk-b-pri" data-tk="no">알겠어요</button>');
+    modal('<div class="tk-big">' + svg(64) + '</div><h2>내 티켓 ' + E(plain(f)) + '</h2><p>' + HOW + '</p><p>티켓 1장으로 길의 잠긴 칸 하나를 바로 열 수 있어요. 잠긴 칸을 눌러 보세요.</p><p class="tk-sub">7·8·9학년마다 잠긴 칸 3개는 티켓 없이 열 수 있어요. 남은 무료 열기: 7학년 ' + freeLeftG(7) + '번, 8학년 ' + freeLeftG(8) + '번, 9학년 ' + freeLeftG(9) + '번</p><button type="button" class="tk-b tk-b-pri" data-tk="no">알겠어요</button>');
   }
+  function freeLeftG(g){ return Math.max(0, FREE - (freeRead()[g] | 0)); }
   function E(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   /* 잠긴 칸을 눌렀을 때 */
   function ask(id, name, why){
-    var f = fifths();
+    var f = fifths(), fl = freeLeft(id);
+    if(fl > 0){ /* v1.140: 학년마다 무료 3번을 먼저 쓴다 */
+      modal('<div class="tk-big">' + svg(64) + '</div><h2>무료로 열까요?</h2><p><b>' + E(name) + '</b> 칸이 열려요. 다음 칸은 이 칸을 통과하면 열려요.</p><p class="tk-sub">이 학년에서 티켓 없이 열 수 있는 칸이 ' + fl + '번 남았어요. 쓰고 나면 ' + (fl - 1) + '번이에요.</p><div class="tk-row"><button type="button" class="tk-b" data-tk="no">그만두기</button><button type="button" class="tk-b tk-b-pri" data-tk="free" data-id="' + E(id) + '">무료로 열기</button></div>');
+      return;
+    }
     if(f < 5){
-      modal('<div class="tk-big">' + svg(64) + '</div><h2>' + E(why || '아직 잠겨 있어요') + '</h2><p>티켓이 있으면 바로 열 수 있어요. 지금 ' + E(plain(f)) + '이 있어요.</p><p class="tk-sub">' + HOW + '</p><button type="button" class="tk-b tk-b-pri" data-tk="no">알겠어요</button>');
+      modal('<div class="tk-big">' + svg(64) + '</div><h2>' + E(why || '아직 잠겨 있어요') + '</h2><p>이 학년의 무료 열기 3번은 다 썼어요. 티켓이 있으면 바로 열 수 있어요. 지금 ' + E(plain(f)) + '이 있어요.</p><p class="tk-sub">' + HOW + '</p><button type="button" class="tk-b tk-b-pri" data-tk="no">알겠어요</button>');
       return;
     }
     modal('<div class="tk-big">' + svg(64) + '</div><h2>티켓 1장으로 열까요?</h2><p><b>' + E(name) + '</b> 칸이 열려요. 다음 칸은 이 칸을 통과하면 열려요.</p><p class="tk-sub">지금 ' + E(plain(f)) + ' → 쓰고 나면 ' + E(plain(f - 5)) + '</p><div class="tk-row"><button type="button" class="tk-b" data-tk="no">그만두기</button><button type="button" class="tk-b tk-b-pri" data-tk="yes" data-id="' + E(id) + '">티켓으로 열기</button></div>');
   }
   document.addEventListener('keydown', function(e){ if(box && e.key === 'Escape') close(); });
-  window.KGTicket = { isCourse: isCourse, isCourseStage: isCourseStage, fifths: fifths, opened: opened, award: award, spend: spend, forget: forget, pillHTML: pillHTML, info: info, ask: ask, plain: plain, svg: svg };
+  window.KGTicket = { isCourse: isCourse, isCourseStage: isCourseStage, fifths: fifths, opened: opened, award: award, spend: spend, forget: forget, pillHTML: pillHTML, info: info, ask: ask, plain: plain, svg: svg, freeLeft: freeLeft };
 })();
