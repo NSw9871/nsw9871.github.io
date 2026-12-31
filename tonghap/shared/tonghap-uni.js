@@ -32,7 +32,7 @@
         out += '<path d="' + arc + '" fill="none" stroke="' + (i < k ? '#4A4E62' : '#787D90') + '" stroke-width="9.6" stroke-linecap="round"/><path d="' + arc + '" fill="none" stroke="' + (i < k ? d : '#E4E6EC') + '" stroke-width="6.4" stroke-linecap="round"/>';
       }
     }
-    return '<span class="thu-ring" aria-hidden="true" style="left:' + L + 'px;top:' + T + 'px;width:' + w + 'px;height:' + (h + 7) + 'px;--thu-rd:' + d + '"><svg viewBox="0 0 100 100" preserveAspectRatio="none">' + out + '</svg></span>';
+    return '<span class="thu-ring' + (kind === 'still' ? ' thu-ring-st' : '') + '" aria-hidden="true" style="left:' + L + 'px;top:' + T + 'px;width:' + w + 'px;height:' + (h + 7) + 'px;--thu-rd:' + d + '"><svg viewBox="0 0 100 100" preserveAspectRatio="none">' + out + '</svg></span>';
   }
   /* v1.112: 문제 화면이 아래로 내려간 채 시작되던 문제 (Nam).
      원인: 문제 화면 아래 여백이 고정된 아래 막대(남은 시간·확인 단추)보다 훨씬 커서(240px) 화면에 다 들어가는 문제도 위아래로 밀렸고,

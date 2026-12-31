@@ -291,6 +291,7 @@ function mapView(){
       nodes += '<span style="position:absolute;left:' + (p.x - 46) + 'px;width:92px;text-align:center;top:' + (p.y + 41) + 'px"><span style="font-size:12px;font-weight:700;color:#4B3BC9;background:#EEEBFF;border-radius:99px;padding:3px 9px;white-space:nowrap">' + E(spLabel(s.sp)) + '</span></span>';
     } else if(done){
       var tno = tierOf(s.id), rMax = [1, 2, 3].filter(function(r){ return roundCount(s, r) > 0; }).length || 1, TC = tno >= 3 ? ['#FFC531', '#E0A100'] : tno === 2 ? ['#C3CAD6', '#959DAE'] : ['#E59A5C', '#B96F33']; TC = thuDoneCol(s.topic) || TC; /* v1.101 */
+      if(tno < rMax && window.TONGHAP_UNI && TONGHAP_UNI.ring) nodes += TONGHAP_UNI.ring(s.topic, rMax, tno, Lx, Tp, 72, 66, 'still'); /* v1.143 (Nam): 회차를 풀 때마다 테두리가 한 칸씩 참 */
       nodes += '<a class="sk-node-coin" data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + s.order + '단계 ' + lbl + ' 완료 · ' + tno + '/' + rMax + '회차" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:66px;border-radius:50%;background:' + TC[0] + ';box-shadow:0 7px 0 ' + TC[1] + ';display:flex;align-items:center;justify-content:center;cursor:pointer">' + IC(49) + '</a>';
     } else if(now || open){
       var _NC = thuDoneCol(s.topic) || ['#6B5BEF', '#4F3FD0']; /* v1.110: 지금·열린 단추도 과목 색 */

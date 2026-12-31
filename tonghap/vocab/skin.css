@@ -1399,7 +1399,7 @@ html[data-theme="dark"] #sk .tk-pill,html[data-theme="dark"] #sk .tk-pill .tk-nu
 html[data-theme="dark"] .tk-frac{color:#FFC68A!important}
 html[data-theme="dark"] .tk-card{background:#1B1D2A;color:#ECEDF6}html[data-theme="dark"] .tk-card p{color:#D5D7E6}html[data-theme="dark"] .tk-card .tk-sub{color:#B4B8CC}
 html[data-theme="dark"] .tk-b:not(.tk-b-pri){background:#2C2F41;color:#ECEDF6;box-shadow:0 4px 0 #0D0E16}
-.tk-way{font-style:normal}@media (max-width:400px){.tk-way{display:none}}
+
 html[data-theme="dark"] .skx-row .skx-full{color:inherit}html[data-theme="dark"] .skx-row .skx-more{background:rgba(0,0,0,.2)}
 html:not([data-theme="dark"]) .skx-kick{color:#5A4AE0}
 @media (max-width:340px){#sk .sk-map-topbar{padding-left:8px!important;padding-right:8px!important;gap:4px!important}#sk .sk-map-topbar>.tk-pill,#sk .sk-map-topbar>span.sk-card{padding:0 5px!important}#sk .sk-map-topbar>.sk-tb-topic{padding:0 6px!important}}

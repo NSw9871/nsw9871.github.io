@@ -28,6 +28,7 @@
     if(o.s !== fsig(u)) return { 7: FREE, 8: FREE, 9: FREE }; /* 손으로 바꾼 값은 모두 쓴 것으로 본다 */
     return u;
   }
+  function storeOk(){ try{ localStorage.getItem(FKEY); return true; }catch(e){ return false; } } /* v1.143 (검수 108~110 P3): 저장소를 읽을 수 없는 기기 */
   function freeWrite(u){ try{ localStorage.setItem(FKEY, JSON.stringify({ u: { 7: u[7] | 0, 8: u[8] | 0, 9: u[9] | 0 }, s: fsig(u) })); return true; }catch(e){ return false; } }
   function gradeOf(id){ return Math.floor((+id || 0) / 1000); }
   function freeLeft(id){ var g = gradeOf(id); if(g < 7 || g > 9) return 0; return Math.max(0, FREE - (freeRead()[g] | 0)); }
@@ -134,7 +135,7 @@
       return;
     }
     if(f < 5){
-      modal('<div class="tk-big">' + svg(64) + '</div><h2>' + E(why || '아직 잠겨 있어요') + '</h2><p>이 학년의 무료 열기 3번은 다 썼어요. 티켓이 있으면 바로 열 수 있어요. 지금 ' + E(plain(f)) + '이 있어요.</p><p class="tk-sub">' + HOW + '</p><button type="button" class="tk-b tk-b-pri" data-tk="no">알겠어요</button>');
+      modal('<div class="tk-big">' + svg(64) + '</div><h2>' + E(why || '아직 잠겨 있어요') + '</h2><p>' + (storeOk() ? '이 학년의 무료 열기 3번은 다 썼어요.' : '이 기기에서는 기록을 저장할 수 없어서 무료 열기를 쓸 수 없어요.') + ' 티켓이 있으면 바로 열 수 있어요. 지금 ' + E(plain(f)) + '이 있어요.</p><p class="tk-sub">' + HOW + '</p><button type="button" class="tk-b tk-b-pri" data-tk="no">알겠어요</button>');
       return;
     }
     modal('<div class="tk-big">' + svg(64) + '</div><h2>티켓 1장으로 열까요?</h2><p><b>' + E(name) + '</b> 칸이 열려요. 다음 칸은 이 칸을 통과하면 열려요.</p><p class="tk-sub">지금 ' + E(plain(f)) + ' → 쓰고 나면 ' + E(plain(f - 5)) + '</p><div class="tk-row"><button type="button" class="tk-b" data-tk="no">그만두기</button><button type="button" class="tk-b tk-b-pri" data-tk="yes" data-id="' + E(id) + '">티켓으로 열기</button></div>');
