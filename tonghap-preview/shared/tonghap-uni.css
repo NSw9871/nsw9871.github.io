@@ -141,3 +141,8 @@ html[data-theme="dark"] .thu-ring path[stroke="#4A4E62"]{stroke:#C9CCDA}
 html[data-theme="dark"] #sk .sk-mg-lockmsg{color:#B4B8CC!important}
 /* v1.118: 어두운 화면에서 이미 연 푸른 상자의 테두리가 바탕에 묻히지 않게 (대비 3:1 이상) */
 html[data-theme="dark"] svg.thu-chest [stroke="#2F5577"]{stroke:#A9C6E3}
+/* v1.143 (Nam 12-31): 맨 위 과목 단추가 남는 자리를 다 차지해 여백이 넓던 것 — 모든 과목에서 가장 긴 이름(9학년 어휘)에 맞춘 같은 폭으로 */
+.thu-top button{flex:0 1 160px;min-width:0}
+.thu-top .thu-xp{margin-left:auto}
+#sk .sk-map-topbar>.sk-tb-topic.sk-card,#sk .sk-map-topbar>.sk-map-topic{flex:0 1 160px!important;min-width:0!important}
+#sk .sk-map-topbar>.sk-tb-topic.sk-card+*,#sk .sk-map-topbar>.sk-map-topic+*{margin-left:auto!important}
