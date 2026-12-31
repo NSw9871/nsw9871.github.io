@@ -162,7 +162,7 @@
           '<span class="lk-qrt"><b>' + esc(name) + '</b><span class="lk-qrp"><span class="lk-qrb"><i style="width:' + Math.round(cur * 100 / tot) + '%;background:' + Q_COL[i] + '"></i></span><span>' + cur + '/' + tot + '</span></span></span>' +
           '<span class="lk-qrx' + (ok ? ' ok' : '') + '">XP ×' + KQ_RATES[i] + '</span></div>';
       }).join('') + '</div>' +
-      '<p class="lk-qnote">' + (s.pending ? '3배 선물이 예약됐어요. 다음 학습일에 앱을 다시 열면 시작돼요. ' : '') + '보상은 받은 뒤 10분 동안 정답·회차 완료 XP에 붙어요. 나의 XP ' + (xp() + s.extra) + ' (퀘스트 보너스 ' + s.extra + ')</p>' +
+      '<p class="lk-qnote">' + (s.pending ? '3배 선물이 예약됐어요. 다음 학습일에 앱을 다시 열면 시작돼요. ' : '') + '과목은 문법과 어휘 두 가지예요(한자는 세지 않아요). 보상은 받은 뒤 10분 동안 정답·회차 완료 XP에 붙어요. 나의 XP ' + (xp() + s.extra) + ' (퀘스트 보너스 ' + s.extra + ')</p>' +
       '<button type="button" class="btn primary lk-qgo" data-act="winter-quest-close">퀘스트 하러 가기</button>' +
       '</div>';
     return '<div class="kq-page"><section class="kq-panel" data-kq-day="' + kqDay(now) + '" aria-labelledby="kq-heading">' + h + '</section></div>';
