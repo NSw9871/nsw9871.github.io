@@ -168,6 +168,9 @@ function mapView(){
   [1, 2, 3, 4].forEach(function(Lv){ var ls0 = pathOf(Lv, c); if(ls0.length){ lvLists.push({ lv: Lv, list: ls0 }); list = list.concat(ls0); } });
   var cur = null;
   try{ for(var ci0 = 0; ci0 < list.length; ci0++){ var cm = list[ci0]; if(cm.status === 'ready' && levelUnlocked(cm.level) && isStageOpen(cm) && !isDone(cm.id)){ cur = cm; break; } } }catch(e){}
+  /* v1.145 (Nam): 움직이는 테두리는 마지막으로 고른 단추에 붙는다. 고른 단추에 남은 회차가 없으면 지금 단계로 돌아간다 */
+  var _hot = cur ? String(cur.id) : '';
+  try{ var _pk = SK.ringPick != null ? SK.ringPick : localStorage.getItem('th.ringPick.g'); if(_pk){ var _pm = list.filter(function(st){ return String(st.id) === String(_pk); })[0]; if(_pm && _pm.status === 'ready' && (isDone(_pm.id) ? (!_pm.sp && tierOf(_pm.id) < ([1, 2, 3].filter(function(r){ return roundCount(_pm, r) > 0; }).length || 1)) : (levelUnlocked(_pm.level) && isStageOpen(_pm)))) _hot = String(_pm.id); } }catch(e){}
   var reg = list.filter(function(s){ return s.status === 'ready'; }), dn = reg.filter(function(s){ return isDone(s.id); }).length;
   var need = 0, lockNext = 0;
   try{ for(var Ln = 2; Ln <= 4; Ln++){ if(!levelUnlocked(Ln)){ lockNext = Ln; break; } } if(lockNext){ var core = levelStages(lockNext - 1).filter(function(s){ return CORE3[s.topic]; }); need = Math.max(0, Math.ceil(core.length * 0.8) - levelCoreDone(lockNext - 1)); } }catch(e){}
@@ -284,21 +287,21 @@ function mapView(){
       var spB = open ? [_spC[0], _spC[1], '#FFFFFF'] : ['#E4E5EE', '#CFD1DD', '#9EA2B3'];
       if(now && open){
         var _spN = [1, 2, 3].filter(function(r){ return roundCount(s, r) > 0; }).length || 1;
-        if(window.TONGHAP_UNI && TONGHAP_UNI.ring) nodes += TONGHAP_UNI.ring(s.topic, _spN, Math.min(_spN, tierOf(s.id)), p.x - 36, p.y - 33, 72, 66, 'v');
+        if(window.TONGHAP_UNI && TONGHAP_UNI.ring) nodes += TONGHAP_UNI.ring(s.topic, _spN, Math.min(_spN, tierOf(s.id)), p.x - 36, p.y - 33, 72, 66, String(s.id) === _hot ? 'v' : 'still');
         nodes += (window.KGMapFx ? KGMapFx.lightningHTML(p.x, p.y) : '');
       }
       nodes += '<a class="sk-node-coin"' + (now && open ? ' data-sk="pop-toggle" data-pop-btn="' + s.id + '" aria-expanded="' + (SK.popClosedId === s.id ? 'false' : 'true') + '"' : ' data-act="open-stage"') + ' data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + lbl + (now && open ? ' 설명 열기 또는 닫기' : '') + '" style="position:absolute;left:' + (p.x - 36) + 'px;top:' + (p.y - 33) + 'px;width:72px;height:66px;border-radius:50%;background:' + spB[0] + ';box-shadow:0 7px 0 ' + spB[1] + ';display:flex;align-items:center;justify-content:center;color:' + spB[2] + ';cursor:pointer' + (now && open ? ';z-index:3' : '') + '">' + spIc(s.sp) + '</a>';
       nodes += '<span style="position:absolute;left:' + (p.x - 46) + 'px;width:92px;text-align:center;top:' + (p.y + 41) + 'px"><span style="font-size:12px;font-weight:700;color:#4B3BC9;background:#EEEBFF;border-radius:99px;padding:3px 9px;white-space:nowrap">' + E(spLabel(s.sp)) + '</span></span>';
     } else if(done){
       var tno = tierOf(s.id), rMax = [1, 2, 3].filter(function(r){ return roundCount(s, r) > 0; }).length || 1, TC = tno >= 3 ? ['#FFC531', '#E0A100'] : tno === 2 ? ['#C3CAD6', '#959DAE'] : ['#E59A5C', '#B96F33']; TC = thuDoneCol(s.topic) || TC; /* v1.101 */
-      if(tno < rMax && window.TONGHAP_UNI && TONGHAP_UNI.ring) nodes += TONGHAP_UNI.ring(s.topic, rMax, tno, Lx, Tp, 72, 66, 'still'); /* v1.143 (Nam): 회차를 풀 때마다 테두리가 한 칸씩 참 */
+      if(tno < rMax && window.TONGHAP_UNI && TONGHAP_UNI.ring) nodes += TONGHAP_UNI.ring(s.topic, rMax, tno, Lx, Tp, 72, 66, String(s.id) === _hot ? 'v' : 'still'); /* v1.143 (Nam): 회차를 풀 때마다 테두리가 한 칸씩 참 */
       nodes += '<a class="sk-node-coin" data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + s.order + '단계 ' + lbl + ' 완료 · ' + tno + '/' + rMax + '회차" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:66px;border-radius:50%;background:' + TC[0] + ';box-shadow:0 7px 0 ' + TC[1] + ';display:flex;align-items:center;justify-content:center;cursor:pointer">' + IC(49) + '</a>';
     } else if(now || open){
       var _NC = thuDoneCol(s.topic) || ['#6B5BEF', '#4F3FD0']; /* v1.110: 지금·열린 단추도 과목 색 */
-      if(now){
+      if(now || String(s.id) === _hot){
         var _rN = [1, 2, 3].filter(function(r){ return roundCount(s, r) > 0; }).length || 1;
         var _rDone = Math.min(_rN, tierOf(s.id));
-        if(window.KGMapFx){ nodes += (window.TONGHAP_UNI && TONGHAP_UNI.ring ? TONGHAP_UNI.ring(s.topic, _rN, _rDone, Lx, Tp, 72, 66, 'v') : KGMapFx.ringHTML(_rN, _rDone, p.x, p.y)) + KGMapFx.lightningHTML(p.x, p.y); } /* v1.101: 모든 길 같은 테두리 */
+        if(window.KGMapFx){ nodes += (window.TONGHAP_UNI && TONGHAP_UNI.ring ? TONGHAP_UNI.ring(s.topic, _rN, _rDone, Lx, Tp, 72, 66, String(s.id) === _hot ? 'v' : 'still') : KGMapFx.ringHTML(_rN, _rDone, p.x, p.y)) + (now ? KGMapFx.lightningHTML(p.x, p.y) : ''); } /* v1.101: 모든 길 같은 테두리 */
         else { nodes += '<span style="position:absolute;left:' + (p.x - 48) + 'px;top:' + (p.y - 43) + 'px;width:96px;height:92px;border-radius:50%;background:rgba(107,91,239,.14);animation:sk-halo 2.4s infinite"></span>'; }
       }
       nodes += '<a class="sk-node-coin" ' + (now ? ('data-sk="pop-toggle" data-pop-btn="' + s.id + '" aria-expanded="' + (SK.popClosedId === s.id ? 'false' : 'true') + '"') : ('data-act="open-stage"')) + ' data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + s.order + '단계 ' + lbl + (now ? ' 설명 열기 또는 닫기' : '') + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:66px;border-radius:50%;background:' + _NC[0] + ';box-shadow:0 7px 0 ' + _NC[1] + ';color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3">' + IC(50) + '</a>';
@@ -2116,3 +2119,5 @@ window.KGSkin = { goTab: goTab, topicGo: topicGo, tabsHTML: tabs, meImg: functio
   window.addEventListener('resize', myposSoon);
   window.KGSkinFx = { stackLeave: stackLeave, burst: burst, mypos: myposUpdate };
 })();
+/* v1.145 (Nam): 길에서 누른 단추를 기억해 그 단추에 움직이는 테두리를 둔다 */
+(function(){ document.addEventListener('click', function(e){ var t = e.target; if(!t || !t.closest) return; var b = t.closest('#skMap [data-act="open-stage"][data-id], #skMap [data-sk="pop-toggle"][data-id]'); if(!b) return; var id = b.getAttribute('data-id'); try{ if(window.KGSkin && KGSkin.SK) KGSkin.SK.ringPick = id; localStorage.setItem('th.ringPick.g', id); }catch(e2){} }, true); })();

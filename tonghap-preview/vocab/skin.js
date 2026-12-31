@@ -323,6 +323,9 @@ function mapView(){
   var cur = null;
   try{ for(var ci0 = 0; ci0 < list.length; ci0++){ var cm = list[ci0]; if(cm.status === 'ready' && (tkChain[cm.id] || (levelUnlocked(cm.level) && !chestLockIds[cm.id])) && isStageOpen(cm) && !isDone(cm.id)){ cur = cm; break; } } }catch(e){}
   SK.roundNow = cur ? cur.id : '';
+  /* v1.145 (Nam): 움직이는 테두리는 마지막으로 고른 단추에 붙는다. 고른 단추에 남은 회차가 없으면 지금 단계로 돌아간다 */
+  var _hot = cur ? String(cur.id) : '';
+  try{ var _pk = SK.ringPick != null ? SK.ringPick : localStorage.getItem('th.ringPick.v'); if(_pk){ var _pm = list.filter(function(st){ return String(st.id) === String(_pk); })[0]; if(_pm && _pm.status === 'ready' && (isDone(_pm.id) ? (!_pm.sp && tierOf(_pm.id) < roundsOfStage(_pm).length) : (isStageOpen(_pm) && (tkChain[_pm.id] || (levelUnlocked(_pm.level) && !chestLockIds[_pm.id]))))) _hot = String(_pm.id); } }catch(e){}
   var reg = list.filter(function(s){ return s.status === 'ready'; }), dn = reg.filter(function(s){ return isDone(s.id); }).length;
   var need = 0, lockNext = 0;
   try{ for(var Ln = 2; Ln <= 4; Ln++){ if(!levelUnlocked(Ln)){ lockNext = Ln; break; } } if(lockNext){ var core = levelStages(lockNext - 1).filter(function(s){ return CORE3[s.topic]; }); need = Math.max(0, Math.ceil(core.length * 0.8) - levelCoreDone(lockNext - 1)); } }catch(e){}
@@ -411,22 +414,22 @@ function mapView(){
       var spB = open ? [_spC[0], _spC[1], '#FFFFFF'] : ['#E4E5EE', '#CFD1DD', '#9EA2B3'];
       if(now && open){
         var _spN = roundsOfStage(s).length || 1;
-        if(window.TONGHAP_UNI && TONGHAP_UNI.ring) nodes += TONGHAP_UNI.ring('g' + Math.floor((+s.id || 0) / 1000), _spN, Math.min(_spN, tierOf(s.id)), p.x - 36, p.y - 33, 72, 66, 'v');
+        if(window.TONGHAP_UNI && TONGHAP_UNI.ring) nodes += TONGHAP_UNI.ring('g' + Math.floor((+s.id || 0) / 1000), _spN, Math.min(_spN, tierOf(s.id)), p.x - 36, p.y - 33, 72, 66, String(s.id) === _hot ? 'v' : 'still');
         nodes += '<span class="sk-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningBoltSVG() + '</span>';
       }
       nodes += '<a class="sk-node-coin' + (now && open ? ' sk-now-btn' : '') + '" ' + ((!open && !soon && window.KGTicket && KGTicket.isCourseStage(s.id)) ? ('data-sk="tk-use" data-id="' + s.id + '" data-name="' + E(stTitle(s)) + '" data-why="앞 칸을 통과하면 열려요"') : ('data-act="open-stage" data-id="' + s.id + '"')) + ' role="button" tabindex="0" aria-label="' + lbl + '" style="position:absolute;left:' + (p.x - 36) + 'px;top:' + (p.y - 33) + 'px;width:72px;height:66px;border-radius:50%;background:' + spB[0] + ';box-shadow:0 7px 0 ' + spB[1] + ';display:flex;align-items:center;justify-content:center;color:' + spB[2] + ';cursor:pointer' + (now && open ? ';z-index:3' : '') + '">' + spIc(s.sp) + '</a>';
       nodes += '<span style="position:absolute;left:' + (p.x - 46) + 'px;width:92px;text-align:center;top:' + (p.y + 41) + 'px"><span style="font-size:12px;font-weight:700;color:#4B3BC9;background:#EEEBFF;border-radius:99px;padding:3px 9px;white-space:nowrap">' + E(spLabel(s.sp)) + ' 스페셜</span></span>';
     } else if(done){
       var tno = tierOf(s.id), rMax = roundsOfStage(s).length, TC = tno >= 3 ? ['#FFC531', '#E0A100'] : tno === 2 ? ['#C3CAD6', '#959DAE'] : ['#E59A5C', '#B96F33']; TC = thuDoneCol('g' + Math.floor((+s.id || 0) / 1000)) || TC; /* v1.101 */
-      if(tno < rMax && window.TONGHAP_UNI && TONGHAP_UNI.ring) nodes += TONGHAP_UNI.ring('g' + Math.floor((+s.id || 0) / 1000), rMax, tno, Lx, Tp, 72, 72, 'still'); /* v1.143 (Nam): 회차를 풀 때마다 테두리가 한 칸씩 차고, 다섯 회차를 다 풀어야 사라짐 */
+      if(tno < rMax && window.TONGHAP_UNI && TONGHAP_UNI.ring) nodes += TONGHAP_UNI.ring('g' + Math.floor((+s.id || 0) / 1000), rMax, tno, Lx, Tp, 72, 72, String(s.id) === _hot ? 'v' : 'still'); /* v1.143 (Nam): 회차를 풀 때마다 테두리가 한 칸씩 차고, 다섯 회차를 다 풀어야 사라짐 */
       nodes += '<a data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + (s.hoe ? stLabel(s) + ' ' : s.order + '단계 ') + lbl + ' 완료 · ' + tno + '/' + rMax + '회차" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:' + TC[0] + ';box-shadow:0 7px 0 ' + TC[1] + ';display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff">' + (qNo(s) ? qNoHTML(s, TC[1]) : IC(49)) + '</a>';
     } else if(now || open){
       var _NC = thuDoneCol('g' + Math.floor((+s.id || 0) / 1000)) || ['#6B5BEF', '#4F3FD0']; /* v1.110 */
-      if(now){
+      if(now || String(s.id) === _hot){
         var rTotal = [1, 2, 3, 4, 5].filter(function(r){ return roundCount(s, r) > 0; }).length || 1;
         var rDone = Math.min(rTotal, tierOf(s.id));
-        nodes += (window.TONGHAP_UNI && TONGHAP_UNI.ring) ? TONGHAP_UNI.ring('g' + Math.floor((+s.id || 0) / 1000), rTotal, rDone, Lx, Tp, 72, 72, 'v') : '<span class="sk-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(rTotal, rDone, '#62B02A') + '</span>'; /* v1.101: 모든 길 같은 테두리 */
-        nodes += '<span class="sk-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningBoltSVG() + '</span>';
+        nodes += (window.TONGHAP_UNI && TONGHAP_UNI.ring) ? TONGHAP_UNI.ring('g' + Math.floor((+s.id || 0) / 1000), rTotal, rDone, Lx, Tp, 72, 72, String(s.id) === _hot ? 'v' : 'still') : '<span class="sk-ring-wrap" style="left:' + p.x + 'px;top:' + (p.y + 5.6) + 'px">' + splitRingSVG(rTotal, rDone, '#62B02A') + '</span>'; /* v1.101: 모든 길 같은 테두리 */
+        if(now) nodes += '<span class="sk-bolt-wrap" style="left:' + p.x + 'px;top:' + p.y + 'px">' + lightningBoltSVG() + '</span>';
       }
       nodes += '<a' + (now ? ' class="sk-now-btn"' : '') + ' data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" aria-label="' + (s.hoe ? stLabel(s) + ' ' : s.order + '단계 ') + lbl + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:' + _NC[0] + ';box-shadow:0 7px 0 ' + _NC[1] + ';color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer' + (now ? ';z-index:3' : '') + '">' + (qNo(s) ? qNoHTML(s, _NC[1]) : IC(50)) + '</a>';
     } else {
@@ -2930,3 +2933,5 @@ if(__skDrawOrigFX2){
     p.classList.add('is-panda-hop');
   }, true);
 })();
+/* v1.145 (Nam): 길에서 누른 단추를 기억해 그 단추에 움직이는 테두리를 둔다 */
+(function(){ document.addEventListener('click', function(e){ var t = e.target; if(!t || !t.closest) return; var b = t.closest('#skMap [data-act="open-stage"][data-id], #skMap [data-sk="pop-toggle"][data-id]'); if(!b) return; var id = b.getAttribute('data-id'); try{ if(window.KGSkin && KGSkin.SK) KGSkin.SK.ringPick = id; localStorage.setItem('th.ringPick.v', id); }catch(e2){} }, true); })();
