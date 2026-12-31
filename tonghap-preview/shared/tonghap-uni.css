@@ -146,3 +146,11 @@ html[data-theme="dark"] svg.thu-chest [stroke="#2F5577"]{stroke:#A9C6E3}
 .thu-top .thu-xp{margin-left:auto}
 #sk .sk-map-topbar>.sk-tb-topic.sk-card,#sk .sk-map-topbar>.sk-map-topic{flex:0 1 160px!important;min-width:0!important}
 #sk .sk-map-topbar>.sk-tb-topic.sk-card+*,#sk .sk-map-topbar>.sk-map-topic+*{margin-left:auto!important}
+
+/* v1.145 (Nam): 결과 화면의 다시 풀기·다음 회차 풀기·지도로 돌아가기 단추에 저마다 색 */
+#sk .sk-btn.sk-b-gho.sk-res-retry{background:#FFF1E2;color:#B4560C;border-color:#F7C796;box-shadow:0 4px 0 #F2B57A}
+#sk .sk-btn.sk-b-gho.sk-res-round{background:#E4F1FD;color:#1C64A8;border-color:#A9CDF2;box-shadow:0 4px 0 #93BEEB}
+#sk .sk-btn.sk-b-gho.sk-res-map{background:#ECEBFF;color:#4B3BC9;border-color:#CFCAFA;box-shadow:0 4px 0 #BDB6F5}
+html[data-theme="dark"] #sk .sk-btn.sk-b-gho.sk-res-retry{background:rgba(240,138,36,.18);color:#FFC08A;border-color:rgba(240,138,36,.55);box-shadow:0 4px 0 rgba(240,138,36,.35)}
+html[data-theme="dark"] #sk .sk-btn.sk-b-gho.sk-res-round{background:rgba(59,140,222,.2);color:#9CCBFA;border-color:rgba(59,140,222,.55);box-shadow:0 4px 0 rgba(59,140,222,.35)}
+html[data-theme="dark"] #sk .sk-btn.sk-b-gho.sk-res-map{background:rgba(107,91,239,.22);color:#C9C2FF;border-color:rgba(107,91,239,.6);box-shadow:0 4px 0 rgba(107,91,239,.4)}

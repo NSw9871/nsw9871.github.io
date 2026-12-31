@@ -325,6 +325,9 @@ function mapView(){
   SK.roundNow = cur ? cur.id : '';
   /* v1.145 (Nam): 움직이는 테두리는 마지막으로 고른 단추에 붙는다. 고른 단추에 남은 회차가 없으면 지금 단계로 돌아간다 */
   var _hot = cur ? String(cur.id) : '';
+  /* v1.145 (Nam): 칸을 누르면 먼저 시작 단추가 있는 말풍선이 그 칸 아래에 열린다 */
+  SK.popOk = {};
+  var _pp = ''; try{ if(SK.popPick){ var _ppm = list.filter(function(st){ return String(st.id) === String(SK.popPick); })[0]; if(_ppm && _ppm.status === 'ready' && (isDone(_ppm.id) || isStageOpen(_ppm))) _pp = String(_ppm.id); } }catch(e){}
   try{ var _pk = SK.ringPick != null ? SK.ringPick : localStorage.getItem('th.ringPick.v'); if(_pk){ var _pm = list.filter(function(st){ return String(st.id) === String(_pk); })[0]; if(_pm && _pm.status === 'ready' && (isDone(_pm.id) ? (!_pm.sp && tierOf(_pm.id) < roundsOfStage(_pm).length) : (isStageOpen(_pm) && (tkChain[_pm.id] || (levelUnlocked(_pm.level) && !chestLockIds[_pm.id]))))) _hot = String(_pm.id); } }catch(e){}
   var reg = list.filter(function(s){ return s.status === 'ready'; }), dn = reg.filter(function(s){ return isDone(s.id); }).length;
   var need = 0, lockNext = 0;
@@ -402,6 +405,7 @@ function mapView(){
     }
     var s = p.s, done = isDone(s.id), now = cur && s.id === cur.id, soon = s.status === 'soon', tkOpen = !!tkChain[s.id], lvLock = !tkOpen && !levelUnlocked(s.level), chLock = !tkOpen && !!chestLockIds[s.id], open = !soon && isStageOpen(s) && !lvLock && !chLock;
     var Lx = p.x - 36, Tp = p.y - 36, lbl = E(stTitle(s));
+    if(done || open) SK.popOk[String(s.id)] = 1;
     if(s.sp && done){
       /* 2차 베타처럼 끝낸 스페셜도 일반 단계와 같은 회차 색(구리·은·금)과 체크로 표시 */
       var tS = tierOf(s.id), rS = roundsOfStage(s).length, TS = tS >= 3 ? ['#FFC531', '#E0A100'] : tS === 2 ? ['#C3CAD6', '#959DAE'] : ['#E59A5C', '#B96F33']; TS = thuDoneCol('g' + Math.floor((+s.id || 0) / 1000)) || TS; /* v1.101 */
@@ -443,8 +447,10 @@ function mapView(){
       var myAv = ''; try{ if(window.V2Avatar && V2Avatar.hasSaved()) myAv = V2Avatar.thumbHTML(78, 'glad', null, 98); }catch(e){}
       if(myAv) nodes += '<span class="sk-mapme" style="left:' + fx + 'px;top:' + (p.y - 30) + 'px">' + myAv + '</span>';
       else nodes += '<img src="' + P(meWho(), 'talk', 'full') + '" alt="" style="position:absolute;left:' + fx + 'px;top:' + (p.y - 30) + 'px;z-index:6;width:86px;height:102px;object-fit:cover;object-position:50% 0;border-radius:0;box-shadow:none;background:transparent">';
+    }
+    if(_pp ? String(s.id) === _pp : now){
       var round = Math.min(roundsOfStage(s).length, tierOf(s.id) + 1), best = bestOf(s.id);
-      var _popClosed = SK.popClosedId === String(s.id);
+      var _popClosed = !_pp && SK.popClosedId === String(s.id);
       nodes += '<div class="sk-map-pop-pos" data-pop-wrap="' + E(s.id) + '" style="position:absolute;left:24px;right:24px;top:' + (p.y + (s.sp ? 70 : 72)) + 'px;z-index:40;display:' + (_popClosed ? 'none' : 'block') + '"><div class="sk-card sk-map-pop ' + (_popClosed ? 'is-closed' : 'is-open') + '" data-pop-id="' + E(s.id) + '" style="position:relative;padding:16px 16px 16px 18px;border:2px solid #DCD6FF;display:flex;flex-direction:column;align-items:stretch;gap:12px"><span style="position:absolute;left:' + Math.max(20, Math.min(MW - 84, p.x - 34)) + 'px;top:-11px;width:20px;height:20px;background:#fff;border-left:2px solid #DCD6FF;border-top:2px solid #DCD6FF;transform:rotate(45deg)"></span><div style="flex:1;min-width:0"><span class="sk-tag" style="height:24px;font-size:12px">' + E(s.sp ? spLabel(s.sp) + ' 스페셜' : s.hoe ? '교재 ' + stLabel(s) : s.order + '단계') + '</span><p style="font-size:17px;font-weight:900;margin-top:6px">' + lbl + '</p><p class="sk-sub" style="margin-top:2px">' + round + '회차 · ' + roundCount(s, round) + '문항 · ' + (best ? '최고 ' + best + '점' : '최고 점수 없음') + '</p></div><a data-act="open-stage" data-id="' + s.id + '" role="button" tabindex="0" class="sk-btn sk-b-pri sk-pop-start">시작</a></div></div>';
     }
   });
@@ -1135,11 +1141,11 @@ function resultView(){
   if(wrongN) h += '<button type="button" data-sk="review-wrong" class="sk-btn sk-b-grn">틀린 ' + wrongN + '문항 바로 복습</button>';
   if(run.reason === 'done' && run.passed && nxOpen) h += '<button type="button" data-act="next-stage" data-id="' + nx.id + '" class="sk-btn sk-b-pri">다음 단계로 · ' + E(String(nx.title).length > 14 ? String(nx.title).slice(0, 13) + '…' : nx.title) + '</button>';
   else if(run.reason === 'done' && run.passed) h += '<button type="button" data-act="go-map-keep" class="sk-btn sk-b-pri">지도로 돌아가기</button>';
-  else h += '<button type="button" data-act="retry-round" class="sk-btn ' + (wrongN ? 'sk-b-gho' : 'sk-b-pri') + '">' + (rev ? '회차 전체 다시 풀기' : run.redo ? '다시 풀기' : '다시 풀기 · 80점이면 통과') + '</button>';
+  else h += '<button type="button" data-act="retry-round" class="sk-btn ' + (wrongN ? 'sk-b-gho sk-res-retry' : 'sk-b-pri') + '">' + (rev ? '회차 전체 다시 풀기' : run.redo ? '다시 풀기' : '다시 풀기 · 80점이면 통과') + '</button>';
   var others = roundsOfStage(m).filter(function(r){ return r !== run.round && isRoundOpen(m, r); }), canNext = others.length > 0;
-  h += '<div style="display:flex;gap:10px">' + (run.reason === 'done' && run.passed ? '<button type="button" data-act="retry-round" class="sk-btn sk-b-gho" style="flex:1;font-size:15px">' + IC(19) + '다시 풀기</button>' : '<button type="button" data-act="go-map-keep" class="sk-btn sk-b-gho" style="flex:1;font-size:15px">지도로</button>') +
-    (canNext ? others.map(function(nr){ return '<button type="button" data-act="start-round" data-id="' + m.id + '" data-round="' + nr + '" class="sk-btn sk-b-gho" style="flex:1;font-size:15px">' + nr + '회차' + (others.length > 1 ? '' : ' 풀기') + '</button>'; }).join('') : (run.reason === 'done' && run.passed ? '<button type="button" data-act="go-map-keep" class="sk-btn sk-b-gho" style="flex:1;font-size:15px">지도로</button>' : '')) + '</div>';
-  if(h.indexOf('data-act="go-map-keep"') < 0) h += '<button type="button" data-act="go-map-keep" class="sk-btn sk-b-gho" style="font-size:15px">지도로 돌아가기</button>'; /* 14회차 [1]: 버튼 줄 안이 아닌 바깥 세로 묶음 안에 */ /* Nam 12-25: 결과에서 늘 지도로 갈 수 있게 */
+  h += '<div style="display:flex;gap:10px">' + (run.reason === 'done' && run.passed ? '<button type="button" data-act="retry-round" class="sk-btn sk-b-gho sk-res-retry" style="flex:1;font-size:15px">' + IC(19) + '다시 풀기</button>' : '<button type="button" data-act="go-map-keep" class="sk-btn sk-b-gho sk-res-map" style="flex:1;font-size:15px">지도로</button>') +
+    (canNext ? others.map(function(nr){ return '<button type="button" data-act="start-round" data-id="' + m.id + '" data-round="' + nr + '" class="sk-btn sk-b-gho sk-res-round" style="flex:1;font-size:15px">' + nr + '회차' + (others.length > 1 ? '' : ' 풀기') + '</button>'; }).join('') : (run.reason === 'done' && run.passed ? '<button type="button" data-act="go-map-keep" class="sk-btn sk-b-gho sk-res-map" style="flex:1;font-size:15px">지도로</button>' : '')) + '</div>';
+  if(h.indexOf('data-act="go-map-keep"') < 0) h += '<button type="button" data-act="go-map-keep" class="sk-btn sk-b-gho sk-res-map" style="font-size:15px">지도로 돌아가기</button>'; /* 14회차 [1]: 버튼 줄 안이 아닌 바깥 세로 묶음 안에 */ /* Nam 12-25: 결과에서 늘 지도로 갈 수 있게 */
   h += '</div></div>';
   return h;
 }
@@ -2200,8 +2206,8 @@ window.KGSkin = { goTab: goTab, topicGo: topicGo, tabsHTML: tabs, meImg: functio
       var full = it ? keyLine(it, true) : '';
       var sm = compactSummary(full);
       var _sh = sm.long && !/…$/.test(sm.short) ? sm.short.replace(/[.\s]+$/, '') + '…' : sm.short;
-      var inner = sm.long /* v1.136 (Nam 12-31): 긴 풀이는 '…' 뒤 (확인)을 눌러 펼침, 펼친 글은 같은 글꼴 */
-        ? '<span class="skx-short">' + esc2(_sh) + ' <span class="skx-more">(확인)</span></span><span class="skx-full">' + esc2(full) + '</span>'
+      var inner = sm.long /* v1.136 (Nam 12-31): 긴 풀이는 '…' 뒤 확인을 눌러 펼침 (v1.145 Nam: 괄호 뺌), 펼친 글은 같은 글꼴 */
+        ? '<span class="skx-short">' + esc2(_sh) + ' <span class="skx-more">확인</span></span><span class="skx-full">' + esc2(full) + '</span>'
         : esc2(full);
       rows.push('<li class="skx-row ' + (hit ? 'ok' : 'no') + '"' + (sm.long ? ' data-skx-toggle="1" role="button" tabindex="0" aria-expanded="false"' : '') + ' style="animation-delay:' + (0.06 + j * 0.04).toFixed(2) + 's"><span class="skx-mk" aria-hidden="true">' + (hit ? '✓' : '✕') + '</span><span class="skx-tx">' + inner + '</span><span class="skx-sr">' + (hit ? ' 맞힘' : ' 틀림') + '</span></li>');
     }
@@ -2933,5 +2939,12 @@ if(__skDrawOrigFX2){
     p.classList.add('is-panda-hop');
   }, true);
 })();
-/* v1.145 (Nam): 길에서 누른 단추를 기억해 그 단추에 움직이는 테두리를 둔다 */
-(function(){ document.addEventListener('click', function(e){ var t = e.target; if(!t || !t.closest) return; var b = t.closest('#skMap [data-act="open-stage"][data-id], #skMap [data-sk="pop-toggle"][data-id]'); if(!b) return; var id = b.getAttribute('data-id'); try{ if(window.KGSkin && KGSkin.SK) KGSkin.SK.ringPick = id; localStorage.setItem('th.ringPick.v', id); }catch(e2){} }, true); })();
+/* v1.145 (Nam): 길에서 누른 단추를 기억해 그 단추에 움직이는 테두리를 둔다. 칸을 누르면 바로 회차 안내로 가지 않고 시작 단추가 있는 말풍선을 먼저 연다 */
+(function(){ window.addEventListener('click', function(e){ var t = e.target; if(!t || !t.closest) return; var b = t.closest('#skMap [data-act="open-stage"][data-id], #skMap [data-sk="pop-toggle"][data-id]'); if(!b) return; var S = window.KGSkin && KGSkin.SK; if(!S) return; var id = String(b.getAttribute('data-id'));
+  try{ S.ringPick = id; localStorage.setItem('th.ringPick.v', id); }catch(e2){}
+  if(b.closest('.sk-map-pop')){ S.popPick = null; return; }
+  var isNow = b.classList.contains('sk-now-btn') || b.getAttribute('data-sk') === 'pop-toggle';
+  if(isNow){ if(S.popPick){ S.popPick = null; S.popClosedId = null; e.preventDefault(); e.stopImmediatePropagation(); try{ KGSkin.draw(); }catch(e3){} } return; }
+  if(!S.popOk || !S.popOk[id]) return;
+  e.preventDefault(); e.stopImmediatePropagation(); S.popPick = S.popPick === id ? null : id; S.popClosedId = null; try{ KGSkin.draw(); }catch(e4){}
+}, true); })();
