@@ -22,7 +22,7 @@
 .kgs-stage b{font-size:15.5px;color:#1A1D2B}
 .kgs-big{flex:none;width:120px;height:120px;border-radius:22px;background:#fff;overflow:hidden}
 .kgs-scroll{flex:1;overflow-y:auto;padding:0 16px 20px;-webkit-overflow-scrolling:touch}
-.kgs-chips{display:flex;gap:8px;padding:14px 0 4px}
+.kgs-chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 4px}
 .kgs-chips button{min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid #DADDE8;background:#fff;color:#4A4E60;font-size:13.5px!important;font-weight:800!important}
 .kgs-chips button[aria-pressed=true]{background:#1A1D2B;border-color:#1A1D2B;color:#fff}
 .kgs-chead{display:flex;align-items:center;gap:10px;padding:12px 0 2px;font-size:13px;font-weight:800;color:#5F6375}
@@ -134,3 +134,6 @@ html .kgav-studio .kgav-footer .kgav-apply:disabled{background:#DFE2EB!important
 #sk .sk-diachip::before{content:"";position:absolute;inset:-4px 0}
 /* 복습 안내 */
 #sk .sk-revnote{margin:8px 20px 0;padding:8px 12px;border-radius:12px;background:#EEEDFF;color:#38347E;font-size:13px;font-weight:700;line-height:1.45;text-align:center}
+
+/* v1.146: 색을 고르는 카드(머리·옷·털·목도리)는 사기 전에도 색이 보이게 */
+.kgs-card.clr.lock .kgs-pic,.kgav-card.clr.lock .kgav-thumb{filter:none;opacity:.88}
