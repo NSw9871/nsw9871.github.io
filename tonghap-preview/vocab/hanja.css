@@ -918,3 +918,5 @@ html:not([data-theme="dark"]) .kgh-cta:disabled{color:#4A4E62}
 .kgh-lvs-prog{background:rgba(20,12,70,.28)}
 .kgh-mapwrap .kgh-node.is-now{color:#16324A!important}
 html[data-theme="dark"] .kgh-rs-ic{background:#34374A!important}
+.kgh-wordex { font-size: 14px; color: #4A4F66; line-height: 1.45; margin-top: 8px; word-break: keep-all; } /* v1.139 예시 낱말 */
+html[data-theme="dark"] .kgh-wordex { color: #D6D9E8 !important; }
