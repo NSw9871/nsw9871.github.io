@@ -444,7 +444,7 @@ function mapView(){
       var lkAria = soon ? ' 준비 중' : (chLock ? ' 보물상자 개봉 후 열림' : (lvLock ? ' 수준 잠김' : ' 잠김'));
       nodes += '<a ' + lkAttr + ' role="button" tabindex="0" aria-label="' + (s.hoe ? stLabel(s) + ' ' : s.order + '단계 ') + lbl + lkAria + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:72px;border-radius:50%;background:#E4E5EE;box-shadow:0 7px 0 #CFD1DD;display:flex;align-items:center;justify-content:center;color:#A3A6B6;cursor:pointer">' + (soon ? '<b style="font-size:13px">준비 중</b>' : qNo(s) ? '<span class="sk-qno-wrap">' + qNoHTML(s, '#CFD1DD') + QLOCK + '</span>' : IC(52)) + '</a>';
     }
-    if(now){
+    if(false && now){ /* v1.149 (Nam 01-01): 길 위 캐릭터 그림이 움직이지 않고 미니게임 자리를 가려서 길에서는 캐릭터 그림을 뺀다 */
       var fx = p.x < MW / 2 ? Math.min(p.x + 76, MW - 110) : Math.max(p.x - 162, 20);
       var myAv = ''; try{ if(window.V2Avatar && V2Avatar.hasSaved()) myAv = V2Avatar.thumbHTML(78, 'glad', null, 98); }catch(e){}
       if(myAv) nodes += '<span class="sk-mapme" style="left:' + fx + 'px;top:' + (p.y - 30) + 'px">' + myAv + '</span>';
@@ -802,8 +802,18 @@ function quizView(){
     var _slotW = Math.min(240, Math.max(58, 32 + 18 * Math.max.apply(null, it.cards.map(function(c){ return String(c).length; })))); /* v1.146 (Nam): 빈 칸도 카드 크기에 가깝게 (가장 긴 카드 기준이라 정답을 알려 주지 않음) */
     for(var e = d3.placed.length; e < it.answer.length; e++) tray += '<span class="sk-o-slot" style="display:inline-block;align-self:flex-start;box-sizing:border-box;width:' + _slotW + 'px;max-width:100%;height:48px;border-radius:14px;border:2px dashed #C9C2F7;background:#F8F7FF"></span>';
     var _cDup = !!(it.cond && /의 바른 풀이 순서$/.test(String(it.cond)) && plain(it.q).indexOf(String(it.cond).replace(/의 바른 풀이 순서$/, '').replace(/\(.*$/, '').trim()) >= 0); /* v1.115: 위 문제와 같은 말이면 조건 상자 생략 */
-    if(_cDup) h += bubble(it.q) + card('<p class="sk-lbl" style="display:flex;justify-content:flex-end"><span>' + run.draft.placed.length + ' / ' + it.answer.length + '</span></p><div class="sk-tray" style="display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:8px;margin-top:4px;padding:10px 0 16px;border-bottom:2px solid #ECEDF3;min-height:80px">' + tray + '</div>', 'padding:14px 18px 18px');
-    else h += bubble(it.q) + card((it.cond ? '<p class="sk-lbl" style="display:flex;justify-content:space-between"><span>조건</span><span>' + run.draft.placed.length + ' / ' + it.answer.length + '</span></p><p style="margin-top:6px;font-size:15px;font-weight:700;color:#3B2DB8;background:#F4F2FF;border-radius:12px;padding:10px 12px">' + E(it.cond) + hanjaSubHTML(it.cond, isHanjaReadSpoiler(it)) + '</p>' : '') + '<div class="sk-tray" style="display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:8px;margin-top:' + (it.cond ? 16 : 0) + 'px;padding:14px 0 16px;border-bottom:2px solid #ECEDF3;min-height:80px">' + tray + '</div>', 'padding:18px');
+    /* v1.149 (Nam): 뜻풀이 카드 순서 문제는 "다음 단어의 의미를 알맞게 배열하세요."로 묻고, 그 낱말은 배열 칸 안에 크게 보여 준다 */
+    var _owm = /^[\u2018'](.+?)[\u2019']의 뜻풀이가 되도록 카드를 순서대로 고르세요\.?$/.exec(String(it.q || '').trim());
+    var _owH = '';
+    if(_owm){
+      /* 검수 133 [P2]: 맨 처음 나오는 괄호 덩어리(겹괄호 포함)를 찾아 앞·괄호·뒤로 나누고 괄호만 작게 — 가사(歌詞)², 鹿皮(사슴 녹, 가죽 피(비)), 勘案(헤아릴 감, 생각 안)하다 */
+      var _ow = _owm[1], _owA = _ow, _owB = '', _owC = '', _oi = _ow.indexOf('(');
+      if(_oi > 0){ var _dp = 0, _oj = -1; for(var _k = _oi; _k < _ow.length; _k++){ var _ch = _ow.charAt(_k); if(_ch === '(') _dp++; else if(_ch === ')'){ _dp--; if(_dp === 0){ _oj = _k; break; } } }
+        if(_oj > _oi){ _owA = _ow.slice(0, _oi); _owB = _ow.slice(_oi, _oj + 1); _owC = _ow.slice(_oj + 1); } }
+      _owH = '<p class="sk-oword" style="margin:0 0 10px;font-size:26px;line-height:1.25;font-weight:800;letter-spacing:-0.01em;word-break:keep-all;overflow-wrap:anywhere">' + E(_owA) + (_owB ? '<span style="font-size:16px;font-weight:700;opacity:.75;margin-left:2px">' + E(_owB) + '</span>' : '') + (_owC ? E(_owC) : '') + '</p>'; }
+    var _oq = _owm ? '다음 단어의 의미를 알맞게 배열하세요.' : it.q;
+    if(_cDup) h += bubble(_oq) + card(_owH + '<p class="sk-lbl" style="display:flex;justify-content:flex-end"><span>' + run.draft.placed.length + ' / ' + it.answer.length + '</span></p><div class="sk-tray" style="display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:8px;margin-top:4px;padding:10px 0 16px;border-bottom:2px solid #ECEDF3;min-height:80px">' + tray + '</div>', 'padding:14px 18px 18px');
+    else h += bubble(_oq) + card(_owH + (it.cond ? '<p class="sk-lbl" style="display:flex;justify-content:space-between"><span>조건</span><span>' + run.draft.placed.length + ' / ' + it.answer.length + '</span></p><p style="margin-top:6px;font-size:15px;font-weight:700;color:#3B2DB8;background:#F4F2FF;border-radius:12px;padding:10px 12px">' + E(it.cond) + hanjaSubHTML(it.cond, isHanjaReadSpoiler(it)) + '</p>' : '') + '<div class="sk-tray" style="display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:8px;margin-top:' + (it.cond ? 16 : 0) + 'px;padding:14px 0 16px;border-bottom:2px solid #ECEDF3;min-height:80px">' + tray + '</div>', 'padding:18px');
     if(last && !last.correct) h += card('<p class="sk-lbl">정답</p><p style="font-size:17px;font-weight:700;margin-top:4px">' + E(it.answer.map(function(i){ return it.cards[i]; }).join(' ')) + '</p>', 'padding:14px 18px');
     if(!last){
       h += '<div class="sk-chips" style="display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:10px;padding:22px 18px 0">' + d3.pool.map(function(ci){
@@ -2437,7 +2447,10 @@ window.KGSkin = { goTab: goTab, topicGo: topicGo, tabsHTML: tabs, meImg: functio
   }
   window.KGTimer = {
     sec: function(){ if(TM.k !== key()) return null; if(TM.sec !== null) return TM.sec; return TM.t0 === null ? null : (Date.now() - TM.t0) / 1000; },
-    lim: tmLim
+    lim: tmLim,
+    /* v1.149: 이어 풀기 — 이 문제에서 흐른 시간을 저장했다가 되살린다 */
+    snap: function(){ return TM.k === key() ? { k: TM.k, el: TM.t0 === null ? null : (Date.now() - TM.t0) / 1000, sec: TM.sec } : null; },
+    restore: function(o){ if(!o || o.k !== key()) return; var okN = function(v){ return typeof v === 'number' && isFinite(v) && v >= 0; }; TM = { k: o.k, t0: okN(o.el) ? Date.now() - o.el * 1000 : null, sec: okN(o.sec) ? o.sec : null }; } /* 검수 134 [P2-4]: NaN·무한·음수 막기. 앱이 닫혀 있던 시간은 넣지 않음(저장할 때까지 흐른 시간만) */
   };
   function tmBar(){ var b = document.querySelector('.skx-tmr'); if(!b && document.body){ b = document.createElement('div'); b.className = 'skx-tmr'; b.setAttribute('role', 'timer'); b.innerHTML = '<div class="skx-tmr-t"><span class="a"></span><span class="b"></span></div><div class="skx-tmr-bar"><i></i></div>'; document.body.appendChild(b); } return b; }
   /* 제미나이 29회차 [중간]: 테마가 바뀌어 바탕색이 달라지면 막대 배경을 다시 계산하고, rgba(...)도 안전하게 물들인다 */

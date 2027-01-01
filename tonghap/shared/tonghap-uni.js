@@ -28,8 +28,8 @@
       for (var i = 0; i < n; i++) {
         var a0 = (-90 + i * step + gap / 2) * Math.PI / 180, a1 = (-90 + (i + 1) * step - gap / 2) * Math.PI / 180;
         var arc = 'M ' + (cx + r * Math.cos(a0)).toFixed(2) + ' ' + (cy + r * Math.sin(a0)).toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + ((step - gap) > 180 ? 1 : 0) + ' 1 ' + (cx + r * Math.cos(a1)).toFixed(2) + ' ' + (cy + r * Math.sin(a1)).toFixed(2) ;
-        /* v1.113: 칸마다 짙은 테두리를 둘러 밝은 바탕에서도 끝낸 칸·남은 칸이 뚜렷하게 */
-        out += '<path d="' + arc + '" fill="none" stroke="' + (i < k ? '#4A4E62' : '#787D90') + '" stroke-width="9.6" stroke-linecap="round"/><path d="' + arc + '" fill="none" stroke="' + (i < k ? d : '#E4E6EC') + '" stroke-width="6.4" stroke-linecap="round"/>';
+        /* v1.149 (Nam 01-01): 칸마다 둘렀던 짙은 테두리선을 뺌. 대신 칸을 조금 두껍게 하고 남은 칸 회색을 조금 짙게 해서 밝은 바탕에서도 보이게 */
+        out += '<path d="' + arc + '" fill="none" stroke="' + (i < k ? d : '#CDD0DB') + '" stroke-width="8" stroke-linecap="round"/>';
       }
     }
     return '<span class="thu-ring' + (kind === 'still' ? ' thu-ring-st' : '') + '" aria-hidden="true" style="left:' + L + 'px;top:' + T + 'px;width:' + w + 'px;height:' + (h + 7) + 'px;--thu-rd:' + d + '"><svg viewBox="0 0 100 100" preserveAspectRatio="none">' + out + '</svg></span>';
