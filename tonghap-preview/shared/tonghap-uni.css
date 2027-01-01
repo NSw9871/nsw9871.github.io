@@ -134,7 +134,7 @@ html[data-theme="dark"] #sk .sk-oxbtn[aria-pressed="true"]:not([disabled]){backg
 @keyframes thu-cx-shake{0%,100%{transform:none}20%{transform:translateX(-7px) rotate(-6deg)}40%{transform:translateX(7px) rotate(6deg)}60%{transform:translateX(-5px) rotate(-4deg)}80%{transform:translateX(5px) rotate(4deg)}}
 html[data-theme="dark"] #thu-cx .thu-cx-card{background:#1B1D2A;color:#ECEDF6}html[data-theme="dark"] #thu-cx p{color:#B4B8CC}
 /* 어두운 화면에서 고리 칸의 테두리도 보이게 */
-html[data-theme="dark"] .thu-ring path[stroke="#4A4E62"]{stroke:#C9CCDA}
+html[data-theme="dark"] .thu-ring path[stroke="#CDD0DB"]{stroke:#5A5F74} /* v1.149: 테두리선을 뺀 뒤 어두운 화면의 남은 칸 */
 /* 연 상자와 체크 표시의 진하기·자리를 세 과목 길에서 똑같이 */
 .sk-chest-btn.is-claimed,.sk-chest.is-claimed,.kgh-chest.is-claimed{opacity:1!important;filter:none!important}
 .sk-chest-btn .sk-chest-badge.is-claimed{top:2px;bottom:auto}
