@@ -70,9 +70,9 @@ html[data-theme="dark"] #sk .sk-map-topbar,html[data-sk-theme="dark"] #sk .sk-ma
 /* 1) 기울기: 문법·어휘·한자 모두 같은 기울기 */
 #sk .sk-mapwrap .sk-node-coin{transform:perspective(260px) rotateX(40deg)!important;transform-origin:50% 50%!important}
 #sk .sk-mapwrap .sk-node-coin:active{transform:perspective(260px) rotateX(40deg) translateY(5px) scale(.97)!important}
-/* 2) 지금 단계 단추는 조금 크게 */
-#sk .sk-mapwrap .sk-node-coin[data-sk="pop-toggle"],#skMap a[data-act="open-stage"].sk-now-btn:not(.sk-pop-start):not(.sk-btn),.kgh-mapwrap .kgh-node.is-now{transform:perspective(260px) rotateX(40deg) scale(1.1)!important}
-#sk .sk-mapwrap .sk-node-coin[data-sk="pop-toggle"]:active,#skMap a[data-act="open-stage"].sk-now-btn:not(.sk-pop-start):not(.sk-btn):active,.kgh-mapwrap .kgh-node.is-now:active{transform:perspective(260px) rotateX(40deg) scale(1.04) translateY(5px)!important}
+/* 2) 고른 칸 단추는 조금 크게 (v1.150 Nam: 지금 단계 대신 고른 칸 — 테두리와의 간격이 어느 칸이든 같게) */
+#sk .sk-mapwrap .sk-node-coin.sk-hot-btn,#skMap a[data-act="open-stage"].sk-hot-btn:not(.sk-pop-start):not(.sk-btn),.kgh-mapwrap .kgh-node.is-now{transform:perspective(260px) rotateX(40deg) scale(1.1)!important}
+#sk .sk-mapwrap .sk-node-coin.sk-hot-btn:active,#skMap a[data-act="open-stage"].sk-hot-btn:not(.sk-pop-start):not(.sk-btn):active,.kgh-mapwrap .kgh-node.is-now:active{transform:perspective(260px) rotateX(40deg) scale(1.04) translateY(5px)!important}
 /* 3) 윗면 광택 두 줄 (잠긴 단추 제외) */
 #sk .sk-mapwrap .sk-node-coin:not([aria-label*="잠김"]):not([aria-label*="준비 중"])::before,
 #skMap a[data-act="open-stage"]:not(.sk-pop-start):not(.sk-btn):not([aria-label*="잠김"])::before,
