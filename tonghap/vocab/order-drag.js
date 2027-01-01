@@ -12,6 +12,7 @@
     var ls = document.querySelectorAll(".od-lifted"); for(var j = 0; j < ls.length; j++) ls[j].classList.remove("od-lifted");
     var ov = document.querySelectorAll(".od-over"); for(var k = 0; k < ov.length; k++) ov[k].classList.remove("od-over");
     var hs = document.querySelectorAll(".od-hole"); for(var h = 0; h < hs.length; h++) hs[h].remove(); /* 58회차: 빈 점선 칸도 지움 */
+    var os = document.querySelectorAll(".od-src"); for(var o = 0; o < os.length; o++){ var oe = os[o]; oe.classList.remove("od-src"); oe.style.display = ""; if(oe.hasAttribute("data-od-act")){ oe.setAttribute("data-act", oe.getAttribute("data-od-act")); oe.removeAttribute("data-od-act"); } } /* v1.148: 숨겨 둔 원래 카드 되살림 */
     document.documentElement.classList.remove("od-dragging");
   }
   function clearHold(){ if(holdT){ clearTimeout(holdT); holdT = 0; } }
@@ -70,7 +71,13 @@
     S.hole = document.createElement("div"); S.hole.className = "od-hole";
     S.hole.style.width = r.width + "px"; S.hole.style.height = r.height + "px";
     slots(tr).forEach(function(el, i){ el.setAttribute("data-k", "k" + i); });
-    if(S.kind === "placed"){ src.parentNode.replaceChild(S.hole, src); }
+    if(S.kind === "placed"){
+      /* v1.148 (Nam): 위 칸 카드를 길게 눌러 끌 때 원래 카드를 문서에서 빼면, 휴대폰이 그 손가락의 움직임을 더 보내지 않아 카드가 따라오지 않았다.
+         원래 카드는 그 자리에 숨겨 두고(칸 계산에서는 빠지게 data-act를 잠시 떼어 둠) 그 앞에 빈 칸을 넣는다 */
+      src.parentNode.insertBefore(S.hole, src);
+      src.setAttribute("data-od-act", src.getAttribute("data-act") || ""); src.removeAttribute("data-act");
+      src.classList.add("od-src"); src.style.display = "none";
+    }
     else { src.classList.add("od-lifted"); S.hole.style.display = "none"; }
     S.hole.setAttribute("data-k", "hole");
     document.documentElement.classList.add("od-dragging");
@@ -144,6 +151,7 @@
       if(start(e) === false) return;
     }
     if(!S.moved && Math.abs(e.clientX - S.x) + Math.abs(e.clientY - S.y) >= MOVE) S.moved = true;
+    S.pm = Date.now();
     e.preventDefault();
     var pool = poolBox();
     if(pool){ var pr = pool.getBoundingClientRect(); S.overPool = e.clientY > pr.top - 10 && e.clientY < pr.bottom + 10; }
@@ -161,6 +169,17 @@
   document.addEventListener("pointerup", up, true);
   /* v1.146: 손가락 신호가 pointer로 안 오는 휴대폰을 위해 touch 끝·취소, 포인터 놓침도 같이 받는다 */
   document.addEventListener("touchend", function(e){ if(S && S.drag && (!e.touches || e.touches.length === 0)){ var was = true; clearHold(); try{ end(); }catch(err){ killGhosts(); } S = null; lastDrop = Date.now(); } }, true);
+  /* v1.148: pointermove가 끊기는 휴대폰에서도 끌던 카드가 손가락을 따라오게 touchmove로 받는다(pointermove가 오고 있으면 쓰지 않음) */
+  document.addEventListener("touchmove", function(e){
+    if(!S || !S.drag || !e.touches || !e.touches.length) return;
+    if(Date.now() - (S.pm || 0) < 120) return;
+    var t = e.touches[0], pt = { clientX: t.clientX, clientY: t.clientY };
+    if(!S.moved && Math.abs(pt.clientX - S.x) + Math.abs(pt.clientY - S.y) >= MOVE) S.moved = true;
+    if(e.cancelable) e.preventDefault();
+    var pool = poolBox();
+    if(pool){ var pr = pool.getBoundingClientRect(); S.overPool = pt.clientY > pr.top - 10 && pt.clientY < pr.bottom + 10; }
+    move(pt);
+  }, { capture: true, passive: false });
   document.addEventListener("touchcancel", function(){ if(S && S.drag) abandon(); }, true);
   /* v1.147 (Nam): 놓인 카드를 길게 누르면 그 카드가 빈 칸으로 바뀌며 포인터 잡기가 풀리는데, 그때 0.45초 안에 손가락을 움직이지 않으면 끌기를 끊어 버려서 카드를 옮길 수 없었다. 그 처리를 뺀다(손을 떼면 pointerup·touchend, 취소는 pointercancel·touchcancel, 그 밖은 8초 감시가 맡음) */
   document.addEventListener("pointercancel", function(e){ if(S && e.pointerId !== S.id) return; clearHold(); if(S && S.drag){ S.over = "abandon"; S.overPool = false; try{ end(); }catch(err){} } S = null; killGhosts(); }, true);
