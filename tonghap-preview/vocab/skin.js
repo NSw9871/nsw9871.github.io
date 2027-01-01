@@ -805,8 +805,12 @@ function quizView(){
     /* v1.149 (Nam): 뜻풀이 카드 순서 문제는 "다음 단어의 의미를 알맞게 배열하세요."로 묻고, 그 낱말은 배열 칸 안에 크게 보여 준다 */
     var _owm = /^[\u2018'](.+?)[\u2019']의 뜻풀이가 되도록 카드를 순서대로 고르세요\.?$/.exec(String(it.q || '').trim());
     var _owH = '';
-    if(_owm){ var _ow = _owm[1], _owHz = ''; var _owp = /^(.*?)(\([^()]*\))$/.exec(_ow); if(_owp && _owp[1]){ _ow = _owp[1]; _owHz = _owp[2]; }
-      _owH = '<p class="sk-oword" style="margin:0 0 10px;font-size:26px;line-height:1.25;font-weight:800;letter-spacing:-0.01em;word-break:keep-all;overflow-wrap:anywhere">' + E(_ow) + (_owHz ? '<span style="font-size:16px;font-weight:700;opacity:.75;margin-left:2px">' + E(_owHz) + '</span>' : '') + '</p>'; }
+    if(_owm){
+      /* 검수 133 [P2]: 맨 처음 나오는 괄호 덩어리(겹괄호 포함)를 찾아 앞·괄호·뒤로 나누고 괄호만 작게 — 가사(歌詞)², 鹿皮(사슴 녹, 가죽 피(비)), 勘案(헤아릴 감, 생각 안)하다 */
+      var _ow = _owm[1], _owA = _ow, _owB = '', _owC = '', _oi = _ow.indexOf('(');
+      if(_oi > 0){ var _dp = 0, _oj = -1; for(var _k = _oi; _k < _ow.length; _k++){ var _ch = _ow.charAt(_k); if(_ch === '(') _dp++; else if(_ch === ')'){ _dp--; if(_dp === 0){ _oj = _k; break; } } }
+        if(_oj > _oi){ _owA = _ow.slice(0, _oi); _owB = _ow.slice(_oi, _oj + 1); _owC = _ow.slice(_oj + 1); } }
+      _owH = '<p class="sk-oword" style="margin:0 0 10px;font-size:26px;line-height:1.25;font-weight:800;letter-spacing:-0.01em;word-break:keep-all;overflow-wrap:anywhere">' + E(_owA) + (_owB ? '<span style="font-size:16px;font-weight:700;opacity:.75;margin-left:2px">' + E(_owB) + '</span>' : '') + (_owC ? E(_owC) : '') + '</p>'; }
     var _oq = _owm ? '다음 단어의 의미를 알맞게 배열하세요.' : it.q;
     if(_cDup) h += bubble(_oq) + card(_owH + '<p class="sk-lbl" style="display:flex;justify-content:flex-end"><span>' + run.draft.placed.length + ' / ' + it.answer.length + '</span></p><div class="sk-tray" style="display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:8px;margin-top:4px;padding:10px 0 16px;border-bottom:2px solid #ECEDF3;min-height:80px">' + tray + '</div>', 'padding:14px 18px 18px');
     else h += bubble(_oq) + card(_owH + (it.cond ? '<p class="sk-lbl" style="display:flex;justify-content:space-between"><span>조건</span><span>' + run.draft.placed.length + ' / ' + it.answer.length + '</span></p><p style="margin-top:6px;font-size:15px;font-weight:700;color:#3B2DB8;background:#F4F2FF;border-radius:12px;padding:10px 12px">' + E(it.cond) + hanjaSubHTML(it.cond, isHanjaReadSpoiler(it)) + '</p>' : '') + '<div class="sk-tray" style="display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:8px;margin-top:' + (it.cond ? 16 : 0) + 'px;padding:14px 0 16px;border-bottom:2px solid #ECEDF3;min-height:80px">' + tray + '</div>', 'padding:18px');
