@@ -2443,7 +2443,10 @@ window.KGSkin = { goTab: goTab, topicGo: topicGo, tabsHTML: tabs, meImg: functio
   }
   window.KGTimer = {
     sec: function(){ if(TM.k !== key()) return null; if(TM.sec !== null) return TM.sec; return TM.t0 === null ? null : (Date.now() - TM.t0) / 1000; },
-    lim: tmLim
+    lim: tmLim,
+    /* v1.149: 이어 풀기 — 이 문제에서 흐른 시간을 저장했다가 되살린다 */
+    snap: function(){ return TM.k === key() ? { k: TM.k, el: TM.t0 === null ? null : (Date.now() - TM.t0) / 1000, sec: TM.sec } : null; },
+    restore: function(o){ if(!o || o.k !== key()) return; TM = { k: o.k, t0: typeof o.el === 'number' ? Date.now() - o.el * 1000 : null, sec: typeof o.sec === 'number' ? o.sec : null }; }
   };
   function tmBar(){ var b = document.querySelector('.skx-tmr'); if(!b && document.body){ b = document.createElement('div'); b.className = 'skx-tmr'; b.setAttribute('role', 'timer'); b.innerHTML = '<div class="skx-tmr-t"><span class="a"></span><span class="b"></span></div><div class="skx-tmr-bar"><i></i></div>'; document.body.appendChild(b); } return b; }
   /* 제미나이 29회차 [중간]: 테마가 바뀌어 바탕색이 달라지면 막대 배경을 다시 계산하고, rgba(...)도 안전하게 물들인다 */
