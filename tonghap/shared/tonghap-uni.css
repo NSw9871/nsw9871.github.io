@@ -154,3 +154,10 @@ html[data-theme="dark"] svg.thu-chest [stroke="#2F5577"]{stroke:#A9C6E3}
 html[data-theme="dark"] #sk .sk-btn.sk-b-gho.sk-res-retry{background:rgba(240,138,36,.18);color:#FFC08A;border-color:rgba(240,138,36,.55);box-shadow:0 4px 0 rgba(240,138,36,.35)}
 html[data-theme="dark"] #sk .sk-btn.sk-b-gho.sk-res-round{background:rgba(59,140,222,.2);color:#9CCBFA;border-color:rgba(59,140,222,.55);box-shadow:0 4px 0 rgba(59,140,222,.35)}
 html[data-theme="dark"] #sk .sk-btn.sk-b-gho.sk-res-map{background:rgba(107,91,239,.22);color:#C9C2FF;border-color:rgba(107,91,239,.6);box-shadow:0 4px 0 rgba(107,91,239,.4)}
+/* v1.151 (Nam): 홈 과목 카드의 한 글자 칸(품·형·7·8·9·漢)을 빼고 카드를 낮춰, 오늘의 퀘스트까지 한 화면에 보이게 */
+#sk .sk-topic-card .sk-topic-ic{display:none!important}
+#sk .sk-topic-card{min-height:54px!important;padding:8px 4px 7px!important;gap:3px!important}
+#sk .sk-topic-card .sk-topic-ct{margin-top:0!important}
+#sk .sk-topic-grid.thu-two{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+#sk .sk-topic-grid.thu-two .sk-topic-nm{font-size:clamp(11px,3vw,13px)!important;letter-spacing:-0.04em!important}
+.thu-sec{padding-top:14px!important}
