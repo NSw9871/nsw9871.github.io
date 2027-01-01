@@ -21,7 +21,7 @@
     if((!S || !S.drag) && document.querySelector(".od-ghost")){ killGhosts(); return; }
     if(S && S.drag){
       var it = null; try{ it = window.currentItem && currentItem(); }catch(e){}
-      /* 문제가 바뀌었거나, 카드 순서 문제가 아니거나, 칸이 다시 그려졌거나, 4초 넘게 손가락 신호가 없으면 끝난 것으로 본다 */
+      /* 문제가 바뀌었거나, 카드 순서 문제가 아니거나, 칸이 다시 그려졌거나, 8초 넘게 손가락 신호가 없으면 끝난 것으로 본다 */
       if(!orderOn() || it !== S.item || (S.tray && !S.tray.isConnected) || Date.now() - (S.t || 0) > 8000) abandon(); /* v1.147: 손가락을 가만히 대고 고민해도 끊기지 않게 4초→8초 */
     }
   }, 300);

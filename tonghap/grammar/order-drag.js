@@ -16,16 +16,16 @@
   }
   function clearHold(){ if(holdT){ clearTimeout(holdT); holdT = 0; } }
   /* v1.146 (Nam): 끌던 카드가 화면에 멈춘 채 다음 문제에서도 남던 것 — 손을 뗀 신호를 못 받아 S.drag가 켜진 채 남은 경우도 지운다 */
-  function abandon(){ clearHold(); if(S && S.drag){ S.over = "out"; S.overPool = false; try{ end(); }catch(e){} } S = null; killGhosts(); }
+  function abandon(){ clearHold(); if(S && S.drag){ S.over = "abandon"; S.overPool = false; try{ end(); }catch(e){} } S = null; killGhosts(); }
   setInterval(function(){
     if((!S || !S.drag) && document.querySelector(".od-ghost")){ killGhosts(); return; }
     if(S && S.drag){
       var it = null; try{ it = window.currentItem && currentItem(); }catch(e){}
-      /* 문제가 바뀌었거나, 카드 순서 문제가 아니거나, 칸이 다시 그려졌거나, 4초 넘게 손가락 신호가 없으면 끝난 것으로 본다 */
-      if(!orderOn() || it !== S.item || (S.tray && !S.tray.isConnected) || Date.now() - (S.t || 0) > 4000) abandon();
+      /* 문제가 바뀌었거나, 카드 순서 문제가 아니거나, 칸이 다시 그려졌거나, 8초 넘게 손가락 신호가 없으면 끝난 것으로 본다 */
+      if(!orderOn() || it !== S.item || (S.tray && !S.tray.isConnected) || Date.now() - (S.t || 0) > 8000) abandon(); /* v1.147: 손가락을 가만히 대고 고민해도 끊기지 않게 4초→8초 */
     }
   }, 300);
-  window.addEventListener("blur", function(){ clearHold(); if(S && S.drag){ S.over = "out"; S.overPool = false; try{ end(); }catch(e){} } S = null; killGhosts(); });
+  window.addEventListener("blur", function(){ clearHold(); if(S && S.drag){ S.over = "abandon"; S.overPool = false; try{ end(); }catch(e){} } S = null; killGhosts(); });
   document.addEventListener("visibilitychange", function(){ if(document.hidden){ clearHold(); S = null; killGhosts(); } });
   /* v1.136: 새 화면(#sk)이 켜져 있으면 숨은 옛 화면(#app 안 #quizScreen)의 칸이 아니라 #sk 칸을 써야 한다.
      전에는 문서 순서상 숨은 옛 칸을 먼저 집어서, 끌어도 자리가 바뀌지 않고 끌던 그림만 남았다 */
@@ -103,7 +103,14 @@
     if(S.over === "tray" && tr){ idx = slots(tr).indexOf(S.hole); }
     killGhosts();
     var changed = false;
-    if(S.kind === "placed"){
+    if(S.held && !S.moved && S.over !== "abandon"){
+      /* v1.147 (Nam): 카드를 조금 길게 눌렀다가 움직이지 않고 떼면, 끌기가 아니라 누르기처럼 옮긴다(놓인 카드는 빠지고, 아래 카드는 맨 뒤에 들어감) */
+      if(S.kind === "placed"){ if(S.p >= 0 && S.p < d.placed.length){ d.placed.splice(S.p, 1); changed = true; } }
+      else if(d.placed.indexOf(S.ci) < 0 && d.placed.length < currentItem().answer.length){ d.placed.push(S.ci); changed = true; }
+      idx = -2;
+    }
+    if(idx === -2){}
+    else if(S.kind === "placed"){
       var ci = d.placed[S.p];
       if(idx >= 0){ d.placed.splice(S.p, 1); d.placed.splice(idx, 0, ci); changed = true; }
       else if(S.overPool){ d.placed.splice(S.p, 1); changed = true; }
@@ -133,8 +140,10 @@
     if(!S.drag){
       if(Math.abs(e.clientX - S.x) + Math.abs(e.clientY - S.y) < MOVE) return;
       clearHold();
+      S.moved = true;
       if(start(e) === false) return;
     }
+    if(!S.moved && Math.abs(e.clientX - S.x) + Math.abs(e.clientY - S.y) >= MOVE) S.moved = true;
     e.preventDefault();
     var pool = poolBox();
     if(pool){ var pr = pool.getBoundingClientRect(); S.overPool = e.clientY > pr.top - 10 && e.clientY < pr.bottom + 10; }
@@ -153,8 +162,8 @@
   /* v1.146: 손가락 신호가 pointer로 안 오는 휴대폰을 위해 touch 끝·취소, 포인터 놓침도 같이 받는다 */
   document.addEventListener("touchend", function(e){ if(S && S.drag && (!e.touches || e.touches.length === 0)){ var was = true; clearHold(); try{ end(); }catch(err){ killGhosts(); } S = null; lastDrop = Date.now(); } }, true);
   document.addEventListener("touchcancel", function(){ if(S && S.drag) abandon(); }, true);
-  document.addEventListener("lostpointercapture", function(e){ if(S && S.drag && e.pointerId === S.id) setTimeout(function(){ if(S && S.drag && Date.now() - (S.t || 0) > 400) abandon(); }, 450); }, true);
-  document.addEventListener("pointercancel", function(e){ if(S && e.pointerId !== S.id) return; clearHold(); if(S && S.drag){ S.over = "out"; S.overPool = false; try{ end(); }catch(err){} } S = null; killGhosts(); }, true);
+  /* v1.147 (Nam): 놓인 카드를 길게 누르면 그 카드가 빈 칸으로 바뀌며 포인터 잡기가 풀리는데, 그때 0.45초 안에 손가락을 움직이지 않으면 끌기를 끊어 버려서 카드를 옮길 수 없었다. 그 처리를 뺀다(손을 떼면 pointerup·touchend, 취소는 pointercancel·touchcancel, 그 밖은 8초 감시가 맡음) */
+  document.addEventListener("pointercancel", function(e){ if(S && e.pointerId !== S.id) return; clearHold(); if(S && S.drag){ S.over = "abandon"; S.overPool = false; try{ end(); }catch(err){} } S = null; killGhosts(); }, true);
   /* 끈 뒤에 따라오는 클릭은 막아서, 놓자마자 카드가 빠지지 않게 */
   document.addEventListener("click", function(e){
     if(Date.now() - lastDrop < 450 && e.target.closest && e.target.closest('[data-act="oplace"], [data-act="ocard"]')){ e.stopPropagation(); e.preventDefault(); }
