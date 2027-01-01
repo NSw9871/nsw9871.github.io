@@ -316,7 +316,7 @@ function mapView(){
       var lkAttr = chestLock ? ('data-sk="chest-lock" data-chest="' + E(_chestBlocked[s.id]) + '"') : (lvLock ? ('data-sk="lvl-lock" data-lv="' + s.level + '"') : ('data-act="open-stage" data-id="' + s.id + '"'));
       nodes += '<a class="sk-node-coin" ' + lkAttr + ' role="button" tabindex="0" aria-label="' + s.order + '단계 ' + lbl + (soon ? ' 준비 중' : (lvLock ? ' 수준 잠김' : ' 잠김')) + '" style="position:absolute;left:' + Lx + 'px;top:' + Tp + 'px;width:72px;height:66px;border-radius:50%;background:#E4E5EE;box-shadow:0 7px 0 #CFD1DD;display:flex;align-items:center;justify-content:center;color:#A3A6B6;cursor:pointer">' + (soon ? '<b style="font-size:13px">준비 중</b>' : IC(52)) + '</a>';
     }
-    if(now){
+    if(false && now){ /* v1.149 (Nam 01-01): 길 위 캐릭터 그림이 움직이지 않고 미니게임 자리를 가려서 길에서는 캐릭터 그림을 뺀다 */
       var fx = p.x < MW / 2 ? Math.min(p.x + 76, MW - 110) : Math.max(p.x - 162, 20);
       var myAv = ''; try{ if(window.V2Avatar && V2Avatar.hasSaved()) myAv = V2Avatar.thumbHTML(78, 'glad', null, 98); }catch(e){}
       if(myAv) nodes += '<span class="sk-mapme" style="left:' + fx + 'px;top:' + (p.y - 30) + 'px">' + myAv + '</span>';
