@@ -16,6 +16,8 @@ var TROPHY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke
 function meWho(){ try{ var a = JSON.parse(localStorage.getItem('kg_all_v1.v1.avatar.v1') || 'null'); return a && a.gender === 'hajun' ? 'hajun' : a && NEWCH[a.gender] ? a.gender : 'seoyun'; }catch(e){ return 'seoyun'; } }
 function E(s){ return esc(s); }
 function Rt(s){ return rich(s); }
+/* v1.153 검수 144 P3-1: 한자 뒤 괄호 음은 작고 흐리게 */
+function HJ(h){ return String(h).replace(/([\u3400-\u9fff\uf900-\ufaff]+)\(([가-힣]+)\)/g, '$1<small class="sk-hjr">($2)</small>'); }
 var RDK = 'kg_all_v1.v1.rd.';
 function rdGet(k, d){ try{ var v = localStorage.getItem(RDK + k); return v === null ? d : v; }catch(e){ return d; } }
 function ON(){ return rdGet('off', '0') !== '1'; }
@@ -771,13 +773,13 @@ function quizView(){
     var body = (it.sent || [it.q]).map(function(line){
       var parts = String(line).split('___'), out = '';
       parts.forEach(function(p, k){
-        out += Rt(p);
+        out += HJ(Rt(p));
         if(k < parts.length - 1){
           var idx = si++, v = d.slots[idx];
           if(v >= 0){
             var bg = '#6B5BEF', sh = '#4F3FD0';
             if(last){ var ok = String(it.chips[v]).trim() === String(it.a[idx]).trim(); bg = ok ? '#18B47B' : '#F08A24'; sh = ok ? '#0F8A5C' : '#C96A12'; }
-            out += '<button type="button" class="sk-slot' + (last && bg === '#F08A24' ? ' sk-no' : '') + '" data-si="' + idx + '"' + (last ? ' disabled' : ' data-act="slot" data-i="' + idx + '"') + ' style="display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:44px;height:auto;padding:4px 12px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;text-align:center;margin:0 4px;vertical-align:middle;border:0;border-radius:12px;background:' + bg + ';color:#fff;font:inherit;font-weight:900;box-shadow:0 3px 0 ' + sh + '">' + E(it.chips[v]) + '</button>';
+            out += '<button type="button" class="sk-slot sk-wcard' + (last && bg === '#F08A24' ? ' sk-no' : '') + '" data-si="' + idx + '"' + (last ? ' disabled' : ' data-act="slot" data-i="' + idx + '"') + ' style="display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:44px;height:auto;padding:4px 12px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;text-align:center;margin:0 4px;vertical-align:middle;border:0;border-radius:12px;background:' + bg + ';color:#fff;font:inherit;font-weight:900;box-shadow:0 3px 0 ' + sh + '">' + HJ(E(it.chips[v])) + '</button>';
           } else out += '<span class="sk-slot" role="img" aria-label="빈칸 ' + (idx + 1) + '" style="display:inline-flex;min-width:64px;height:44px;margin:0 4px;vertical-align:middle;border-radius:12px;border:2px dashed #C9C2F7;background:#F8F7FF"></span>';
         }
       });
@@ -785,11 +787,11 @@ function quizView(){
     }).join('<br>');
     var q = String(it.q || '').replace('다음 빈 칸', '빈칸').replace('다음 빈칸', '빈칸');
     h += bubble(q) + card(tagHTML(it.tag) + '<p style="font-size:' + (body.length > 400 ? 17 : 20) + 'px;line-height:2.1;margin-top:' + (it.tag ? 12 : 0) + 'px;font-weight:500">' + body + '</p>', 'padding:24px 20px');
-    if(last && !last.correct) h += card('<p class="sk-lbl">정답</p><p style="font-size:17px;font-weight:700;margin-top:4px">' + E(it.a.join(' · ')) + '</p>', 'padding:14px 18px');
+    if(last && !last.correct) h += card('<p class="sk-lbl">정답</p><p style="font-size:17px;font-weight:700;margin-top:4px">' + HJ(E(it.a.join(' · '))) + '</p>', 'padding:14px 18px');
     if(!last){
       h += '<p class="sk-lbl" style="padding:22px 20px 0">낱말 카드</p><div style="display:flex;flex-wrap:wrap;gap:10px;padding:10px 18px 0">' + d.pool.map(function(ci){
-        return used[ci] ? '<button type="button" disabled style="' + CARDBTN + 'background:#ECEDF3;border:2px dashed #CFD1DD;color:transparent">' + E(it.chips[ci]) + '</button>' :
-          '<button type="button" class="sk-pr" data-act="chip" data-i="' + ci + '" style="' + CARDBTN + 'background:#fff;border:2px solid #E3E0F7;box-shadow:0 3px 0 #E3E0F7;color:#1E2030">' + E(it.chips[ci]) + '</button>';
+        return used[ci] ? '<button type="button" class="sk-wcard" disabled style="' + CARDBTN + 'background:#ECEDF3;border:2px dashed #CFD1DD;color:transparent">' + HJ(E(it.chips[ci])) + '</button>' :
+          '<button type="button" class="sk-pr sk-wcard" data-act="chip" data-i="' + ci + '" style="' + CARDBTN + 'background:#fff;border:2px solid #E3E0F7;box-shadow:0 3px 0 #E3E0F7;color:#1E2030">' + HJ(E(it.chips[ci])) + '</button>';
       }).join('') + '</div><p class="sk-sub" style="padding:14px 20px 0">카드를 누르면 빈칸에 들어가요. 빈칸을 누르면 돌아와요.</p>';
     }
     h += foot('확인', d.slots.length > 0 && d.slots.every(function(v){ return v >= 0; }), 'data-act="blank-check"');

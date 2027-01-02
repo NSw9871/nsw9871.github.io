@@ -34,22 +34,22 @@ html[data-still] #sk *,html[data-still] #app *{animation-delay:-2.4s!important}
 @media (max-width:480px){html[data-sk][data-sk][data-sk][data-sk],html[data-sk][data-sk][data-sk][data-sk] body{background:#F5F6FB!important}html[data-sk][data-sk][data-sk][data-sk][data-theme="mint"],html[data-sk][data-sk][data-sk][data-sk][data-theme="mint"] body{background:#EAF7F2!important}html[data-sk][data-sk][data-sk][data-sk][data-theme="dark"],html[data-sk][data-sk][data-sk][data-sk][data-theme="dark"] body{background:#12141F!important}}
 </style>
 <title>통합앱 — 국어 문법</title>
-<script src="../shared/tonghap-core.js?v=1.152a"></script>
-<script src="../shared/tonghap-version.js?v=1.152a"></script>
-<link rel="stylesheet" href="../shared/tonghap-uni.css?v=1.152a">
-<link rel="stylesheet" href="palette.css?v=1.152a">
-<link rel="stylesheet" href="style.css?v=1.152a">
-<script src="data/manifest.js?v=1.152a"></script>
-<script src="data/mgpool.js?v=1.152a"></script>
-<script src="data/mgpool2.js?v=1.152a"></script>
-<script src="data/pos_multi.js?v=1.152a"></script>
-<script src="data/relay_pos.js?v=1.152a"></script>
+<script src="../shared/tonghap-core.js?v=1.153a"></script>
+<script src="../shared/tonghap-version.js?v=1.153a"></script>
+<link rel="stylesheet" href="../shared/tonghap-uni.css?v=1.153a">
+<link rel="stylesheet" href="palette.css?v=1.153a">
+<link rel="stylesheet" href="style.css?v=1.153a">
+<script src="data/manifest.js?v=1.153a"></script>
+<script src="data/mgpool.js?v=1.153a"></script>
+<script src="data/mgpool2.js?v=1.153a"></script>
+<script src="data/pos_multi.js?v=1.153a"></script>
+<script src="data/relay_pos.js?v=1.153a"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
-<link rel="stylesheet" href="mg2.css?v=1.152a">
-<script src="mg2.js?v=1.152a"></script>
-<link rel="stylesheet" href="extras.css?v=1.152a">
-<link rel="stylesheet" href="avatar-custom.css?v=1.152a">
-<link rel="stylesheet" href="shop.css?v=1.152a">
+<link rel="stylesheet" href="mg2.css?v=1.153a">
+<script src="mg2.js?v=1.153a"></script>
+<link rel="stylesheet" href="extras.css?v=1.153a">
+<link rel="stylesheet" href="avatar-custom.css?v=1.153a">
+<link rel="stylesheet" href="shop.css?v=1.153a">
 <style id="kgav-page-css">
 /* 내 캐릭터 꾸미기 — 홈 카드 / 지도 칩 (avatar-custom.css 위에 덧붙임) */
 .kgav-homecard{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 0;padding:10px 14px;border:1.5px solid var(--line);border-radius:18px;background:var(--paper);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
@@ -70,10 +70,10 @@ html[data-still] #sk *,html[data-still] #app *{animation-delay:-2.4s!important}
 .kgav-mapchip .kgav-homemini{flex:0 0 38px;width:38px;height:44px}
 .kgav-mapchip:focus-visible{outline:3px solid var(--u-main);outline-offset:2px}
 </style>
-<script src="extras.js?v=1.152a"></script>
-<link rel="stylesheet" href="fx.css?v=1.152a">
-<script src="fx.js?v=1.152a"></script>
-<script src="order-drag.js?v=1.152a"></script>
+<script src="extras.js?v=1.153a"></script>
+<link rel="stylesheet" href="fx.css?v=1.153a">
+<script src="fx.js?v=1.153a"></script>
+<script src="order-drag.js?v=1.153a"></script>
 <style>
 .matchwrap button[data-pair]{background:var(--pair-fill);color:var(--ink);opacity:1}
 .matchwrap .mleft[aria-pressed="true"]:not([data-pair]){background:#E9E7EF}
@@ -82,9 +82,9 @@ html[data-still] #sk *,html[data-still] #app *{animation-delay:-2.4s!important}
 .matchwrap .match-correct{color:#206743}
 .matchwrap .match-incorrect{color:#A53232}
 </style>
-<script src="dialog-stories.js?v=1.152a"></script>
-<script src="quiz-examples.js?v=1.152a"></script>
-<script src="quiz-order.js?v=1.152a"></script>
+<script src="dialog-stories.js?v=1.153a"></script>
+<script src="quiz-examples.js?v=1.153a"></script>
+<script src="quiz-order.js?v=1.153a"></script>
 <style id="kg-winter-art">
 .dlg-thread .dlg-row{align-items:flex-start;gap:9px}
 #dlgThread.dlg-single{height:auto;max-height:none;overflow:visible;padding:12px;margin-bottom:8px}
@@ -182,7 +182,7 @@ html[data-still] #sk *,html[data-still] #app *{animation-delay:-2.4s!important}
 <div id="app" data-level="1" data-topic="pos"><div class="wrap" id="screen"></div></div>
 <div id="sheetroot"></div>
 <div id="toastroot"></div>
-<script src="avatar-custom.js?v=1.152a"></script>
+<script src="avatar-custom.js?v=1.153a"></script>
 <script>
 /* ============================================================
    국어 문법 학습 앱 v2
@@ -731,7 +731,7 @@ function loadPack(level, topic, cb){
   if(LOADING[key]){ LOADING[key].push(cb); return; }
   LOADING[key] = [cb];
   var s = document.createElement("script");
-  s.src = "data/" + key + ".js?v=1.152a";
+  s.src = "data/" + key + ".js?v=1.153a";
   s.onload = function(){
     if(!window.KGV2_PACK || !window.KGV2_PACK[key]) window.KGV2_PACK = window.KGV2_PACK || {};
     PACKS[key] = (window.KGV2_PACK && window.KGV2_PACK[key]) || [];
@@ -1480,7 +1480,7 @@ function kgTimeLimit(it){ return it && it.type === "book" ? 40 : 20; }
 function kgRoundPassed(id, round){ return num(K.best(id, round)) >= 80; }
 /* 복습(run.review)·재도전(run.redo) XP: 평소 받을 XP(시간·수준·회차까지 계산해 반올림한 값)의 20%를 다시 반올림하고, 최소 1 XP를 준다. 15→3, 13→3, 11→2, 10→2, 5→1.
    화면의 '맞히면 +n XP'도 이 함수를 쓴다. 둘 다 퀘스트 보너스와 퀘스트 진행, 완료 보너스가 없다. 다이아는 이렇게 쌓인 XP로만 셈한다. */
-function kgReviewXp(xp){ return run && (run.review || run.redo) ? Math.max(1, Math.round(xp * 0.2)) : xp; }
+function kgReviewXp(xp){ return run && (run.review || run.redo || run.wnote) ? Math.max(1, Math.round(xp * 0.2)) : xp; }
 window.kgReviewXp = kgReviewXp;
 function kgTimeGain(){
   var it = null; try{ it = currentItem(); }catch(e){}
@@ -1945,9 +1945,55 @@ function startReview(){
   var m = STAGE_BY_ID[o.stageId];
   var origCorrect = (o.review && o.revBase) ? Math.min(o.revBase.len, o.revBase.correct + o.correct) : o.correct;
   var origLen = (o.review && o.revBase) ? o.revBase.len : o.len;
-  run = { stageId: o.stageId, round: o.round, ids: rows.map(function(x){ return x.id; }), items: items, startedAt: Date.now(), qT0: Date.now(), len: rows.length, i: 0, hits: [], picks: {}, correct: 0, streak: 0, gain: 0, draft: newDraft(rows[0]), reason: null, review: true, revBase: { correct: origCorrect, len: origLen } };
+  run = { stageId: o.stageId, round: o.round, ids: rows.map(function(x){ return x.id; }), items: items, startedAt: Date.now(), qT0: Date.now(), len: rows.length, i: 0, hits: [], picks: {}, correct: 0, streak: 0, gain: 0, draft: newDraft(rows[0]), reason: null, review: !o.wnote, wnote: !!o.wnote, wnoteTopic: o.wnoteTopic, wnoteLevel: o.wnoteLevel, revBase: { correct: origCorrect, len: origLen } };
   last = null; state.sheet = null; state.view = "quiz"; state.resultCtx = { level: m.level, topic: m.topic };
   keepScroll = false; render();
+}
+/* v1.153 (원래 문법 앱의 '오답 복습'): 틀린 채로 남은 문항(item.<id>.wrong)을 과목·수준별로 모아 10문항씩 다시 푼다.
+   통과·최고 점수·완료 보너스는 바꾸지 않고, XP는 복습처럼 20%. 맞히면 그 문항은 오답에서 빠진다. */
+var WNOTE_MAX = 10, WNOTE_SKIP = { dialog: 1, radio: 1, speak: 1, story: 1 };
+function wnoteIds(level, topic){
+  var out = [];
+  try{
+    for(var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i), mm = k && /^kg_all_v1\.g\.item\.((\d+)[^]*?)\.wrong$/.exec(k);
+      if(!mm || localStorage.getItem(k) !== "1") continue;
+      var st = STAGE_BY_ID[+mm[2]]; if(!st || (level && st.level !== level)) continue; /* level 0 = 모든 수준 */
+      var li = ITEM_BY_ID[mm[1]]; if(li && WNOTE_SKIP[li.type]) continue; /* 단계 안에서만 푸는 유형 제외 */
+      var tp = st.topic === "special" ? (st.slotTopic || "pos") : st.topic; if(tp !== topic) continue;
+      out.push(mm[1]);
+    }
+  }catch(e){}
+  return out.sort();
+}
+function startWnote(level, topic){
+  var ids = wnoteIds(level, topic); if(!ids.length){ toast("다시 풀 오답이 없어요"); return; }
+  if(heartsSync().hearts <= 0){ toast("하트가 모두 떨어졌어요. " + fmtMMSS(heartRemainMs()) + " 뒤에 1개가 채워져요"); return; }
+  var sids = []; ids.forEach(function(id){ var sid = +(/^\d+/.exec(id) || [0])[0]; if(sids.indexOf(sid) < 0) sids.push(sid); });
+  var left = sids.length, rows = [], items = {};
+  function done(){
+    ids.forEach(function(id){
+      if(rows.length >= WNOTE_MAX) return;
+      var it = ITEM_BY_ID[id]; if(!it || WNOTE_SKIP[it.type]) return;
+      rows.push(it); items[id] = it;
+    });
+    if(!rows.length){ toast("이 문항들은 단계 안에서만 다시 풀 수 있어요"); return; }
+    var m = STAGE_BY_ID[+(/^\d+/.exec(rows[0].id) || [0])[0]];
+    run = { stageId: m.id, round: 1, ids: rows.map(function(x){ return x.id; }), items: items, startedAt: Date.now(), qT0: Date.now(), len: rows.length, i: 0, hits: [], picks: {}, correct: 0, streak: 0, gain: 0, draft: newDraft(rows[0]), reason: null, wnote: true, wnoteTopic: topic, wnoteLevel: level, revBase: { correct: 0, len: rows.length } };
+    last = null; state.sheet = null; state.view = "quiz"; state.resultCtx = { level: level || m.level, topic: m.topic };
+    keepScroll = false; render();
+  }
+  sids.forEach(function(sid){ ensureStage(sid, function(){ if(--left === 0) done(); }); });
+}
+/* v1.153 (원래 문법 앱의 '이어서 계속하기'): 하트가 떨어지거나 그만둔 판을 멈춘 곳부터 이어 푼다 */
+function resumeRun(){
+  if(!run || !(run.reason === "hearts" || run.reason === "quit")) return;
+  if(heartsSync().hearts <= 0){ toast("하트가 모두 떨어졌어요. " + fmtMMSS(heartRemainMs()) + " 뒤에 1개가 채워져요"); return; }
+  if(run.hits[run.i] !== undefined) run.i++;
+  if(run.i >= run.len){ finishRun("done"); return; }
+  run.reason = null; run.endedAt = null; run.qT0 = Date.now(); run.lineStep = 0;
+  run.draft = newDraft(currentItem());
+  last = null; state.sheet = null; state.view = "quiz"; keepScroll = false; render();
 }
 function gradeItem(it, ok, picked, given){
   if(last) return;
@@ -1957,7 +2003,7 @@ function gradeItem(it, ok, picked, given){
   if(ok){
     var tg = kgTimeGain(); last.sec = tg.sec;
     run.correct++; run.streak++; run.gain += tg.xp; last.gain = tg.xp; addXP(tg.xp);
-    if(!run.review && !run.redo) kqGrant(run, tg.xp, STAGE_BY_ID[run.stageId], it.id);
+    if(!run.review && !run.redo && !run.wnote) kqGrant(run, tg.xp, STAGE_BY_ID[run.stageId], it.id);
     if(run.streak > num(K.bestStreak)) store.set(K.bestStreak, String(run.streak));
     store.set(K.seen(it.id), "1");
     if(store.get(K.wrong(it.id), "0") === "1") store.del(K.wrong(it.id));
@@ -2010,7 +2056,11 @@ function finishRun(reason){
   }
   var m = STAGE_BY_ID[run.stageId];
   if(reason !== "quit") markPlayDay();
-  if(reason === "done" && run.review){
+  if(reason === "done" && run.wnote){
+    run.passed = false; /* v1.153 오답 복습: 통과·최고 점수·완료 보너스는 건드리지 않음 */
+    soundFinish(run.correct === run.len);
+  }
+  else if(reason === "done" && run.review){
     var rb = run.revBase || { correct: 0, len: run.len };
     var origCorrect = rb.correct, origLen = Math.max(1, rb.len);
     var combined = Math.min(origLen, origCorrect + run.correct);
@@ -3075,42 +3125,42 @@ window.__kg2 = {
   manifest: MF
 };
 </script>
-<link rel="stylesheet" href="pilot.css?v=1.152a">
-<script src="vocab-pilot.js?v=1.152a"></script>
-<script src="data/vocab-pilot.js?v=1.152a"></script>
-<script src="data/vocab-bank.js?v=1.152a"></script>
-<script src="vocab-integration.js?v=1.152a"></script>
-<link rel="stylesheet" href="redesign.css?v=1.152a">
-<script src="redesign.js?v=1.152a"></script>
-<link rel="stylesheet" href="motion.css?v=1.152a">
-<script src="motion.js?v=1.152a"></script>
-<link rel="stylesheet" href="look.css?v=1.152a">
-<script src="look.js?v=1.152a"></script><script src="poses.js?v=1.152a"></script>
-<link rel="stylesheet" href="skin.css?v=1.152a">
-<script src="icons.js?v=1.152a"></script>
-<script src="../shared/tonghap-uni.js?v=1.152a"></script>
-<script src="skin.js?v=1.152a"></script>
-<script src="back.js?v=1.152a"></script>
-<script src="shop.js?v=1.152a"></script>
-<link rel="stylesheet" href="theme-dark.css?v=1.152a">
-<link rel="stylesheet" href="online.css?v=1.152a">
-<script src="firebase-config.js?v=1.152a"></script>
-<script src="online.js?v=1.152a"></script>
-<script src="duel.js?v=1.152a"></script>
-<link rel="stylesheet" href="league.css?v=1.152a">
+<link rel="stylesheet" href="pilot.css?v=1.153a">
+<script src="vocab-pilot.js?v=1.153a"></script>
+<script src="data/vocab-pilot.js?v=1.153a"></script>
+<script src="data/vocab-bank.js?v=1.153a"></script>
+<script src="vocab-integration.js?v=1.153a"></script>
+<link rel="stylesheet" href="redesign.css?v=1.153a">
+<script src="redesign.js?v=1.153a"></script>
+<link rel="stylesheet" href="motion.css?v=1.153a">
+<script src="motion.js?v=1.153a"></script>
+<link rel="stylesheet" href="look.css?v=1.153a">
+<script src="look.js?v=1.153a"></script><script src="poses.js?v=1.153a"></script>
+<link rel="stylesheet" href="skin.css?v=1.153a">
+<script src="icons.js?v=1.153a"></script>
+<script src="../shared/tonghap-uni.js?v=1.153a"></script>
+<script src="skin.js?v=1.153a"></script>
+<script src="back.js?v=1.153a"></script>
+<script src="shop.js?v=1.153a"></script>
+<link rel="stylesheet" href="theme-dark.css?v=1.153a">
+<link rel="stylesheet" href="online.css?v=1.153a">
+<script src="firebase-config.js?v=1.153a"></script>
+<script src="online.js?v=1.153a"></script>
+<script src="duel.js?v=1.153a"></script>
+<link rel="stylesheet" href="league.css?v=1.153a">
 <script>window.KGLeagueConfig = { ns: '_rel1', storageKey: 'kg_all_v1.league.v1', rankKey: 'kg_all_v1.rank.v1', appLabel: '국어 문법' };</script>
-<script src="league.js?v=1.152a"></script>
-<link rel="stylesheet" href="map-fx.css?v=1.152a">
-<script src="map-fx.js?v=1.152a"></script>
-<link rel="stylesheet" href="speak-quiz.css?v=1.152a">
+<script src="league.js?v=1.153a"></script>
+<link rel="stylesheet" href="map-fx.css?v=1.153a">
+<script src="map-fx.js?v=1.153a"></script>
+<link rel="stylesheet" href="speak-quiz.css?v=1.153a">
 <script>window.KGSpeakQuizConfig = { ns: '_rel1', storageKey: 'kg_all_v1.g.speakQuiz.v1', enabled: false };</script>
-<script src="speak-quiz.js?v=1.152a"></script>
-<link rel="stylesheet" href="story-quiz.css?v=1.152a">
+<script src="speak-quiz.js?v=1.153a"></script>
+<link rel="stylesheet" href="story-quiz.css?v=1.153a">
 <script>window.KGStoryConfig = { ns: '_rel1', storageKey: 'kg_all_v1.g.storyQuiz.v1', enabled: false };</script>
-<script src="story-quiz.js?v=1.152a"></script>
+<script src="story-quiz.js?v=1.153a"></script>
 <script>kgInit();</script>
-<script src="../shared/tonghap-consent-codes.js?v=1.152a"></script>
-<script src="../shared/tonghap-consent.js?v=1.152a"></script>
-<script src="../shared/quiz-resume.js?v=1.152a"></script>
+<script src="../shared/tonghap-consent-codes.js?v=1.153a"></script>
+<script src="../shared/tonghap-consent.js?v=1.153a"></script>
+<script src="../shared/quiz-resume.js?v=1.153a"></script>
 </body>
 </html>

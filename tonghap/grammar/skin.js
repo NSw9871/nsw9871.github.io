@@ -181,6 +181,9 @@ function mapView(){
   var h = '<div class="sk-ph sk-scr" style="overflow:visible;overflow-x:clip">';
   h += '<div class="sk-map-topbar"><button type="button" data-sk="topic-sheet" class="sk-card sk-map-topic"><span class="sk-map-topic-ic" style="background:' + t.c + '">' + E(t.icon) + '</span><span class="sk-map-topic-tx">' + E(cName(c)) + '</span>' + IC(48) + '</button><span class="sk-card sk-map-xp">' + IC(33) + totalXP().toLocaleString('ko-KR') + '</span><a data-act="winter-quest-open" role="button" tabindex="0" class="sk-card sk-ib sk-map-quest" aria-label="오늘의 퀘스트">' + IC(44) + '</a></div>';
   h += '<p style="position:relative;text-align:center;margin-top:10px;z-index:3" class="sk-lbl">기본~최고급 ' + reg.length + '단계 중 ' + dn + '단계 완료' + (need ? ' · ' + E(levelInfo(lockNext).name) + '까지 ' + need + '단계' : '') + '</p>';
+  /* v1.153 (원래 문법 앱의 '오답 복습'): 이 과목에서 틀린 채로 남은 문항을 모아 다시 풀기 */
+  var _wn = 0; try{ if(typeof wnoteIds === 'function') _wn = wnoteIds(0, c).length; }catch(e){}
+  if(_wn) h += '<p style="position:relative;text-align:center;margin-top:8px;z-index:3"><button type="button" data-sk="wnote-go" data-lv="0" data-tp="' + E(c) + '" class="sk-wnote-btn">오답 복습 · ' + _wn + '문항</button></p>';
   if(!list.length){
     h += '<div style="padding:40px 22px;text-align:center"><p class="sk-sub" style="font-size:15px;line-height:1.6">' + E(cName(c)) + ' 단계는 아직 준비 중이에요.</p><button type="button" data-sk="topic-sheet" class="sk-btn sk-b-gho" style="margin:18px auto 0">다른 과목·수준 고르기</button></div>' + tabs(1) + '</div>';
     return h;
@@ -424,7 +427,7 @@ function qtop(){
 function heartWait(){ try{ var h = heartsSync(); if(h.free || h.hearts >= HEART_MAX) return ''; return '<span style="font-size:11px;font-weight:700;color:#8F2328;margin-left:2px" title="다음 하트까지">' + fmtMMSS(heartRemainMs()) + '</span>'; }catch(e){ return ''; } }
 function qmeta(){
   var m = stageNow();
-  var left = cName(stTopicOf(m)) + ' · ' + stLabel(m) + ' · ' + run.round + '회차';
+  var left = run.wnote ? cName(run.wnoteTopic || stTopicOf(m)) + ' · 오답 복습' : cName(stTopicOf(m)) + ' · ' + stLabel(m) + ' · ' + run.round + '회차';
   var hits = run.hits || [], dots = '';
   if(run.len <= 20) for(var k = 0; k < run.len; k++){ var hv = hits[k], col = hv === true ? '#18B47B' : hv === false ? '#F08A24' : (k === run.i ? '#6B5BEF' : '#DCDDE6'); dots += '<i style="display:inline-block;width:' + (k === run.i ? 14 : 7) + 'px;height:7px;border-radius:4px;background:' + col + '"></i>'; }
   var stk = run.streak >= 2 ? '<span class="sk-stk" style="flex:none;font-size:12px;font-weight:900;color:#B5530A;background:#FFF1E0;border-radius:10px;padding:2px 8px">' + run.streak + '연속 정답</span>' : '';
@@ -745,7 +748,8 @@ function resultView(){
   var pct = Math.round(run.correct / Math.max(1, answeredN) * 100);
   var stars = stopped ? 0 : pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
   var wrongN = (run.hits || []).filter(function(v){ return v === false; }).length, rev = !!run.review;
-  var title = rev && !stopped ? (wrongN ? '복습을 끝냈어요' : '이제 다 맞혔어요!') : run.reason === 'hearts' ? '하트를 다 썼어요' : run.reason === 'quit' ? '여기까지 기록했어요' : pct === 100 ? '모두 맞혔어요!' : pct >= 90 ? '아주 좋아요!' : pct >= 80 ? '잘했어요!' : pct >= 50 ? '조금만 더!' : '다시 해 봐요';
+  var wn = !!run.wnote; if(wn) rev = false; /* v1.153 오답 복습 */
+  var title = wn && !stopped ? (wrongN ? '오답 복습을 끝냈어요' : '오답을 모두 맞혔어요!') : rev && !stopped ? (wrongN ? '복습을 끝냈어요' : '이제 다 맞혔어요!') : run.reason === 'hearts' ? '하트를 다 썼어요' : run.reason === 'quit' ? '여기까지 기록했어요' : pct === 100 ? '모두 맞혔어요!' : pct >= 90 ? '아주 좋아요!' : pct >= 80 ? '잘했어요!' : pct >= 50 ? '조금만 더!' : '다시 해 봐요';
   var saved = false; try{ saved = window.V2Avatar && V2Avatar.hasSaved(); }catch(e){}
   var who = saved ? meWho() : run.resultActor === 'hajun' ? 'hajun' : 'seoyun';
   var avHTML = ''; try{ if(saved && !stopped) avHTML = V2Avatar.renderResult(pct); }catch(e){}
@@ -754,7 +758,7 @@ function resultView(){
   var h = '<div class="sk-ph sk-scr sk-result" style="align-items:center;overflow-x:clip;overflow-y:visible;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))">' + (!stopped && pct >= 70 ? conf.map(function(q, i){ return '<i aria-hidden="true" style="position:absolute;left:' + (q[0] / 390 * 100) + '%;top:' + q[1] + 'px;width:' + q[2] + 'px;height:' + q[2] + 'px;border-radius:3px;background:' + q[3] + ';transform:rotate(25deg);animation:sk-pop .5s ' + (i * 0.06).toFixed(2) + 's both"></i>'; }).join('') : '');
   h += '<div class="sk-rhero" style="position:relative;margin-top:60px;width:170px;height:170px;border-radius:50%;background:#EEEBFF;display:flex;align-items:center;justify-content:center;animation:sk-pop .45s">' + (avHTML ? '<div class="sk-av" style="width:146px;height:146px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 3px #fff;display:flex;align-items:flex-end;justify-content:center">' + avHTML + '</div>' : face(P(who, mood, 'full'), 146, 'object-position:50% 8%')) + '<span style="position:absolute;right:-6px;bottom:6px;background:#FFC531;color:#5A3A00;font-weight:900;border-radius:14px;padding:6px 10px;font-size:15px;box-shadow:0 3px 0 #E0A100">' + pct + '점</span></div>';
   h += '<div' + (!stopped && pct === 100 ? ' class="sk-stars3"' : '') + ' role="img" style="display:flex;gap:6px;margin-top:20px" aria-label="별 ' + stars + '개">' + [0, 1, 2].map(function(i){ var s = IC(i === 1 ? 73 : 72); if(i >= stars) s = IC(74).replace(i === 1 ? 'width="40" height="40"' : 'x', i === 1 ? 'width="46" height="46"' : 'x'); return '<span style="animation:sk-pop .4s ' + (0.3 + i * 0.15) + 's both">' + s + '</span>'; }).join('') + '</div>';
-  h += '<h1 style="font-size:28px;font-weight:900;margin-top:10px">' + E(title) + '</h1><p class="sk-sub" style="margin-top:4px;font-size:14px;text-align:center;padding:0 20px">' + E(cName(tp)) + ' · ' + E(stLabel(m)) + ' · ' + run.round + '회차 · 정답 ' + run.correct + '/' + answeredN + '</p>';
+  h += '<h1 style="font-size:28px;font-weight:900;margin-top:10px">' + E(title) + '</h1><p class="sk-sub" style="margin-top:4px;font-size:14px;text-align:center;padding:0 20px">' + (wn ? E(cName(run.wnoteTopic || tp)) + ' · 오답 복습' : E(cName(tp)) + ' · ' + E(stLabel(m)) + ' · ' + run.round + '회차') + ' · 정답 ' + run.correct + '/' + answeredN + '</p>';
   var secs = Math.max(0, Math.floor(((run.endedAt || Date.now()) - (run.startedAt || Date.now())) / 1000));
   var earned = (run.gain || 0) + (run.bonus || 0) + (run.questExtra || 0);
   h += '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;padding:22px 18px 0">' + [[75, '#FFF4D6', '#9D6700', '얻은 XP', earned], [76, '#E4F1FB', '#1E6FA8', '정답률', pct + '%'], [69, '#E7F8F0', '#0B7A51', '걸린 시간', Math.floor(secs / 60) + ':' + pad2(secs % 60)]].map(function(x){
@@ -764,10 +768,23 @@ function resultView(){
   var spent = Math.max(0, ((run.endedAt || Date.now()) - (run.startedAt || Date.now())) / 1000);
   /* M103: 속도 배지 제거 */
   if(run.dia) h += '<div class="sk-dia-row"><span class="sk-dia-box" aria-label="다이아 ' + run.dia + '개 획득">💎 다이아 +' + run.dia + '</span><button type="button" class="sk-gotdia sk-gotdia-btn" data-sk="shop-char" aria-label="상점 열기">상점 가기 ›</button></div>';
-  if(!stopped) h += '<p class="sk-sub" style="margin-top:12px">' + (rev ? (function(){ var rb = run.revBase || { correct: 0, len: run.len }; var origLen = Math.max(1, rb.len); var combined = typeof run.revCombined === 'number' ? run.revCombined : Math.min(origLen, rb.correct + run.correct); var combinedPct = typeof run.revPct === 'number' ? run.revPct : Math.round(combined / origLen * 100); return '기존 ' + rb.correct + ' + 복습 ' + run.correct + ' = ' + combined + '/' + origLen + ' (' + combinedPct + '%) · ' + (run.passed ? '90% 이상이라 통과했어요!' : '90% 이상이면 통과해요.'); })() : run.redo ? '통과한 회차를 다시 풀어 XP는 20%만 받았어요.' : run.passed ? '80점을 넘어서 통과했어요.' : '80점 이상이면 통과해서 다음 칸이 열려요.') + '</p>';
+  if(!stopped) h += '<p class="sk-sub" style="margin-top:12px;padding:0 18px;text-align:center">' + (wn ? '오답 복습은 통과·최고 점수에 들어가지 않고 XP는 20%만 받아요. 맞힌 문항은 오답에서 빠져요.' : rev ? (function(){ var rb = run.revBase || { correct: 0, len: run.len }; var origLen = Math.max(1, rb.len); var combined = typeof run.revCombined === 'number' ? run.revCombined : Math.min(origLen, rb.correct + run.correct); var combinedPct = typeof run.revPct === 'number' ? run.revPct : Math.round(combined / origLen * 100); return '기존 ' + rb.correct + ' + 복습 ' + run.correct + ' = ' + combined + '/' + origLen + ' (' + combinedPct + '%) · ' + (run.passed ? '90% 이상이라 통과했어요!' : '90% 이상이면 통과해요.'); })() : run.redo ? '통과한 회차를 다시 풀어 XP는 20%만 받았어요.' : run.passed ? '80점을 넘어서 통과했어요.' : '80점 이상이면 통과해서 다음 칸이 열려요.') + '</p>';
   var nx = null; try{ nx = nextInCourse(run.stageId); }catch(e){}
   var nxOpen = nx && isStageOpen(STAGE_BY_ID[nx.id] || nx);
   h += '<div style="display:flex;flex-direction:column;gap:12px;width:100%;padding:22px 18px 0">';
+  /* v1.153 (원래 문법 앱): 틀린 문항 목록 */
+  var wl = []; (run.ids || []).forEach(function(id, k){ if(run.hits[k] === false){ var wi = run.items[id] || ITEM_BY_ID[id]; if(wi) wl.push('<li><b>' + (k + 1) + '</b><span>' + (function(){ var t = plain(String(wi.q || wi.prompt || '')).replace(/<[^>]*>/g, ''); return E(t.length > 60 ? t.slice(0, 60) + '…' : t); })() + '</span></li>'); } });
+  var wlHTML = wl.length ? '<div class="sk-wlist"><p class="sk-lbl">다시 볼 문항</p><ul>' + wl.join('') + '</ul></div>' : '';
+  var canResume = stopped && run.i < run.len && (run.hits[run.i] === undefined || run.i + 1 < run.len);
+  if(canResume){ var leftN = run.len - run.i - (run.hits[run.i] !== undefined ? 1 : 0); h += '<button type="button" data-sk="resume-run" class="sk-btn sk-b-pri">이어서 풀기 · ' + leftN + '문항 남음</button>'; }
+  if(wn){
+    var more = 0; try{ more = wnoteIds(run.wnoteLevel, run.wnoteTopic).length; }catch(e){}
+    if(wrongN) h += '<button type="button" data-sk="review-wrong" class="sk-btn sk-b-grn">틀린 ' + wrongN + '문항 바로 복습</button>';
+    if(more && !canResume) h += '<button type="button" data-sk="wnote-go" data-lv="' + run.wnoteLevel + '" data-tp="' + E(run.wnoteTopic) + '" class="sk-btn ' + (wrongN ? 'sk-b-gho' : 'sk-b-pri') + '">남은 오답 ' + more + '문항 더 풀기</button>';
+    h += '<button type="button" data-act="go-map-keep" class="sk-btn sk-b-gho sk-res-map" style="font-size:15px">지도로 돌아가기</button>';
+    h += '</div>' + wlHTML + '</div>';
+    return h;
+  }
   if(wrongN) h += '<button type="button" data-sk="review-wrong" class="sk-btn sk-b-grn">틀린 ' + wrongN + '문항 바로 복습</button>';
   if(run.reason === 'done' && run.passed && nxOpen) h += '<button type="button" data-act="next-stage" data-id="' + nx.id + '" class="sk-btn sk-b-pri">다음 단계로 · ' + E(String(nx.title).length > 14 ? String(nx.title).slice(0, 13) + '…' : nx.title) + '</button>';
   else if(run.reason === 'done' && run.passed) h += '<button type="button" data-act="go-map-keep" class="sk-btn sk-b-pri">지도로 돌아가기</button>';
@@ -776,7 +793,7 @@ function resultView(){
   h += '<div style="display:flex;gap:10px">' + (run.reason === 'done' && run.passed ? '<button type="button" data-act="retry-round" class="sk-btn sk-b-gho sk-res-retry" style="flex:1;font-size:15px">' + IC(19) + '다시 풀기</button>' : '<button type="button" data-act="go-map-keep" class="sk-btn sk-b-gho sk-res-map" style="flex:1;font-size:15px">지도로</button>') +
     (canNext ? others.map(function(nr){ return '<button type="button" data-act="start-round" data-id="' + m.id + '" data-round="' + nr + '" class="sk-btn sk-b-gho sk-res-round" style="flex:1;font-size:15px">' + nr + '회차' + (others.length > 1 ? '' : ' 풀기') + '</button>'; }).join('') : (run.reason === 'done' && run.passed ? '<button type="button" data-act="go-map-keep" class="sk-btn sk-b-gho sk-res-map" style="flex:1;font-size:15px">지도로</button>' : '')) + '</div>';
   if(h.indexOf('data-act="go-map-keep"') < 0) h += '<button type="button" data-act="go-map-keep" class="sk-btn sk-b-gho sk-res-map" style="font-size:15px">지도로 돌아가기</button>'; /* 14회차 [1]: 버튼 줄 안이 아닌 바깥 세로 묶음 안에 */ /* Nam 12-25: 결과에서 늘 지도로 갈 수 있게 */
-  h += '</div></div>';
+  h += '</div>' + wlHTML + '</div>';
   return h;
 }
 
@@ -1225,6 +1242,8 @@ function skAct(a, el){
     case 'g-lv': var g1 = gctx(), v1 = +el.getAttribute('data-v'); g1.level = v1 || (g1.level % 4 + 1); skDraw(); return;
     case 'g-tp': var g2 = gctx(), ks = Object.keys(GT), v2 = el.getAttribute('data-v'); g2.topic = ks.indexOf(v2) >= 0 ? v2 : ks[(ks.indexOf(g2.topic) + 1) % ks.length]; skDraw(); return;
     case 'review-wrong': try{ if(typeof startReview === 'function') startReview(); }catch(e){} return;
+    case 'resume-run': try{ if(typeof resumeRun === 'function') resumeRun(); }catch(e){} return;
+    case 'wnote-go': try{ if(typeof startWnote === 'function') (function(){ var lv = parseInt(el.getAttribute('data-lv'), 10); startWnote(isNaN(lv) ? 0 : lv, el.getAttribute('data-tp')); })(); }catch(e){} return;
     case 'reset-lv':
       var _rlv = +el.getAttribute('data-lv');
       var _rnm = ''; try{ _rnm = levelInfo(_rlv).name; }catch(e){ _rnm = _rlv + '급'; }
