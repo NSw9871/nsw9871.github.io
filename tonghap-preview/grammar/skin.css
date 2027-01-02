@@ -744,7 +744,7 @@ html:not([data-theme="dark"]) .skx-kick{color:#5A4AE0}
 #sk .sk-ph:has(.sk-mypos):not(:has(.sk-qtop)):not(:has(.sk-fxb)):not(:has(.sk-fbs)){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important} /* 지도: 내 위치 단추(아래 92px) 위까지만 */
 
 /* v1.153 원래 문법 앱에서 가져온 편의 기능: 오답 복습 단추, 결과 화면 틀린 문항 목록 */
-#sk .sk-wnote-btn{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:0;border-radius:99px;background:#FFF1E0;color:#A4480A;font:inherit;font-size:13.5px;font-weight:800;box-shadow:0 2px 0 #F2C9A0;cursor:pointer}
+#sk .sk-wnote-btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:0;border-radius:99px;background:#FFF1E0;color:#A4480A;font:inherit;font-size:13.5px;font-weight:800;box-shadow:0 2px 0 #F2C9A0;cursor:pointer}
 #sk .sk-wnote-btn:active{transform:translateY(2px);box-shadow:none}
 #sk .sk-wlist{width:100%;padding:18px 18px 0;box-sizing:border-box}
 #sk .sk-wlist ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}

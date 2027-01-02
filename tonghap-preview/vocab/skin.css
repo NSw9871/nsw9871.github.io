@@ -1488,3 +1488,5 @@ html[data-calm] #sk .sk-tkg-shine{display:none}
   #sk .sk-wcard{padding:7px 11px!important;font-size:17px!important}
   #sk .sk-slot.sk-wcard{padding:4px 10px!important;min-width:56px!important}
 }
+
+#sk .sk-slot .sk-hjr,#sk .sk-no .sk-hjr{opacity:.88}

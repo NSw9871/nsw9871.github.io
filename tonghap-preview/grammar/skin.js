@@ -773,7 +773,7 @@ function resultView(){
   var nxOpen = nx && isStageOpen(STAGE_BY_ID[nx.id] || nx);
   h += '<div style="display:flex;flex-direction:column;gap:12px;width:100%;padding:22px 18px 0">';
   /* v1.153 (원래 문법 앱): 틀린 문항 목록 */
-  var wl = []; (run.ids || []).forEach(function(id, k){ if(run.hits[k] === false){ var wi = run.items[id] || ITEM_BY_ID[id]; if(wi) wl.push('<li><b>' + (k + 1) + '</b><span>' + E(plain(String(wi.q || wi.prompt || '')).replace(/<[^>]*>/g, '').slice(0, 60)) + '</span></li>'); } });
+  var wl = []; (run.ids || []).forEach(function(id, k){ if(run.hits[k] === false){ var wi = run.items[id] || ITEM_BY_ID[id]; if(wi) wl.push('<li><b>' + (k + 1) + '</b><span>' + (function(){ var t = plain(String(wi.q || wi.prompt || '')).replace(/<[^>]*>/g, ''); return E(t.length > 60 ? t.slice(0, 60) + '…' : t); })() + '</span></li>'); } });
   var wlHTML = wl.length ? '<div class="sk-wlist"><p class="sk-lbl">다시 볼 문항</p><ul>' + wl.join('') + '</ul></div>' : '';
   var canResume = stopped && run.i < run.len && (run.hits[run.i] === undefined || run.i + 1 < run.len);
   if(canResume){ var leftN = run.len - run.i - (run.hits[run.i] !== undefined ? 1 : 0); h += '<button type="button" data-sk="resume-run" class="sk-btn sk-b-pri">이어서 풀기 · ' + leftN + '문항 남음</button>'; }
@@ -1243,7 +1243,7 @@ function skAct(a, el){
     case 'g-tp': var g2 = gctx(), ks = Object.keys(GT), v2 = el.getAttribute('data-v'); g2.topic = ks.indexOf(v2) >= 0 ? v2 : ks[(ks.indexOf(g2.topic) + 1) % ks.length]; skDraw(); return;
     case 'review-wrong': try{ if(typeof startReview === 'function') startReview(); }catch(e){} return;
     case 'resume-run': try{ if(typeof resumeRun === 'function') resumeRun(); }catch(e){} return;
-    case 'wnote-go': try{ if(typeof startWnote === 'function') startWnote(parseInt(el.getAttribute('data-lv'), 10) || 1, el.getAttribute('data-tp')); }catch(e){} return;
+    case 'wnote-go': try{ if(typeof startWnote === 'function') (function(){ var lv = parseInt(el.getAttribute('data-lv'), 10); startWnote(isNaN(lv) ? 0 : lv, el.getAttribute('data-tp')); })(); }catch(e){} return;
     case 'reset-lv':
       var _rlv = +el.getAttribute('data-lv');
       var _rnm = ''; try{ _rnm = levelInfo(_rlv).name; }catch(e){ _rnm = _rlv + '급'; }
