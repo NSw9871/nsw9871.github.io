@@ -1481,3 +1481,10 @@ html[data-calm] #sk .sk-tkg-shine{display:none}
 #sk .sk-ph:has(> .sk-tabs):not(:has(.sk-qtop)):not(:has(.sk-fxb)):not(:has(.sk-fbs)):not(:has(.sk-mypos)){padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 #sk .sk-ph:not(:has(> .sk-tabs)):not(:has(.sk-qtop)):not(:has(.sk-fxb)):not(:has(.sk-fbs)):not(:has(.sk-mypos)){padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}
 #sk .sk-ph:has(.sk-mypos):not(:has(.sk-qtop)):not(:has(.sk-fxb)):not(:has(.sk-fbs)){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important} /* 지도: 내 위치 단추(아래 92px) 위까지만 */
+
+/* v1.153 검수 144 P3-1·P3-2: 한자 뒤 괄호 음을 작게, 좁은 폰에서 낱말 카드·빈칸을 조금 작게 */
+#sk .sk-hjr{font-size:.68em;font-weight:500;opacity:.7;margin-left:1px;letter-spacing:0}
+@media (max-width:380px){
+  #sk .sk-wcard{padding:7px 11px!important;font-size:17px!important}
+  #sk .sk-slot.sk-wcard{padding:4px 10px!important;min-width:56px!important}
+}
