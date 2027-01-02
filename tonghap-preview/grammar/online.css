@@ -1,6 +1,6 @@
 /* 가입·순위표·게시판 창 (online.js). 앱 화면 위에 덮는 창이라 skin.js·skin.css를 고치지 않는다 */
 html.kgo-lock{overflow:hidden}
-.kgo-ov{position:fixed;inset:0;z-index:60;background:#F4F5F9;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:'Noto Sans KR',system-ui,sans-serif;color:#1E2030}
+.kgo-ov{position:fixed;inset:0;z-index:60;background:#F4F5F9;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:"KG Hanja",'Noto Sans KR',system-ui,sans-serif;color:#1E2030}
 .kgo-ov[hidden]{display:none}
 .kgo-ov *{box-sizing:border-box}
 .kgo-wrap{max-width:480px;margin:0 auto;min-height:100%;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
@@ -60,7 +60,7 @@ html.kgo-lock{overflow:hidden}
 #sk .sk-tabs.kgo-6{grid-template-columns:repeat(6,minmax(0,1fr))}
 #sk .sk-tabs.kgo-6 a span{font-size:11px}
 /* 친구와 대결 (duel.js) */
-.kgd-ban{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:70;width:calc(100% - 24px);max-width:456px;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px;background:#1E2030;color:#fff;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-family:'Noto Sans KR',system-ui,sans-serif}
+.kgd-ban{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:70;width:calc(100% - 24px);max-width:456px;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px;background:#1E2030;color:#fff;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-family:"KG Hanja",'Noto Sans KR',system-ui,sans-serif}
 .kgd-ban span{flex:1;min-width:0;line-height:1.45}
 .kgd-ban button{border:0;border-radius:10px;padding:7px 12px;font:inherit;font-weight:800;cursor:pointer;background:#FFC531;color:#1E2030}
 .kgd-ban button[data-kgd="ban-x"]{background:transparent;color:#fff;padding:7px 8px}

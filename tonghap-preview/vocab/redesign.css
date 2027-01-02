@@ -6,7 +6,7 @@ html[data-rd] body,html[data-rd] #app,html[data-rd] #app[data-level],html[data-r
   --bg:#F4F5F9!important;--paper:#FFFFFF!important;--wash:#F7F7FB!important;--line:#E8E9F0!important;--ink:#1E2030!important;--muted:#5F6375!important;
   --u-main:#6B5BEF!important;--u-main-d:#4F3FD0!important;--u-soft:#EEEBFF!important;--u-hi:#C9C1FF!important;--u-on:#FFFFFF!important;
   --u-hero-a:#6B5BEF!important;--u-hero-b:#5443D6!important;--u-hero-on:#FFFFFF!important;--accent:#4B3BC9!important;--accent-soft:#EEEBFF!important;--accent-on:#fff!important}
-html[data-rd] body{background:#F4F5F9!important;color:#1E2030;font-family:"KG Old Hangul","Noto Sans KR",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif!important;letter-spacing:-.01em}
+html[data-rd] body{background:#F4F5F9!important;color:#1E2030;font-family:"KG Old Hangul","KG Hanja","Noto Sans KR",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif!important;letter-spacing:-.01em}
 html[data-rd] #app{background:#F4F5F9!important}
 html[data-rd][data-tabs] body{padding-bottom:92px}
 
@@ -174,7 +174,7 @@ html[data-rd] .kq-card{background:#fff!important;border:0!important;border-radiu
 /* ---------- 아래 탭 막대 (redesign.js가 넣음) ---------- */
 .rd-tabs{display:none}
 html[data-rd][data-tabs] .rd-tabs{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:35;height:76px;background:#fff;border-top:1px solid #ECEDF3;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;box-shadow:0 -6px 20px rgba(30,32,48,.06)}
-.rd-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:#6E7183;font:500 11.5px/1.2 "Noto Sans KR",sans-serif;cursor:pointer;border-radius:14px}
+.rd-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:#6E7183;font:500 11.5px/1.2 "KG Hanja","Noto Sans KR",sans-serif;cursor:pointer;border-radius:14px}
 .rd-tabs button[aria-current="page"]{color:#5B4BE0;font-weight:700}
 .rd-tabs button:focus-visible{outline:2px solid #6B5BEF}
 .rd-gear{position:fixed;right:max(12px,calc(50% - 268px));top:auto;bottom:88px;z-index:36;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#3A3D50;display:none;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(30,32,48,.08),0 8px 20px rgba(30,32,48,.12);cursor:pointer}
@@ -183,7 +183,7 @@ html:not([data-rd]) .rd-gear{bottom:16px}
 
 /* ---------- 설정 · 기록 판 ---------- */
 .rd-bg{position:fixed;inset:0;z-index:60;background:rgba(24,24,40,.42);display:flex;align-items:flex-end;justify-content:center}
-.rd-panel{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:#F4F5F9;border-radius:30px 30px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom));font-family:"Noto Sans KR",sans-serif;color:#1E2030;position:relative}
+.rd-panel{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:#F4F5F9;border-radius:30px 30px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom));font-family:"KG Hanja","Noto Sans KR",sans-serif;color:#1E2030;position:relative}
 .rd-panel:before{content:"";position:absolute;left:50%;top:8px;width:44px;height:5px;margin-left:-22px;border-radius:99px;background:#DCDDE6}
 .rd-head{display:flex;align-items:center;gap:8px;margin:6px 0 4px}
 .rd-head h2{flex:1;margin:0;font-size:22px;font-weight:900}

@@ -8,7 +8,7 @@
 #qBar i.rd-seg-ok{animation:rdseg .5s cubic-bezier(.3,1.8,.5,1)}
 #qBar i.rd-seg-bad{animation:rdshake .4s}
 @keyframes rdseg{40%{transform:scaleY(1.9)}}
-.rd-combo{position:fixed;z-index:70;transform:translateX(-50%);pointer-events:none;font:900 15px/1 "Noto Sans KR",sans-serif;color:#6B5BEF;background:#fff;border-radius:99px;padding:7px 14px;box-shadow:0 6px 16px rgba(107,91,239,.25);animation:rdcombo 1.25s ease-out forwards}
+.rd-combo{position:fixed;z-index:70;transform:translateX(-50%);pointer-events:none;font:900 15px/1 "KG Hanja","Noto Sans KR",sans-serif;color:#6B5BEF;background:#fff;border-radius:99px;padding:7px 14px;box-shadow:0 6px 16px rgba(107,91,239,.25);animation:rdcombo 1.25s ease-out forwards}
 @keyframes rdcombo{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}22%{opacity:1;transform:translate(-50%,0) scale(1.18)}40%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
 #quizScreen .qcard.rd-in{animation:rdin .45s cubic-bezier(.2,.9,.3,1.1)}
 @keyframes rdin{from{transform:translateX(100%);opacity:.3}to{transform:none;opacity:1}}
@@ -23,7 +23,7 @@ html[data-rd] #quizScreen .tray .placed.wrong{background:#E5484D!important;color
 .rd-party{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden}
 .rd-party i{position:absolute;left:50%;top:40%;width:12px;height:12px;border-radius:3px;animation:rdparty 1.9s cubic-bezier(.2,.8,.4,1) forwards}
 @keyframes rdparty{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}55%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 180px)) rotate(var(--r));opacity:0}}
-.rd-perfect{position:absolute;left:0;right:0;top:34%;text-align:center;font:900 44px/1 "Noto Sans KR",sans-serif;color:#6B5BEF;text-shadow:0 4px 0 #fff,0 0 24px #fff;animation:rdbig 1.9s cubic-bezier(.2,1.4,.4,1) forwards}
+.rd-perfect{position:absolute;left:0;right:0;top:34%;text-align:center;font:900 44px/1 "KG Hanja","Noto Sans KR",sans-serif;color:#6B5BEF;text-shadow:0 4px 0 #fff,0 0 24px #fff;animation:rdbig 1.9s cubic-bezier(.2,1.4,.4,1) forwards}
 @keyframes rdbig{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(1.15)}50%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
 /* 캐릭터 반응을 조금 더 크게 */
 html[data-rd] .fx-ask .fx-hop{animation:rdcheer .8s cubic-bezier(.3,1.6,.5,1) both}

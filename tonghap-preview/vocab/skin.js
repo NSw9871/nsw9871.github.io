@@ -1086,6 +1086,9 @@ function expBox(it, col, wFeedback){
       if(_ow2) body += '<p class="sk-sub" style="font-size:13.5px;line-height:1.55;margin-top:6px">문제에 나온 뜻은 ‘' + E(_ow2) + '’의 뜻이에요.</p>';
     }
   }
+  if(Array.isArray(it.hun) && it.hun.length){ /* v1.154: 문제에서 뺀 한자 뜻은 답을 확인한 뒤 해설에서 */
+    body += '<div class="sk-hunb"><p class="sk-hunt">한자 풀이</p>' + it.hun.map(function(l){ return '<p class="sk-hunl">' + E(l) + '</p>'; }).join('') + '</div>';
+  }
   return '<div style="margin-top:14px;background:#fff;border-radius:18px;padding:14px 16px"><p style="font-size:13px;font-weight:900;color:' + col + '">해설' + (it.base ? ' · ' + E(String(it.base).replace(/=.*$/, '')) : '') + '</p>' + body + '</div>';
 }
 function hintSheet(){

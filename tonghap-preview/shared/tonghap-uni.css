@@ -1,5 +1,6 @@
+@font-face{font-family:"KG Hanja";src:url(fonts/kg-hanja.woff2) format("woff2");font-weight:100 900;unicode-range:U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+20000-2FFFF;font-display:swap}
 /* 통합앱 공통 조각 — 색·모서리·그림자는 학습 화면(skin.css)과 같은 값 */
-.thu-ov{position:fixed;inset:0;z-index:100050;display:flex;align-items:flex-end;justify-content:center;font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',system-ui,sans-serif;color:#1E2030}
+.thu-ov{position:fixed;inset:0;z-index:100050;display:flex;align-items:flex-end;justify-content:center;font-family:'Pretendard Variable',Pretendard,"KG Hanja",'Noto Sans KR',system-ui,sans-serif;color:#1E2030}
 .thu-bg{position:absolute;inset:0;background:rgba(30,32,48,.45)}
 .thu-sheet{position:relative;width:100%;max-width:480px;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;background:#F4F5F9;border-radius:28px 28px 0 0;padding:12px 18px calc(24px + env(safe-area-inset-bottom,0px));box-sizing:border-box;animation:thuUp .22s ease-out}
 @keyframes thuUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}

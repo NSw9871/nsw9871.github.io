@@ -281,12 +281,12 @@ html[data-rd] .resultbtns>.btn.primary,html[data-rd] .resultbtns>.btn:last-child
 /* ===== 미니게임 고르기 (시안 22) ===== */
 html[data-rd] #mg2 .m2-stage{display:none!important}
 html[data-rd] #mg2 .m2-games{background:#F4F5F9!important;border-radius:0!important;padding:14px 16px 28px!important}
-html[data-rd] #mg2 .m2-games h2{font-family:"Noto Sans KR",sans-serif!important;font-weight:900!important;font-size:24px!important;color:#1E2030}
+html[data-rd] #mg2 .m2-games h2{font-family:"KG Hanja","Noto Sans KR",sans-serif!important;font-weight:900!important;font-size:24px!important;color:#1E2030}
 html[data-rd] #mg2 .m2-chip{background:#fff!important;color:#1E2030!important;box-shadow:0 1px 2px rgba(30,32,48,.05),0 6px 16px rgba(30,32,48,.06)!important;border-radius:12px!important;border:0}
 html[data-rd] #mg2 .m2-chip.m2-on{background:#6B5BEF!important;color:#fff!important;box-shadow:0 3px 0 #4F3FD0!important}
 html[data-rd] #mg2 .m2-tile{box-shadow:none!important;border-radius:24px!important;color:#1E2030!important;padding:16px!important;min-height:158px}
 html[data-rd] #mg2 .m2-tile.m2-wide{min-height:104px}
-html[data-rd] #mg2 .m2-tile b{font-family:"Noto Sans KR",sans-serif!important;font-weight:900!important;font-size:16px!important}
+html[data-rd] #mg2 .m2-tile b{font-family:"KG Hanja","Noto Sans KR",sans-serif!important;font-weight:900!important;font-size:16px!important}
 html[data-rd] #mg2 .m2-tile small{font-size:12.5px!important}
 html[data-rd] #mg2 .m2-tile .m2-badge{background:#fff!important;color:#1E2030}
 html[data-rd] #mg2 .m2-tile .m2-dots i{background:rgba(0,0,0,.08)!important}
@@ -297,7 +297,7 @@ html[data-rd] #mg2 .m2-tile[data-g="pet"]{background:#E6F0FF!important}html[data
 html[data-rd] #mg2 .m2-tile[data-g="claw"]{background:#F1E9FF!important}html[data-rd] #mg2 .m2-tile[data-g="claw"] small{color:#6236B8}html[data-rd] #mg2 .m2-tile[data-g="claw"] .m2-dots i.m2-on{background:#9A5CF0!important}
 
 /* ===== 캐릭터 꾸미기 (시안 23) ===== */
-html[data-rd] .kgav-dialog{background:#F4F5F9!important;border:0!important;border-radius:28px!important;font-family:"Noto Sans KR",sans-serif;color:#1E2030!important}
+html[data-rd] .kgav-dialog{background:#F4F5F9!important;border:0!important;border-radius:28px!important;font-family:"KG Hanja","Noto Sans KR",sans-serif;color:#1E2030!important}
 html[data-rd] .kgav-head{background:#F4F5F9!important;border:0!important}
 html[data-rd] .kgav-head p{color:#686C7E!important}
 html[data-rd] .kgav-head h2{font-size:24px!important;font-weight:900!important;color:#1E2030!important}
@@ -315,7 +315,7 @@ html[data-rd] .kgav-footer{background:#F4F5F9!important;border:0!important}
 html[data-rd] .kgav-footer button{background:#6B5BEF!important;border-radius:18px!important;min-height:56px!important;font-size:17px!important;font-weight:700!important;box-shadow:0 4px 0 #4F3FD0!important;width:100%}
 
 /* ===== 순위표 (시안 24) ===== */
-html[data-rd] .kgx-sheet{background:#F4F5F9!important;border-radius:28px 28px 0 0!important;font-family:"Noto Sans KR",sans-serif}
+html[data-rd] .kgx-sheet{background:#F4F5F9!important;border-radius:28px 28px 0 0!important;font-family:"KG Hanja","Noto Sans KR",sans-serif}
 html[data-rd] .kgx-sheet h2,html[data-rd] .kgx-sheet h3{font-weight:900!important;color:#1E2030}
 html[data-rd] .kgx-chip{border-radius:12px!important;font-weight:700!important}
 html[data-rd] .kgx-btn{border-radius:16px!important;font-weight:700!important;min-height:48px}

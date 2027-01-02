@@ -1,7 +1,7 @@
 html[data-sk] body{margin:0}
 #sk *{box-sizing:border-box}
 #sk h1,#sk h2,#sk h3,#sk p{margin:0}
-#sk .sk-ph{width:100%;max-width:480px;min-height:100vh;margin:0 auto;background:#F4F5F9;font-family:"KG Old Hangul","Noto Sans KR",system-ui,sans-serif;color:#1E2030;position:relative;display:flex;flex-direction:column;letter-spacing:-.01em;padding-bottom:110px}
+#sk .sk-ph{width:100%;max-width:480px;min-height:100vh;margin:0 auto;background:#F4F5F9;font-family:"KG Old Hangul","KG Hanja","Noto Sans KR",system-ui,sans-serif;color:#1E2030;position:relative;display:flex;flex-direction:column;letter-spacing:-.01em;padding-bottom:110px}
 #sk .sk-card{background:#fff;border-radius:22px;box-shadow:0 1px 2px rgba(30,32,48,.05),0 8px 24px rgba(30,32,48,.06)}
 #sk .sk-btn{display:flex;align-items:center;justify-content:center;gap:8px;height:56px;border-radius:18px;border:0;font:inherit;font-weight:700;font-size:17px;text-decoration:none;cursor:pointer;padding:0 18px}
 #sk .sk-b-pri{background:#6B5BEF;color:#fff;box-shadow:0 4px 0 #4F3FD0}
@@ -92,7 +92,7 @@ html:not([data-sk]) #sk{display:none}
 @media (min-width:481px){html[data-sk],html[data-sk] body{background:#E9EAF1!important}}
 html[data-sk] body{-webkit-tap-highlight-color:transparent;padding-bottom:0!important}
 html[data-sk] .toast{top:calc(14px + env(safe-area-inset-top));bottom:auto}
-#sk{font-family:"KG Old Hangul","Noto Sans KR",system-ui,sans-serif;color:#1E2030;font-size:16px;line-height:1.4;text-align:left}
+#sk{font-family:"KG Old Hangul","KG Hanja","Noto Sans KR",system-ui,sans-serif;color:#1E2030;font-size:16px;line-height:1.4;text-align:left}
 #sk button{cursor:pointer;-webkit-appearance:none;appearance:none;font-family:inherit}
 #sk a,#sk button{touch-action:manipulation}
 #sk a[role=button]{cursor:pointer}
@@ -146,7 +146,7 @@ html[data-calm] #sk .sk-ula{display:none}
 @media (prefers-reduced-motion:reduce){#sk .sk-ula{display:none}}
 #sk .sk-ph{overflow-x:clip}
 /* 12-25 Nam 영상 반영: 중간 정리·완료·기록 화면, 연속 정답 막대 색, 빛줄기, 도장 */
-.skx-ov{position:fixed;inset:0;z-index:90;background:rgba(246,245,255,.97);display:flex;align-items:flex-start;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 18px calc(28px + env(safe-area-inset-bottom,0px));overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;animation:skx-fade .25s ease both;font-family:"KG Old Hangul","Noto Sans KR",system-ui,sans-serif;color:#1E2030;letter-spacing:-.01em}
+.skx-ov{position:fixed;inset:0;z-index:90;background:rgba(246,245,255,.97);display:flex;align-items:flex-start;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 18px calc(28px + env(safe-area-inset-bottom,0px));overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;animation:skx-fade .25s ease both;font-family:"KG Old Hangul","KG Hanja","Noto Sans KR",system-ui,sans-serif;color:#1E2030;letter-spacing:-.01em}
 .skx-ov h2,.skx-ov p,.skx-ov ul{margin:0}
 /* Nam 12-27: 정리 내용이 길어지면(10문항·줄바꿈) .skx-ov가 위아래로 스크롤된다. 위아래 가운데 정렬(align-items:center)은 내용이 화면보다 길 때 윗부분이 잘려 스크롤로도 닿지 않으므로, margin:auto로 짧을 때만 가운데 두고 길 때는 맨 위부터 보이게 한다 */
 .skx-pan{width:100%;max-width:420px;margin:auto 0;padding-bottom:2px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;animation:skx-rise .35s cubic-bezier(.2,.9,.3,1.1) both}
@@ -1490,3 +1490,9 @@ html[data-calm] #sk .sk-tkg-shine{display:none}
 }
 
 #sk .sk-slot .sk-hjr,#sk .sk-no .sk-hjr{opacity:.88}
+#sk .sk-hunb{margin-top:10px;background:#F4F2FF;border-radius:12px;padding:9px 12px}
+#sk .sk-hunt{font-size:12px;font-weight:900;color:#4B3BC9}
+#sk .sk-hunl{font-size:13.5px;line-height:1.55;margin-top:3px;color:#3A3D4F}
+html[data-theme="dark"] #sk .sk-hunb{background:#262A3A}
+html[data-theme="dark"] #sk .sk-hunl{color:#D9DBE6}
+html[data-theme="dark"] #sk .sk-hunt{color:#B7ADFF}

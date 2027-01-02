@@ -3,7 +3,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-body{font-family:"KG Old Hangul",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+body{font-family:"KG Old Hangul",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","KG Hanja","Noto Sans KR","Malgun Gothic",sans-serif;
   background:#FBF7ED;color:#20252B;line-height:1.5;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:disabled{cursor:default}
